@@ -1,0 +1,91 @@
+services:
+  # MQTT Broker
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./infrastructure/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    restart: unless-stopped
+
+  # Time-Series Database
+  influxdb:
+    image: influxdb:2.7
+    container_name: influxdb
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: admin12345
+      DOCKER_INFLUXDB_INIT_ORG: agriorchard
+      DOCKER_INFLUXDB_INIT_BUCKET: orchard
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: dev-token-12345
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+    restart: unless-stopped
+
+  # Backend REST API
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: backend
+    ports:
+      - "8000:8000"
+    environment:
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: dev-token-12345
+      INFLUX_ORG: agriorchard
+      INFLUX_BUCKET: orchard
+      MQTT_BROKER: mosquitto
+      MQTT_PORT: "1883"
+      HOST: "0.0.0.0"
+      PORT: "8000"
+    depends_on:
+      - influxdb
+      - mosquitto
+    restart: unless-stopped
+
+  # MQTT Ingestion Bridge
+  ingestion:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: ingestion
+    command: python -m app.ingestion.mqtt_to_influx
+    environment:
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: dev-token-12345
+      INFLUX_ORG: agriorchard
+      INFLUX_BUCKET: orchard
+      MQTT_BROKER: mosquitto
+      MQTT_PORT: "1883"
+    depends_on:
+      - mosquitto
+      - influxdb
+    restart: unless-stopped
+
+  # Frontend Dashboard
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: frontend
+    ports:
+      - "8501:8501"
+    environment:
+      BACKEND_URL: http://backend:8000
+      HOST: "0.0.0.0"
+      PORT: "8501"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
+  influxdb_data:

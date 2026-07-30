@@ -1,0 +1,57 @@
+import { CONDITION_ICONS } from '../../utils/constants'
+
+export default function WeatherPanel({ data }) {
+  if (!data) return null
+
+  const { current, forecast_7day } = data
+  const icon = CONDITION_ICONS[current.condition] || '🌤️'
+
+  return (
+    <div className="glass-card-sky p-5">
+      <p className="section-title">🌤️ Weather at Location</p>
+
+      <div className="flex items-center gap-4 mb-4">
+        <div className="text-4xl drop-shadow-lg">{icon}</div>
+        <div>
+          <p className="text-3xl font-extrabold text-white text-glow-green">{current.temp}°C</p>
+          <p className="text-xs text-white/40 capitalize font-medium">{current.condition}</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 mb-4">
+        <div className="bg-teal-700/30 rounded-xl p-2.5 text-center border border-teal-500/10">
+          <p className="text-[10px] text-teal-300/60 font-medium">Humidity</p>
+          <p className="text-sm font-bold text-teal-300">{current.humidity}%</p>
+        </div>
+        <div className="bg-teal-700/30 rounded-xl p-2.5 text-center border border-teal-500/10">
+          <p className="text-[10px] text-teal-300/60 font-medium">Rainfall</p>
+          <p className="text-sm font-bold text-teal-300">{current.rainfall_mm}mm</p>
+        </div>
+        <div className="bg-teal-700/30 rounded-xl p-2.5 text-center border border-teal-500/10">
+          <p className="text-[10px] text-teal-300/60 font-medium">Wind</p>
+          <p className="text-sm font-bold text-teal-300">{current.wind_speed_kmh} km/h</p>
+        </div>
+      </div>
+
+      {forecast_7day && forecast_7day.length > 0 && (
+        <div>
+          <p className="text-[10px] text-white/30 uppercase tracking-widest mb-2 font-bold">7-Day Outlook</p>
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {forecast_7day.slice(0, 7).map((day, i) => (
+              <div key={i} className="flex-shrink-0 bg-white/5 rounded-xl p-2 text-center min-w-[54px] border border-white/5">
+                <p className="text-[9px] text-white/30 font-semibold">
+                  {new Date(day.date).toLocaleDateString('en', { weekday: 'short' })}
+                </p>
+                <p className="text-[10px] font-bold text-white/80">{day.temp_high}°</p>
+                <p className="text-[9px] text-white/30">{day.temp_low}°</p>
+                <div className="mt-1.5 bg-teal-900/50 rounded-full h-1">
+                  <div className="bg-teal-400 h-1 rounded-full" style={{ width: `${day.rain_prob}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

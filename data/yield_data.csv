@@ -1,0 +1,32 @@
+crop_id,state,avg_yield_tons_per_acre,min_yield,max_yield,data_source
+mango,Maharashtra,6.5,4.0,9.0,NHB_2023
+mango,Uttar Pradesh,5.8,3.5,8.0,NHB_2023
+mango,Tamil Nadu,6.0,3.5,8.5,NHB_2023
+mango,Karnataka,6.2,4.0,8.5,NHB_2023
+mango,Andhra Pradesh,5.5,3.0,8.0,NHB_2023
+mango,Gujarat,5.0,3.0,7.5,NHB_2023
+banana,Maharashtra,22.0,15.0,30.0,NHB_2023
+banana,Tamil Nadu,25.0,18.0,35.0,NHB_2023
+banana,Karnataka,20.0,14.0,28.0,NHB_2023
+banana,Andhra Pradesh,24.0,16.0,32.0,NHB_2023
+banana,Gujarat,18.0,12.0,25.0,NHB_2023
+banana,Kerala,20.0,14.0,28.0,NHB_2023
+apple,Himachal Pradesh,8.5,5.0,12.0,NHB_2023
+apple,Jammu & Kashmir,7.5,4.0,11.0,NHB_2023
+orange,Maharashtra,10.5,7.0,14.0,NHB_2023
+orange,Karnataka,9.0,6.0,13.0,NHB_2023
+orange,Punjab,8.0,5.0,11.0,NHB_2023
+guava,Uttar Pradesh,13.0,8.0,18.0,NHB_2023
+guava,Karnataka,12.0,7.0,17.0,NHB_2023
+guava,Bihar,11.0,7.0,16.0,NHB_2023
+guava,Madhya Pradesh,12.5,8.0,17.0,NHB_2023
+pomegranate,Maharashtra,7.5,5.0,10.0,NHB_2023
+pomegranate,Karnataka,7.0,4.5,9.5,NHB_2023
+pomegranate,Rajasthan,6.0,3.5,8.5,NHB_2023
+papaya,Karnataka,16.0,10.0,22.0,NHB_2023
+papaya,Tamil Nadu,15.0,9.0,21.0,NHB_2023
+papaya,Kerala,14.0,8.0,20.0,NHB_2023
+papaya,Andhra Pradesh,15.5,10.0,22.0,NHB_2023
+lemon,Punjab,6.5,4.0,9.0,NHB_2023
+lemon,Uttar Pradesh,6.0,3.5,8.5,NHB_2023
+lemon,Maharashtra,5.5,3.0,8.0,NHB_2023
