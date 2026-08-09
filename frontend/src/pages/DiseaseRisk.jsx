@@ -40,8 +40,8 @@ export default function DiseaseRisk({ farmId }) {
     return (
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center justify-center h-64 text-center">
         <div className="text-4xl mb-3">🛡️</div>
-        <div className="text-lg font-bold text-cream-100 mb-1">No Data</div>
-        <p className="text-sm text-cream-300/40 mb-4">Create a farm profile and get recommendations first.</p>
+        <div className="text-lg font-bold text-primary mb-1">No Data</div>
+        <p className="text-sm text-muted/70 mb-4">Create a farm profile and get recommendations first.</p>
         <button onClick={() => navigate('/farm-profile')} className="btn-primary">Create Farm Profile</button>
       </motion.div>
     )
@@ -49,23 +49,23 @@ export default function DiseaseRisk({ farmId }) {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-      <h1 className="text-lg font-extrabold text-cream-100">Disease Risk Assessment</h1>
+      <h1 className="text-lg font-extrabold text-primary">Disease Risk Assessment</h1>
 
       <ChartCard title="Risk Summary by Crop">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-white/5">
-                <th className="text-left py-2 px-2 text-cream-300/30 font-medium uppercase tracking-wider">Crop</th>
-                <th className="text-left py-2 px-2 text-cream-300/30 font-medium uppercase tracking-wider">Risk Level</th>
-                <th className="text-left py-2 px-2 text-cream-300/30 font-medium uppercase tracking-wider">Score</th>
-                <th className="text-left py-2 px-2 text-cream-300/30 font-medium uppercase tracking-wider">Common Diseases</th>
+                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">Crop</th>
+                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">Risk Level</th>
+                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">Score</th>
+                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">Common Diseases</th>
               </tr>
             </thead>
             <tbody>
               {analytics.risk_assessments?.map((r) => (
                 <tr key={r.crop_id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
-                  <td className="py-2.5 px-2 font-semibold text-cream-100">{r.crop}</td>
+                  <td className="py-2.5 px-2 font-semibold text-primary">{r.crop}</td>
                   <td className="py-2.5 px-2">
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                       r.risk_level === 'low' ? 'bg-green-600/20 text-green-400' :
@@ -75,8 +75,8 @@ export default function DiseaseRisk({ farmId }) {
                       {r.risk_level.toUpperCase()}
                     </span>
                   </td>
-                  <td className="py-2.5 px-2 text-cream-300/60">{r.risk_score}</td>
-                  <td className="py-2.5 px-2 text-cream-300/40 max-w-[240px] truncate">
+                  <td className="py-2.5 px-2 text-muted/80">{r.risk_score}</td>
+                  <td className="py-2.5 px-2 text-muted/70 max-w-[240px] truncate">
                     {r.diseases?.slice(0, 2).join(', ')}
                     {r.diseases?.length > 2 ? '...' : ''}
                   </td>
@@ -93,35 +93,35 @@ export default function DiseaseRisk({ farmId }) {
             {analytics.risk_assessments?.filter((r) => r.risk_level === 'low').length > 0 ? (
               analytics.risk_assessments.filter((r) => r.risk_level === 'low').map((r) => (
                 <div key={r.crop_id} className="flex items-center justify-between p-2 rounded-lg bg-green-600/5 border border-green-500/10">
-                  <span className="text-sm font-medium text-cream-100">{r.crop}</span>
+                  <span className="text-sm font-medium text-primary">{r.crop}</span>
                   <span className="text-xs text-green-400 font-semibold">Score: {r.risk_score}</span>
                 </div>
               ))
             ) : (
-              <div className="text-xs text-cream-300/30 text-center py-4">No low-risk crops</div>
+              <div className="text-xs text-muted/60 text-center py-4">No low-risk crops</div>
             )}
           </div>
         </ChartCard>
 
         <ChartCard title="Prevention Tips" subtitle="General recommendations">
           <ul className="space-y-1.5">
-            <li className="text-xs text-cream-300/60 flex items-start gap-2">
+            <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
               Practice crop rotation with non-host crops
             </li>
-            <li className="text-xs text-cream-300/60 flex items-start gap-2">
+            <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
               Use disease-free certified planting material
             </li>
-            <li className="text-xs text-cream-300/60 flex items-start gap-2">
+            <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
               Maintain field hygiene and remove infected debris
             </li>
-            <li className="text-xs text-cream-300/60 flex items-start gap-2">
+            <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
               Apply neem-based organic pesticides preventively
             </li>
-            <li className="text-xs text-cream-300/60 flex items-start gap-2">
+            <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
               Monitor weather and apply preventive sprays before rain
             </li>

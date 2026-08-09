@@ -47,6 +47,7 @@ class FarmProfile(BaseModel):
     crop_history: Optional[CropHistory] = None
     notes: Optional[str] = Field(None, description="Additional notes")
     created_at: Optional[str] = Field(None, description="ISO timestamp of creation")
+    updated_at: Optional[str] = Field(None, description="ISO timestamp of last update")
 
 
 class FarmProfileCreate(BaseModel):

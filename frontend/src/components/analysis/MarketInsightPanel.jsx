@@ -20,7 +20,7 @@ export default function MarketInsightPanel({ data }) {
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="text-left text-white/30 border-b border-white/5">
+            <tr className="text-left text-primary/60 border-b border-white/5">
               <th className="pb-2 pr-2 font-semibold">Crop</th>
               <th className="pb-2 px-2 font-semibold">Demand</th>
               <th className="pb-2 px-2 font-semibold">Price Range</th>
@@ -33,15 +33,15 @@ export default function MarketInsightPanel({ data }) {
               const icon = CATEGORY_ICONS[crop.category] || '🌾'
               return (
                 <tr key={i} className="border-b border-white/3 hover:bg-white/3 transition-colors">
-                  <td className="py-2.5 pr-2 font-semibold text-white/80">
+                  <td className="py-2.5 pr-2 font-semibold text-primary/90">
                     <span className="mr-1.5">{icon}</span>{crop.crop}
                   </td>
                   <td className="py-2.5 px-2">
                     <span className={`badge text-[10px] ${dColors.bg} ${dColors.text}`}>{crop.demand}</span>
                   </td>
-                  <td className="py-2.5 px-2 text-white/50">{crop.price_range}</td>
+                  <td className="py-2.5 px-2 text-primary/70">{crop.price_range}</td>
                   <td className="py-2.5 pl-2">
-                    <span className={crop.trend === 'up' ? 'text-green-400 font-semibold' : 'text-white/30'}>
+                    <span className={crop.trend === 'up' ? 'text-green-400 font-semibold' : 'text-primary/60'}>
                       {crop.trend === 'up' ? '↑ Rising' : '→ Stable'}
                     </span>
                   </td>

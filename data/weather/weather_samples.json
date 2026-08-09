@@ -159,6 +159,156 @@
       "soil_type": ["red", "loamy", "black"],
       "typical_season": "Kharif",
       "major_crops": ["mango", "banana", "pomegranate", "guava", "lemon"]
+    },
+    "Chhattisgarh": {
+      "type": "tropical",
+      "avg_temp_summer": 38,
+      "avg_temp_winter": 20,
+      "avg_rainfall_mm": 120,
+      "humidity_pct": 65,
+      "soil_type": ["red", "loamy", "laterite"],
+      "typical_season": "Kharif",
+      "major_crops": ["mango", "guava", "banana", "lemon"]
+    },
+    "Jharkhand": {
+      "type": "subtropical",
+      "avg_temp_summer": 36,
+      "avg_temp_winter": 16,
+      "avg_rainfall_mm": 110,
+      "humidity_pct": 65,
+      "soil_type": ["red", "loamy", "laterite", "alluvial"],
+      "typical_season": "Kharif",
+      "major_crops": ["mango", "banana", "guava", "papaya"]
+    },
+    "Assam": {
+      "type": "tropical",
+      "avg_temp_summer": 32,
+      "avg_temp_winter": 18,
+      "avg_rainfall_mm": 180,
+      "humidity_pct": 80,
+      "soil_type": ["alluvial", "loamy", "clay_loam"],
+      "typical_season": "Kharif",
+      "major_crops": ["banana", "papaya", "mango", "orange", "coconut"]
+    },
+    "Arunachal Pradesh": {
+      "type": "subtropical",
+      "avg_temp_summer": 28,
+      "avg_temp_winter": 12,
+      "avg_rainfall_mm": 160,
+      "humidity_pct": 75,
+      "soil_type": ["loamy", "laterite", "sandy_loam"],
+      "typical_season": "Kharif",
+      "major_crops": ["apple", "banana", "orange", "mango"]
+    },
+    "Nagaland": {
+      "type": "subtropical",
+      "avg_temp_summer": 28,
+      "avg_temp_winter": 14,
+      "avg_rainfall_mm": 150,
+      "humidity_pct": 75,
+      "soil_type": ["loamy", "sandy_loam", "laterite"],
+      "typical_season": "Kharif",
+      "major_crops": ["banana", "papaya", "mango"]
+    },
+    "Manipur": {
+      "type": "subtropical",
+      "avg_temp_summer": 29,
+      "avg_temp_winter": 14,
+      "avg_rainfall_mm": 140,
+      "humidity_pct": 75,
+      "soil_type": ["loamy", "alluvial", "clay_loam"],
+      "typical_season": "Kharif",
+      "major_crops": ["banana", "mango", "papaya"]
+    },
+    "Mizoram": {
+      "type": "subtropical",
+      "avg_temp_summer": 29,
+      "avg_temp_winter": 16,
+      "avg_rainfall_mm": 160,
+      "humidity_pct": 80,
+      "soil_type": ["loamy", "red", "laterite"],
+      "typical_season": "Kharif",
+      "major_crops": ["banana", "mango", "papaya", "orange"]
+    },
+    "Meghalaya": {
+      "type": "subtropical",
+      "avg_temp_summer": 27,
+      "avg_temp_winter": 15,
+      "avg_rainfall_mm": 220,
+      "humidity_pct": 85,
+      "soil_type": ["loamy", "red", "laterite"],
+      "typical_season": "Kharif",
+      "major_crops": ["banana", "mango", "papaya", "orange"]
+    },
+    "Tripura": {
+      "type": "subtropical",
+      "avg_temp_summer": 31,
+      "avg_temp_winter": 17,
+      "avg_rainfall_mm": 180,
+      "humidity_pct": 80,
+      "soil_type": ["alluvial", "loamy", "sandy_loam"],
+      "typical_season": "Kharif",
+      "major_crops": ["banana", "mango", "papaya", "orange"]
+    },
+    "Sikkim": {
+      "type": "temperate",
+      "avg_temp_summer": 24,
+      "avg_temp_winter": 6,
+      "avg_rainfall_mm": 160,
+      "humidity_pct": 75,
+      "soil_type": ["loamy", "sandy_loam"],
+      "typical_season": "Rabi",
+      "major_crops": ["apple", "orange", "banana"]
+    },
+    "Uttarakhand": {
+      "type": "temperate",
+      "avg_temp_summer": 28,
+      "avg_temp_winter": 8,
+      "avg_rainfall_mm": 110,
+      "humidity_pct": 60,
+      "soil_type": ["loamy", "sandy_loam", "alluvial"],
+      "typical_season": "Rabi",
+      "major_crops": ["apple", "mango", "orange", "lemon"]
+    },
+    "Haryana": {
+      "type": "subtropical",
+      "avg_temp_summer": 41,
+      "avg_temp_winter": 10,
+      "avg_rainfall_mm": 40,
+      "humidity_pct": 45,
+      "soil_type": ["alluvial", "loamy", "sandy_loam"],
+      "typical_season": "Rabi",
+      "major_crops": ["guava", "lemon", "mango"]
+    },
+    "Delhi": {
+      "type": "subtropical",
+      "avg_temp_summer": 39,
+      "avg_temp_winter": 12,
+      "avg_rainfall_mm": 45,
+      "humidity_pct": 50,
+      "soil_type": ["alluvial", "loamy"],
+      "typical_season": "Rabi",
+      "major_crops": ["mango", "guava", "lemon"]
+    },
+    "Goa": {
+      "type": "tropical",
+      "avg_temp_summer": 32,
+      "avg_temp_winter": 25,
+      "avg_rainfall_mm": 220,
+      "humidity_pct": 85,
+      "soil_type": ["laterite", "red", "sandy"],
+      "typical_season": "Kharif",
+      "major_crops": ["mango", "banana", "papaya", "coconut"]
+    },
+    "Ladakh": {
+      "type": "temperate",
+      "avg_temp_summer": 22,
+      "avg_temp_winter": -8,
+      "avg_rainfall_mm": 25,
+      "humidity_pct": 35,
+      "soil_type": ["sandy", "loamy"],
+      "typical_season": "Rabi",
+      "major_crops": ["apple"]
     }
   },
   "seasons": {

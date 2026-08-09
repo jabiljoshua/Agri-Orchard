@@ -8,9 +8,11 @@ from typing import Optional
 from ..schemas.agent_models import LocationEnrichment, AgentContext
 from ..services.dataset_service import get_crop_priors
 
-WEATHER_DATA_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "..", "..", "data", "weather_samples.json"
-)
+_possible_weather_paths = [
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "weather", "weather_samples.json"),
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "weather_samples.json"),
+]
+WEATHER_DATA_PATH = next((p for p in _possible_weather_paths if os.path.exists(p)), _possible_weather_paths[0])
 
 
 def _load_weather_data() -> dict:

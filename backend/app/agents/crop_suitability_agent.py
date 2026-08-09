@@ -8,10 +8,13 @@ from ..schemas.agent_models import AgentContext, CropSuitabilityScore, LocationE
 
 from shared.config.crop_data import CROPS
 from ..services.dataset_service import get_crop_priors
+from ..services.recommendation_service import _season_match_score
 
-RULES_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "..", "..", "data", "soil_crop_rules.csv"
-)
+_possible_rules_paths = [
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "soil_rules", "soil_crop_rules.csv"),
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "soil_crop_rules.csv"),
+]
+RULES_PATH = next((p for p in _possible_rules_paths if os.path.exists(p)), _possible_rules_paths[0])
 
 
 def _load_rules() -> list:
@@ -82,6 +85,12 @@ def process(context: AgentContext, location: LocationEnrichment) -> List[CropSui
         if priors and priors["record_count"] > 0:
             prior_rec_score = priors["prior_recommendation_score"] * 100
             overall = round(overall * 0.7 + prior_rec_score * 0.3)
+
+        # Season suitability modifier
+        if context.season:
+            crop_season = crop.get("season", "Perennial")
+            season_mod = _season_match_score(crop_season, context.season)
+            overall = round(overall * (season_mod / 100.0))
 
         overall = int(_clamp(overall, 0, 100))
 

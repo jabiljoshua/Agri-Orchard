@@ -28,7 +28,7 @@ def process(
 
     recommendations = []
     for idx, score in enumerate(suitability_scores):
-        if score.overall_score < 20:
+        if score.overall_score < 5:
             continue
 
         yield_pred = yield_map.get(score.crop_id)
@@ -119,27 +119,29 @@ def _generate_explanation(
     crop_name = score.crop_name
     state = location.state
 
+    season_text = f"the {context.season} season and " if context.season else ""
+
     if score.overall_score >= 80:
         template = (
-            f"{crop_name} is an excellent choice for your farm in {state}. "
+            f"Based on {season_text}your {context.soil_type} soil, {crop_name} is an excellent choice for your farm in {state}. "
             f"It scores {score.overall_score:.0f}% overall suitability. "
-            f"Your {context.soil_type} soil and the local climate provide good growing conditions. "
+            f"Your field conditions provide good growing conditions for this crop. "
         )
     elif score.overall_score >= 60:
         template = (
-            f"{crop_name} is a suitable option ({score.overall_score:.0f}% score) for your farm. "
+            f"Based on {season_text}your farm profile in {state}, {crop_name} is a suitable option ({score.overall_score:.0f}% score). "
             f"With proper management of soil {'' if score.soil_score >= 60 else 'and water '}conditions, "
-            f"good yields can be achieved in {state}. "
+            f"good yields can be achieved. "
         )
     elif score.overall_score >= 40:
         template = (
-            f"{crop_name} shows moderate suitability ({score.overall_score:.0f}%) for your conditions in {state}. "
+            f"Based on {season_text}your conditions in {state}, {crop_name} shows moderate suitability ({score.overall_score:.0f}%). "
             f"Consider soil amendments and careful water management to improve outcomes. "
         )
     else:
         template = (
-            f"{crop_name} has limited suitability ({score.overall_score:.0f}%) for your farm. "
-            f"The climate and soil conditions in {state} may not be optimal for this crop. "
+            f"Based on {season_text}your farm, {crop_name} has limited suitability ({score.overall_score:.0f}%). "
+            f"The climate and soil conditions in {state} may not be optimal for this crop during this season. "
         )
 
     if crop.get("description"):

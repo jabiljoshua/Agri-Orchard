@@ -37,6 +37,11 @@ export async function listFarmProfiles() {
   return res
 }
 
+export async function deleteFarmProfile(id) {
+  const { data: res } = await api.delete(`/farm-profile/${id}`)
+  return res
+}
+
 export async function getRecommendations(farmId, season) {
   const payload = season ? { farm_id: farmId, season } : { farm_id: farmId }
   const { data: res } = await api.post('/recommendations', payload)

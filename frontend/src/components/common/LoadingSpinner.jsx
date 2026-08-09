@@ -8,7 +8,7 @@ export default function LoadingSpinner({ message = 'Loading...', size = 'md' }) 
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-8">
       <div className={`${sizes[size]} border-green-800 border-t-green-400 rounded-full animate-spin`} />
-      <p className="text-sm text-white/40 font-medium">{message}</p>
+      <p className="text-sm text-primary/70 font-medium">{message}</p>
     </div>
   )
 }

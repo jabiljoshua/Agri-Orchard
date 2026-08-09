@@ -123,3 +123,4 @@ logs/
 *.parquet
 data/temp/
 data/outputs/
+backend/data/

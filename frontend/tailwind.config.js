@@ -72,6 +72,9 @@ export default {
           200: '#e0d8cc',
           300: '#c0b8a8',
         },
+        primary: 'var(--text-primary)',
+        secondary: 'var(--text-secondary)',
+        muted: 'var(--text-muted)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],

@@ -6,7 +6,7 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
   return (
     <div className="glass-card p-5">
       <p className="section-title">🌱 Crop Recommendations</p>
-      <p className="text-xs text-white/30 mb-4 font-medium">
+      <p className="text-xs text-primary/60 mb-4 font-medium">
         {recommendations.length} crops ranked by suitability for your land
       </p>
 
@@ -30,13 +30,13 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
                 <div className="flex items-center gap-2.5">
                   <span className="text-xl">{catIcon}</span>
                   <div>
-                    <p className="font-bold text-sm text-white">{rec.crop}</p>
+                    <p className="font-bold text-sm text-primary">{rec.crop}</p>
                     <span className={`badge text-[10px] mt-0.5 ${catColors.bg} ${catColors.text}`}>{rec.category_label}</span>
                   </div>
                 </div>
                 <div className="text-right">
                   <p className={`text-2xl font-extrabold ${suit.text}`}>{rec.suitability}%</p>
-                  <p className="text-[10px] text-white/30 font-medium">{label}</p>
+                  <p className="text-[10px] text-primary/60 font-medium">{label}</p>
                 </div>
               </div>
 
@@ -57,14 +57,14 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
                   const c = s.value >= 75 ? 'text-green-400' : s.value >= 50 ? 'text-gold-400' : 'text-terracotta-400'
                   return (
                     <div key={j} className="bg-white/5 rounded-lg py-1.5 border border-white/5">
-                      <p className="text-[9px] text-white/25 font-medium">{s.label}</p>
+                      <p className="text-[9px] text-primary/60 font-medium">{s.label}</p>
                       <p className={`text-xs font-bold ${c}`}>{s.value}</p>
                     </div>
                   )
                 })}
               </div>
 
-              <div className="flex items-center justify-between mt-3 text-[10px] text-white/25 font-medium">
+              <div className="flex items-center justify-between mt-3 text-[10px] text-primary/60 font-medium">
                 <span>{rec.maturity_days} days</span>
                 <span>{rec.expected_yield_tons_per_acre} t/acre</span>
                 <span>₹{rec.market_price_per_quintal}/q</span>

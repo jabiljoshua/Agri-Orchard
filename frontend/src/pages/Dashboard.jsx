@@ -7,28 +7,31 @@ import ChartCard from '../components/ChartCard'
 import CropDetailModal from '../components/CropDetailModal'
 import { getFarmProfile, getRecommendations, getAnalytics } from '../services/api'
 
+import SeasonSelect from '../components/common/SeasonSelect'
+
 export default function Dashboard({ farmId }) {
   const navigate = useNavigate()
   const [farm, setFarm] = useState(null)
   const [recs, setRecs] = useState(null)
   const [analytics, setAnalytics] = useState(null)
+  const [season, setSeason] = useState('Rainy Season')
   const [loading, setLoading] = useState(true)
   const [selectedCrop, setSelectedCrop] = useState(null)
 
   useEffect(() => {
     if (farmId) {
-      loadData(farmId)
+      loadData(farmId, season)
     } else {
       setLoading(false)
     }
-  }, [farmId])
+  }, [farmId, season])
 
-  const loadData = async (id) => {
+  const loadData = async (id, s = 'Rainy Season') => {
     setLoading(true)
     try {
       const [f, r, a] = await Promise.all([
         getFarmProfile(id),
-        getRecommendations(id).catch(() => null),
+        getRecommendations(id, s).catch(() => null),
         getAnalytics(id).catch(() => null),
       ])
       setFarm(f)
@@ -52,8 +55,8 @@ export default function Dashboard({ farmId }) {
     return (
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center justify-center h-64 text-center">
         <div className="text-4xl mb-3">🌾</div>
-        <div className="text-lg font-bold text-cream-100 mb-1">No Farm Profile Yet</div>
-        <p className="text-sm text-cream-300/40 max-w-md mb-4">
+        <div className="text-lg font-bold text-primary mb-1">No Farm Profile Yet</div>
+        <p className="text-sm text-muted/70 max-w-md mb-4">
           Please set up your farm location and soil details to get AI-powered crop recommendations.
         </p>
         <button onClick={() => navigate('/farm-profile')} className="btn-primary">Create Farm Profile</button>
@@ -69,12 +72,23 @@ export default function Dashboard({ farmId }) {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-extrabold text-cream-100">Dashboard</h1>
-          <p className="text-xs text-cream-300/40">{loc?.district}, {loc?.state} · {farm.area_acres} acres</p>
+          <h1 className="text-lg font-extrabold text-primary">Dashboard</h1>
+          <p className="text-xs text-muted/70">{loc?.district}, {loc?.state} · {farm.area_acres} acres</p>
         </div>
-        <button onClick={() => loadData(farmId)} className="text-xs text-cream-300/40 hover:text-cream-100 font-medium">Refresh</button>
+        <div className="flex items-center gap-2">
+          <SeasonSelect
+            value={season}
+            onChange={(s) => setSeason(s)}
+            required={true}
+            labelClass="hidden"
+            selectClass="input-field text-xs py-1.5 px-3 w-36"
+          />
+          <button onClick={() => loadData(farmId, season)} className="text-xs text-muted/70 hover:text-primary font-medium px-2 py-1 bg-white/5 rounded-lg border border-white/10">
+            Refresh
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -92,8 +106,8 @@ export default function Dashboard({ farmId }) {
                 <div key={c.crop_id} className="flex items-center gap-3 p-2 rounded-lg bg-white/5 cursor-pointer" onClick={() => setSelectedCrop(c)}>
                   <div className="w-7 h-7 rounded-md bg-green-800/30 flex items-center justify-center text-sm border border-green-500/10">🍎</div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-cream-100 truncate">{c.crop_name}</div>
-                    <div className="flex items-center gap-2 text-[10px] text-cream-300/30">
+                    <div className="text-xs font-bold text-primary truncate">{c.crop_name}</div>
+                    <div className="flex items-center gap-2 text-[10px] text-muted/60">
                       <span>Climate: {Math.round(c.score_breakdown?.climate || 0)}</span>
                       <span>Soil: {Math.round(c.score_breakdown?.soil || 0)}</span>
                       <span>Water: {Math.round(c.score_breakdown?.water || 0)}</span>
@@ -106,7 +120,7 @@ export default function Dashboard({ farmId }) {
               ))}
             </div>
           ) : (
-            <div className="text-xs text-cream-300/30 text-center py-6">No recommendations yet</div>
+            <div className="text-xs text-muted/60 text-center py-6">No recommendations yet</div>
           )}
         </ChartCard>
 
@@ -115,9 +129,9 @@ export default function Dashboard({ farmId }) {
             <div className="space-y-2">
               {analytics.yield_predictions.slice(0, 4).map((y) => (
                 <div key={y.crop_id} className="flex items-center justify-between p-2 rounded-lg bg-white/5">
-                  <span className="text-xs font-medium text-cream-100">{y.crop}</span>
+                  <span className="text-xs font-medium text-primary">{y.crop}</span>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-cream-300/60">{y.predicted} t/acre</span>
+                    <span className="text-xs text-muted/80">{y.predicted} t/acre</span>
                     <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
                       y.confidence === 'high' ? 'bg-green-600/20 text-green-400' :
                       y.confidence === 'medium' ? 'bg-gold-500/20 text-gold-400' : 'bg-terracotta-500/20 text-terracotta-400'
@@ -127,7 +141,7 @@ export default function Dashboard({ farmId }) {
               ))}
             </div>
           ) : (
-            <div className="text-xs text-cream-300/30 text-center py-6">No yield data</div>
+            <div className="text-xs text-muted/60 text-center py-6">No yield data</div>
           )}
         </ChartCard>
       </div>
@@ -146,7 +160,7 @@ export default function Dashboard({ farmId }) {
             ))}
           </div>
         ) : (
-          <div className="text-xs text-cream-300/30 text-center py-6">No risk data available</div>
+          <div className="text-xs text-muted/60 text-center py-6">No risk data available</div>
         )}
       </ChartCard>
 

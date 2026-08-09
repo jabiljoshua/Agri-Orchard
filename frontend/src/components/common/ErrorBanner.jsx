@@ -3,7 +3,7 @@ export default function ErrorBanner({ message, onRetry }) {
     <div className="glass-card-terracotta p-5 text-center">
       <div className="text-3xl mb-2">⚠️</div>
       <p className="text-terracotta-400 font-bold text-sm mb-1">Something went wrong</p>
-      <p className="text-white/40 text-xs mb-3">{message}</p>
+      <p className="text-primary/70 text-xs mb-3">{message}</p>
       {onRetry && (
         <button
           onClick={onRetry}

@@ -30,18 +30,18 @@ export default function CropDetailModal({ crop, onClose }) {
                   🍎
                 </div>
                 <div>
-                  <div className="text-lg font-extrabold text-cream-100">{crop.crop_name}</div>
-                  <div className="text-xs text-cream-300/40 font-medium">{crop.crop_id}</div>
+                  <div className="text-lg font-extrabold text-primary">{crop.crop_name}</div>
+                  <div className="text-xs text-muted/70 font-medium">{crop.crop_id}</div>
                 </div>
               </div>
-              <button onClick={onClose} className="text-cream-300/30 hover:text-cream-100 text-xl leading-none">&times;</button>
+              <button onClick={onClose} className="text-muted/60 hover:text-primary text-xl leading-none">&times;</button>
             </div>
 
             <div className="flex items-center gap-3 mb-4 p-3 rounded-xl bg-white/5">
               <span className={`text-2xl font-extrabold ${crop.suitability_pct >= 75 ? 'text-green-400' : crop.suitability_pct >= 50 ? 'text-gold-400' : 'text-terracotta-400'}`}>
                 {crop.suitability_pct}%
               </span>
-              <span className="text-sm text-cream-300/60">Overall Suitability</span>
+              <span className="text-sm text-muted/80">Overall Suitability</span>
             </div>
 
             <Section title="Score Breakdown">
@@ -56,16 +56,16 @@ export default function CropDetailModal({ crop, onClose }) {
               <Section title="Yield Prediction">
                 <div className="grid grid-cols-3 gap-2">
                   <div className="text-center p-2 rounded-lg bg-white/5">
-                    <div className="text-sm font-bold text-cream-100">{y.predicted_yield_tons_per_acre}</div>
-                    <div className="text-[9px] text-cream-300/30 uppercase">Expected (t/acre)</div>
+                    <div className="text-sm font-bold text-primary">{y.predicted_yield_tons_per_acre}</div>
+                    <div className="text-[9px] text-muted/60 uppercase">Expected (t/acre)</div>
                   </div>
                   <div className="text-center p-2 rounded-lg bg-white/5">
-                    <div className="text-sm font-bold text-cream-100">{y.min_expected_tons || '-'}</div>
-                    <div className="text-[9px] text-cream-300/30 uppercase">Min (t/acre)</div>
+                    <div className="text-sm font-bold text-primary">{y.min_expected_tons || '-'}</div>
+                    <div className="text-[9px] text-muted/60 uppercase">Min (t/acre)</div>
                   </div>
                   <div className="text-center p-2 rounded-lg bg-white/5">
-                    <div className="text-sm font-bold text-cream-100">{y.max_expected_tons || '-'}</div>
-                    <div className="text-[9px] text-cream-300/30 uppercase">Max (t/acre)</div>
+                    <div className="text-sm font-bold text-primary">{y.max_expected_tons || '-'}</div>
+                    <div className="text-[9px] text-muted/60 uppercase">Max (t/acre)</div>
                   </div>
                 </div>
                 {y.revenue_estimate_per_acre && (
@@ -86,10 +86,10 @@ export default function CropDetailModal({ crop, onClose }) {
                   }`}>
                     {d.risk_level.toUpperCase()}
                   </span>
-                  <span className="text-xs text-cream-300/40">Risk Score: {d.risk_score}</span>
+                  <span className="text-xs text-muted/70">Risk Score: {d.risk_score}</span>
                 </div>
                 {d.common_diseases && d.common_diseases.length > 0 && (
-                  <div className="text-xs text-cream-300/60">
+                  <div className="text-xs text-muted/80">
                     <span className="font-semibold">Common diseases: </span>
                     {d.common_diseases.join(', ')}
                   </div>
@@ -99,7 +99,7 @@ export default function CropDetailModal({ crop, onClose }) {
 
             {crop.explanation && (
               <Section title="AI Explanation">
-                <p className="text-xs text-cream-300/60 leading-relaxed">{crop.explanation}</p>
+                <p className="text-xs text-muted/80 leading-relaxed">{crop.explanation}</p>
               </Section>
             )}
           </div>
@@ -112,7 +112,7 @@ export default function CropDetailModal({ crop, onClose }) {
 function Section({ title, children }) {
   return (
     <div className="mb-4">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-2">{title}</div>
+      <div className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-2">{title}</div>
       {children}
     </div>
   )
@@ -123,7 +123,7 @@ function ScoreBox({ label, value }) {
   return (
     <div className="text-center p-2 rounded-lg bg-white/5">
       <div className={`text-sm font-bold ${color}`}>{value}</div>
-      <div className="text-[9px] text-cream-300/30 uppercase">{label}</div>
+      <div className="text-[9px] text-muted/60 uppercase">{label}</div>
     </div>
   )
 }

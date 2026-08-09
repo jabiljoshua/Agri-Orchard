@@ -3,9 +3,11 @@
 import os
 import pandas as pd
 
-DATA_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "..", "..", "data", "ai_iot_agri_dataset.csv"
-)
+_possible_paths = [
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "crop_recommendation", "ai_iot_agri_dataset.csv"),
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "ai_iot_agri_dataset.csv"),
+]
+DATA_PATH = next((p for p in _possible_paths if os.path.exists(p)), _possible_paths[0])
 
 _df = None
 

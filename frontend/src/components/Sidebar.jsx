@@ -11,13 +11,16 @@ const NAV_ITEMS = [
 
 export default function Sidebar() {
   return (
-    <aside className="w-56 bg-olive-900/60 backdrop-blur-xl border-r border-white/5 flex flex-col shrink-0 h-screen sticky top-0">
+    <aside className="app-sidebar w-56 backdrop-blur-xl border-r flex flex-col shrink-0 h-screen sticky top-0">
       <div className="flex items-center gap-2.5 px-5 py-4 border-b border-white/5">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center text-base" style={{ background: 'linear-gradient(135deg, #2D6A4F, #52B788)' }}>
-          🌱
-        </div>
-        <div>
-          <span className="text-sm font-extrabold text-cream-100 tracking-tight">Agri<span className="text-gold-400">Orchard</span></span>
+        <div className="brand-mark" />
+        <div className="min-w-0">
+          <span className="block text-[13px] font-extrabold text-primary uppercase tracking-[0.14em] leading-tight">
+            Agri<span className="text-gold-400">Orchard</span>
+          </span>
+          <span className="block text-[9px] text-muted/60 uppercase tracking-[0.22em] font-medium">
+            Smart Agriculture
+          </span>
         </div>
       </div>
       <nav className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto">
@@ -27,20 +30,20 @@ export default function Sidebar() {
             to={item.to}
             end={item.to === '/'}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-all duration-200 ${
                 isActive
-                  ? 'bg-green-700/30 text-gold-300 border border-green-600/20'
-                  : 'text-cream-300/50 hover:text-cream-100 hover:bg-white/5'
+                  ? 'bg-green-700/30 text-green-300 border border-green-600/20'
+                  : 'text-muted/70 hover:text-green-400 hover:bg-white/5'
               }`
             }
           >
             <span className="text-base">{item.icon}</span>
-            <span>{item.label}</span>
+            <span className="text-[11px] uppercase tracking-[0.14em]">{item.label}</span>
           </NavLink>
         ))}
       </nav>
       <div className="px-4 py-3 border-t border-white/5">
-        <div className="text-[10px] text-cream-300/20 font-medium tracking-wider uppercase">AgriOrchard AI v2.0</div>
+        <div className="text-[10px] text-muted/70 font-medium tracking-wider uppercase">AgriOrchard AI v2.0</div>
       </div>
     </aside>
   )

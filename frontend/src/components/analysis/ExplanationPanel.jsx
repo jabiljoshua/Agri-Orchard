@@ -22,9 +22,9 @@ export default function ExplanationPanel({ data }) {
           <div key={i} className="bg-white/3 rounded-xl p-3 border border-white/5">
             <div className="flex items-center gap-2 mb-1.5">
               <span className="text-base">{section.icon}</span>
-              <p className="text-xs font-bold text-white/70">{section.label}</p>
+              <p className="text-xs font-bold text-primary/85">{section.label}</p>
             </div>
-            <p className="text-xs text-white/40 leading-relaxed">{section.text}</p>
+            <p className="text-xs text-primary/70 leading-relaxed">{section.text}</p>
           </div>
         ))}
       </div>
@@ -34,7 +34,7 @@ export default function ExplanationPanel({ data }) {
           <p className="text-[10px] text-gold-400/50 uppercase tracking-widest mb-2 font-bold">💡 Additional Tips</p>
           <ul className="space-y-1.5">
             {data.additional_tips.map((tip, i) => (
-              <li key={i} className="flex items-start gap-2 text-xs text-white/40">
+              <li key={i} className="flex items-start gap-2 text-xs text-primary/70">
                 <span className="text-gold-500 mt-0.5 text-sm">•</span>
                 <span>{tip}</span>
               </li>

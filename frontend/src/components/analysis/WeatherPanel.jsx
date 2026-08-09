@@ -13,8 +13,8 @@ export default function WeatherPanel({ data }) {
       <div className="flex items-center gap-4 mb-4">
         <div className="text-4xl drop-shadow-lg">{icon}</div>
         <div>
-          <p className="text-3xl font-extrabold text-white text-glow-green">{current.temp}°C</p>
-          <p className="text-xs text-white/40 capitalize font-medium">{current.condition}</p>
+          <p className="text-3xl font-extrabold text-primary text-glow-green">{current.temp}°C</p>
+          <p className="text-xs text-primary/70 capitalize font-medium">{current.condition}</p>
         </div>
       </div>
 
@@ -35,15 +35,15 @@ export default function WeatherPanel({ data }) {
 
       {forecast_7day && forecast_7day.length > 0 && (
         <div>
-          <p className="text-[10px] text-white/30 uppercase tracking-widest mb-2 font-bold">7-Day Outlook</p>
+          <p className="text-[10px] text-primary/60 uppercase tracking-widest mb-2 font-bold">7-Day Outlook</p>
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             {forecast_7day.slice(0, 7).map((day, i) => (
               <div key={i} className="flex-shrink-0 bg-white/5 rounded-xl p-2 text-center min-w-[54px] border border-white/5">
-                <p className="text-[9px] text-white/30 font-semibold">
+                <p className="text-[9px] text-primary/60 font-semibold">
                   {new Date(day.date).toLocaleDateString('en', { weekday: 'short' })}
                 </p>
-                <p className="text-[10px] font-bold text-white/80">{day.temp_high}°</p>
-                <p className="text-[9px] text-white/30">{day.temp_low}°</p>
+                <p className="text-[10px] font-bold text-primary/90">{day.temp_high}°</p>
+                <p className="text-[9px] text-primary/60">{day.temp_low}°</p>
                 <div className="mt-1.5 bg-teal-900/50 rounded-full h-1">
                   <div className="bg-teal-400 h-1 rounded-full" style={{ width: `${day.rain_prob}%` }} />
                 </div>

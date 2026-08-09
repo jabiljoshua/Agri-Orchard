@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import BackgroundLayer from './components/BackgroundLayer'
 import Sidebar from './components/Sidebar'
 import Header from './components/Header'
 import Dashboard from './pages/Dashboard'
@@ -61,7 +60,6 @@ export default function App() {
   return (
     <BrowserRouter>
       <div className="flex min-h-screen relative">
-        <BackgroundLayer />
         <Sidebar />
         <div className="flex-1 flex flex-col min-w-0">
           <Header

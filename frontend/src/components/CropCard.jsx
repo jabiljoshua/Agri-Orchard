@@ -10,12 +10,12 @@ export default function CropCard({ crop, rank, onViewDetails }) {
             🍎
           </div>
           <div>
-            <div className="text-sm font-bold text-cream-100">{crop.crop_name}</div>
-            <div className="text-[10px] text-cream-300/30 font-medium uppercase tracking-wider">{crop.crop_id}</div>
+            <div className="text-sm font-bold text-primary">{crop.crop_name}</div>
+            <div className="text-[10px] text-muted/60 font-medium uppercase tracking-wider">{crop.crop_id}</div>
           </div>
         </div>
         {rank && (
-          <div className="text-[10px] font-bold text-cream-300/20 bg-white/5 px-2 py-0.5 rounded-full">
+          <div className="text-[10px] font-bold text-muted/70 bg-white/5 px-2 py-0.5 rounded-full">
             #{rank}
           </div>
         )}
@@ -37,7 +37,7 @@ export default function CropCard({ crop, rank, onViewDetails }) {
       {crop.key_reasons && crop.key_reasons.length > 0 && (
         <div className="space-y-0.5 mb-3">
           {crop.key_reasons.slice(0, 2).map((r, i) => (
-            <div key={i} className="text-[11px] text-cream-300/50 leading-tight">• {r}</div>
+            <div key={i} className="text-[11px] text-muted/70 leading-tight">• {r}</div>
           ))}
         </div>
       )}
@@ -45,7 +45,7 @@ export default function CropCard({ crop, rank, onViewDetails }) {
       {onViewDetails && (
         <button
           onClick={() => onViewDetails(crop)}
-          className="w-full mt-1 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-cream-300/70 hover:text-cream-100 transition-all"
+          className="w-full mt-1 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-muted/85 hover:text-primary transition-all"
         >
           View Details
         </button>
@@ -59,7 +59,7 @@ function ScoreBadge({ label, score }) {
   return (
     <div className="text-center">
       <div className={`text-xs font-bold ${color}`}>{Math.round(score)}</div>
-      <div className="text-[9px] text-cream-300/30 font-medium uppercase">{label}</div>
+      <div className="text-[9px] text-muted/60 font-medium uppercase">{label}</div>
     </div>
   )
 }

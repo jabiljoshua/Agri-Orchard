@@ -70,7 +70,7 @@ export default function MetricSummaryBar({ recommendations, climateData, marketD
         >
           <div className="flex items-center gap-2 mb-2">
             <span className="text-lg">{m.icon}</span>
-            <span className="text-[10px] text-white/40 font-semibold uppercase tracking-wider">{m.label}</span>
+            <span className="text-[10px] text-primary/70 font-semibold uppercase tracking-wider">{m.label}</span>
           </div>
           <motion.span
             initial={{ opacity: 0, scale: 0.5 }}

@@ -20,22 +20,22 @@ export default function ClimateStatusCard({ data }) {
         <span className="text-2xl drop-shadow-lg">{config.icon}</span>
         <div>
           <span className={`badge ${config.bg} ${config.text} border ${config.border}`}>{config.label}</span>
-          <p className="text-xs text-white/30 mt-1 font-medium">7-day trend</p>
+          <p className="text-xs text-primary/60 mt-1 font-medium">7-day trend</p>
         </div>
       </div>
 
       {summary && (
         <div className="grid grid-cols-3 gap-2 mb-4">
           <div className="bg-white/5 rounded-xl p-2.5 text-center border border-white/5">
-            <p className="text-[10px] text-white/30 font-medium">Avg Temp</p>
-            <p className="text-sm font-bold text-white/80">{summary.avg_temp_7day}°C</p>
+            <p className="text-[10px] text-primary/60 font-medium">Avg Temp</p>
+            <p className="text-sm font-bold text-primary/90">{summary.avg_temp_7day}°C</p>
           </div>
           <div className="bg-white/5 rounded-xl p-2.5 text-center border border-white/5">
-            <p className="text-[10px] text-white/30 font-medium">Rain Prob</p>
+            <p className="text-[10px] text-primary/60 font-medium">Rain Prob</p>
             <p className="text-sm font-bold text-teal-400">{summary.avg_rain_prob_7day}%</p>
           </div>
           <div className="bg-white/5 rounded-xl p-2.5 text-center border border-white/5">
-            <p className="text-[10px] text-white/30 font-medium">Temp Range</p>
+            <p className="text-[10px] text-primary/60 font-medium">Temp Range</p>
             <p className="text-sm font-bold text-terracotta-400">{summary.temp_range}°C</p>
           </div>
         </div>

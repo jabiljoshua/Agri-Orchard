@@ -6,9 +6,11 @@ from typing import List
 
 from ..schemas.agent_models import AgentContext, YieldPrediction, CropSuitabilityScore, LocationEnrichment
 
-YIELD_DATA_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "..", "..", "data", "yield_data.csv"
-)
+_possible_yield_paths = [
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "yield_prediction", "yield_data.csv"),
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "yield_data.csv"),
+]
+YIELD_DATA_PATH = next((p for p in _possible_yield_paths if os.path.exists(p)), _possible_yield_paths[0])
 
 from shared.config.crop_data import CROPS
 from ..services.dataset_service import get_crop_priors

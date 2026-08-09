@@ -19,8 +19,8 @@ export default function LandConditionCard({ landDetails }) {
       <div className="space-y-2">
         {items.map((item, i) => (
           <div key={i} className="flex justify-between items-center py-1.5 border-b border-white/5 last:border-0">
-            <span className="text-xs text-white/40 font-medium">{item.label}</span>
-            <span className="text-xs font-bold text-white/80">{item.value}</span>
+            <span className="text-xs text-primary/70 font-medium">{item.label}</span>
+            <span className="text-xs font-bold text-primary/90">{item.value}</span>
           </div>
         ))}
       </div>

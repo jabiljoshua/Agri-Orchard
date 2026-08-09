@@ -38,7 +38,7 @@ export default function SoilHealthGauge({ score = 0, size = 120, label = 'Soil H
           {Math.round(clamped)}%
         </motion.span>
       </div>
-      <span className="text-[9px] text-white/30 font-bold uppercase tracking-widest mt-1">{label}</span>
+      <span className="text-[9px] text-primary/60 font-bold uppercase tracking-widest mt-1">{label}</span>
     </div>
   )
 }

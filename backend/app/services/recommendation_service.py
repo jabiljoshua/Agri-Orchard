@@ -36,17 +36,37 @@ def _soil_type_score(soil_type: str, preferred: list) -> float:
     return 30.0
 
 
+SEASON_ALIASES = {
+    "summer": ["summer", "zaid", "perennial"],
+    "winter": ["winter", "rabi", "perennial"],
+    "spring": ["spring", "rabi", "zaid", "perennial"],
+    "rainy season": ["rainy season", "rainy", "monsoon", "kharif", "perennial"],
+    "kharif": ["kharif", "rainy season", "monsoon", "rainy", "perennial"],
+    "rabi": ["rabi", "winter", "spring", "perennial"],
+    "zaid": ["zaid", "summer", "spring", "perennial"],
+    "perennial": ["perennial", "summer", "winter", "spring", "rainy season", "kharif", "rabi", "zaid"],
+}
+
+
 def _season_match_score(crop_season: str, user_season: str) -> float:
     """Check if crop season matches user preference."""
     if not user_season:
         return 70.0
-    crop_s = crop_season.lower()
-    user_s = user_season.lower()
+
+    crop_s = crop_season.lower().strip()
+    user_s = user_season.lower().strip()
+
     if crop_s == user_s:
         return 100.0
+
+    aliases = SEASON_ALIASES.get(user_s, [user_s])
+    if crop_s in aliases:
+        return 95.0
+
     if crop_s == "perennial":
-        return 80.0
-    return 20.0
+        return 85.0
+
+    return 45.0
 
 
 def _market_score(demand: str, price: int) -> float:

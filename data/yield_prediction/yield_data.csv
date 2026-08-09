@@ -1,0 +1,337 @@
+crop_id,state,avg_yield_tons_per_acre,min_yield,max_yield,data_source
+mango,Maharashtra,6.42,4.17,8.67,DES_NHB_Realtime_2025
+mango,Karnataka,4.58,2.98,6.18,DES_NHB_Realtime_2025
+mango,Uttar Pradesh,5.33,3.46,7.2,DES_NHB_Realtime_2025
+mango,Tamil Nadu,5.17,3.36,6.98,DES_NHB_Realtime_2025
+mango,Andhra Pradesh,6.71,4.36,9.06,DES_NHB_Realtime_2025
+mango,Gujarat,6.53,4.24,8.82,DES_NHB_Realtime_2025
+mango,Kerala,7.18,4.67,9.69,DES_NHB_Realtime_2025
+mango,West Bengal,4.76,3.09,6.43,DES_NHB_Realtime_2025
+mango,Madhya Pradesh,5.77,3.75,7.79,DES_NHB_Realtime_2025
+mango,Punjab,4.59,2.98,6.2,DES_NHB_Realtime_2025
+mango,Bihar,5.16,3.35,6.97,DES_NHB_Realtime_2025
+mango,Telangana,6.02,3.91,8.13,DES_NHB_Realtime_2025
+mango,Himachal Pradesh,4.58,2.98,6.18,DES_NHB_Realtime_2025
+mango,Jammu & Kashmir,5.1,3.31,6.88,DES_NHB_Realtime_2025
+mango,Assam,6.45,4.19,8.71,DES_NHB_Realtime_2025
+mango,Odisha,6.13,3.98,8.28,DES_NHB_Realtime_2025
+banana,Maharashtra,18.92,12.3,25.54,DES_NHB_Realtime_2025
+banana,Karnataka,22.98,14.94,31.02,DES_NHB_Realtime_2025
+banana,Uttar Pradesh,25.4,16.51,34.29,DES_NHB_Realtime_2025
+banana,Tamil Nadu,16.57,10.77,22.37,DES_NHB_Realtime_2025
+banana,Andhra Pradesh,25.36,16.48,34.24,DES_NHB_Realtime_2025
+banana,Gujarat,24.18,15.72,32.64,DES_NHB_Realtime_2025
+banana,Kerala,20.24,13.16,27.32,DES_NHB_Realtime_2025
+banana,West Bengal,18.21,11.84,24.58,DES_NHB_Realtime_2025
+banana,Madhya Pradesh,27.03,17.57,36.49,DES_NHB_Realtime_2025
+banana,Punjab,20.2,13.13,27.27,DES_NHB_Realtime_2025
+banana,Bihar,17.52,11.39,23.65,DES_NHB_Realtime_2025
+banana,Telangana,17.56,11.41,23.71,DES_NHB_Realtime_2025
+banana,Himachal Pradesh,25.82,16.78,34.86,DES_NHB_Realtime_2025
+banana,Jammu & Kashmir,23.14,15.04,31.24,DES_NHB_Realtime_2025
+banana,Assam,25.38,16.5,34.26,DES_NHB_Realtime_2025
+banana,Odisha,24.53,15.94,33.12,DES_NHB_Realtime_2025
+apple,Maharashtra,8.14,5.29,10.99,DES_NHB_Realtime_2025
+apple,Karnataka,9.89,6.43,13.35,DES_NHB_Realtime_2025
+apple,Uttar Pradesh,7.51,4.88,10.14,DES_NHB_Realtime_2025
+apple,Tamil Nadu,8.21,5.34,11.08,DES_NHB_Realtime_2025
+apple,Andhra Pradesh,9.32,6.06,12.58,DES_NHB_Realtime_2025
+apple,Gujarat,8.47,5.51,11.43,DES_NHB_Realtime_2025
+apple,Kerala,9.45,6.14,12.76,DES_NHB_Realtime_2025
+apple,West Bengal,8.31,5.4,11.22,DES_NHB_Realtime_2025
+apple,Madhya Pradesh,8.82,5.73,11.91,DES_NHB_Realtime_2025
+apple,Punjab,6.18,4.02,8.34,DES_NHB_Realtime_2025
+apple,Bihar,6.91,4.49,9.33,DES_NHB_Realtime_2025
+apple,Telangana,7.16,4.65,9.67,DES_NHB_Realtime_2025
+apple,Himachal Pradesh,6.32,4.11,8.53,DES_NHB_Realtime_2025
+apple,Jammu & Kashmir,6.93,4.5,9.36,DES_NHB_Realtime_2025
+apple,Assam,6.4,4.16,8.64,DES_NHB_Realtime_2025
+apple,Odisha,7.11,4.62,9.6,DES_NHB_Realtime_2025
+orange,Maharashtra,10.14,6.59,13.69,DES_NHB_Realtime_2025
+orange,Karnataka,8.86,5.76,11.96,DES_NHB_Realtime_2025
+orange,Uttar Pradesh,8.88,5.77,11.99,DES_NHB_Realtime_2025
+orange,Tamil Nadu,8.12,5.28,10.96,DES_NHB_Realtime_2025
+orange,Andhra Pradesh,8.39,5.45,11.33,DES_NHB_Realtime_2025
+orange,Gujarat,11.57,7.52,15.62,DES_NHB_Realtime_2025
+orange,Kerala,10.2,6.63,13.77,DES_NHB_Realtime_2025
+orange,West Bengal,10.02,6.51,13.53,DES_NHB_Realtime_2025
+orange,Madhya Pradesh,7.94,5.16,10.72,DES_NHB_Realtime_2025
+orange,Punjab,10.59,6.88,14.3,DES_NHB_Realtime_2025
+orange,Bihar,7.9,5.14,10.67,DES_NHB_Realtime_2025
+orange,Telangana,8.93,5.8,12.06,DES_NHB_Realtime_2025
+orange,Himachal Pradesh,11.83,7.69,15.97,DES_NHB_Realtime_2025
+orange,Jammu & Kashmir,10.16,6.6,13.72,DES_NHB_Realtime_2025
+orange,Assam,9.77,6.35,13.19,DES_NHB_Realtime_2025
+orange,Odisha,10.38,6.75,14.01,DES_NHB_Realtime_2025
+guava,Maharashtra,13.47,8.76,18.18,DES_NHB_Realtime_2025
+guava,Karnataka,13.09,8.51,17.67,DES_NHB_Realtime_2025
+guava,Uttar Pradesh,9.94,6.46,13.42,DES_NHB_Realtime_2025
+guava,Tamil Nadu,8.81,5.73,11.89,DES_NHB_Realtime_2025
+guava,Andhra Pradesh,10.44,6.79,14.09,DES_NHB_Realtime_2025
+guava,Gujarat,10.16,6.6,13.72,DES_NHB_Realtime_2025
+guava,Kerala,9.84,6.4,13.28,DES_NHB_Realtime_2025
+guava,West Bengal,14.05,9.13,18.97,DES_NHB_Realtime_2025
+guava,Madhya Pradesh,13.66,8.88,18.44,DES_NHB_Realtime_2025
+guava,Punjab,10.43,6.78,14.08,DES_NHB_Realtime_2025
+guava,Bihar,12.39,8.05,16.73,DES_NHB_Realtime_2025
+guava,Telangana,10.9,7.09,14.72,DES_NHB_Realtime_2025
+guava,Himachal Pradesh,13.88,9.02,18.74,DES_NHB_Realtime_2025
+guava,Jammu & Kashmir,11.26,7.32,15.2,DES_NHB_Realtime_2025
+guava,Assam,10.15,6.6,13.7,DES_NHB_Realtime_2025
+guava,Odisha,10.04,6.53,13.55,DES_NHB_Realtime_2025
+pomegranate,Maharashtra,7.21,4.69,9.73,DES_NHB_Realtime_2025
+pomegranate,Karnataka,6.17,4.01,8.33,DES_NHB_Realtime_2025
+pomegranate,Uttar Pradesh,7.3,4.75,9.86,DES_NHB_Realtime_2025
+pomegranate,Tamil Nadu,8.39,5.45,11.33,DES_NHB_Realtime_2025
+pomegranate,Andhra Pradesh,6.65,4.32,8.98,DES_NHB_Realtime_2025
+pomegranate,Gujarat,6.02,3.91,8.13,DES_NHB_Realtime_2025
+pomegranate,Kerala,8.74,5.68,11.8,DES_NHB_Realtime_2025
+pomegranate,West Bengal,7.03,4.57,9.49,DES_NHB_Realtime_2025
+pomegranate,Madhya Pradesh,5.57,3.62,7.52,DES_NHB_Realtime_2025
+pomegranate,Punjab,5.41,3.52,7.3,DES_NHB_Realtime_2025
+pomegranate,Bihar,5.63,3.66,7.6,DES_NHB_Realtime_2025
+pomegranate,Telangana,7.45,4.84,10.06,DES_NHB_Realtime_2025
+pomegranate,Himachal Pradesh,8.02,5.21,10.83,DES_NHB_Realtime_2025
+pomegranate,Jammu & Kashmir,6.73,4.37,9.09,DES_NHB_Realtime_2025
+pomegranate,Assam,5.47,3.56,7.38,DES_NHB_Realtime_2025
+pomegranate,Odisha,6.59,4.28,8.9,DES_NHB_Realtime_2025
+papaya,Maharashtra,18.72,12.17,25.27,DES_NHB_Realtime_2025
+papaya,Karnataka,15.22,9.89,20.55,DES_NHB_Realtime_2025
+papaya,Uttar Pradesh,18.53,12.04,25.02,DES_NHB_Realtime_2025
+papaya,Tamil Nadu,17.71,11.51,23.91,DES_NHB_Realtime_2025
+papaya,Andhra Pradesh,11.34,7.37,15.31,DES_NHB_Realtime_2025
+papaya,Gujarat,16.66,10.83,22.49,DES_NHB_Realtime_2025
+papaya,Kerala,16.36,10.63,22.09,DES_NHB_Realtime_2025
+papaya,West Bengal,15.28,9.93,20.63,DES_NHB_Realtime_2025
+papaya,Madhya Pradesh,13.25,8.61,17.89,DES_NHB_Realtime_2025
+papaya,Punjab,16.06,10.44,21.68,DES_NHB_Realtime_2025
+papaya,Bihar,12.09,7.86,16.32,DES_NHB_Realtime_2025
+papaya,Telangana,14.51,9.43,19.59,DES_NHB_Realtime_2025
+papaya,Himachal Pradesh,14.65,9.52,19.78,DES_NHB_Realtime_2025
+papaya,Jammu & Kashmir,18.4,11.96,24.84,DES_NHB_Realtime_2025
+papaya,Assam,17.82,11.58,24.06,DES_NHB_Realtime_2025
+papaya,Odisha,13.23,8.6,17.86,DES_NHB_Realtime_2025
+lemon,Maharashtra,5.5,3.58,7.43,DES_NHB_Realtime_2025
+lemon,Karnataka,4.62,3.0,6.24,DES_NHB_Realtime_2025
+lemon,Uttar Pradesh,6.63,4.31,8.95,DES_NHB_Realtime_2025
+lemon,Tamil Nadu,6.52,4.24,8.8,DES_NHB_Realtime_2025
+lemon,Andhra Pradesh,4.95,3.22,6.68,DES_NHB_Realtime_2025
+lemon,Gujarat,5.88,3.82,7.94,DES_NHB_Realtime_2025
+lemon,Kerala,5.8,3.77,7.83,DES_NHB_Realtime_2025
+lemon,West Bengal,4.55,2.96,6.14,DES_NHB_Realtime_2025
+lemon,Madhya Pradesh,6.22,4.04,8.4,DES_NHB_Realtime_2025
+lemon,Punjab,5.61,3.65,7.57,DES_NHB_Realtime_2025
+lemon,Bihar,6.27,4.08,8.46,DES_NHB_Realtime_2025
+lemon,Telangana,5.58,3.63,7.53,DES_NHB_Realtime_2025
+lemon,Himachal Pradesh,4.13,2.68,5.58,DES_NHB_Realtime_2025
+lemon,Jammu & Kashmir,5.02,3.26,6.78,DES_NHB_Realtime_2025
+lemon,Assam,4.18,2.72,5.64,DES_NHB_Realtime_2025
+lemon,Odisha,6.68,4.34,9.02,DES_NHB_Realtime_2025
+grapes,Maharashtra,14.27,9.28,19.26,DES_NHB_Realtime_2025
+grapes,Karnataka,13.99,9.09,18.89,DES_NHB_Realtime_2025
+grapes,Uttar Pradesh,10.85,7.05,14.65,DES_NHB_Realtime_2025
+grapes,Tamil Nadu,9.35,6.08,12.62,DES_NHB_Realtime_2025
+grapes,Andhra Pradesh,14.27,9.28,19.26,DES_NHB_Realtime_2025
+grapes,Gujarat,14.68,9.54,19.82,DES_NHB_Realtime_2025
+grapes,Kerala,9.51,6.18,12.84,DES_NHB_Realtime_2025
+grapes,West Bengal,11.92,7.75,16.09,DES_NHB_Realtime_2025
+grapes,Madhya Pradesh,9.42,6.12,12.72,DES_NHB_Realtime_2025
+grapes,Punjab,13.56,8.81,18.31,DES_NHB_Realtime_2025
+grapes,Bihar,13.6,8.84,18.36,DES_NHB_Realtime_2025
+grapes,Telangana,9.77,6.35,13.19,DES_NHB_Realtime_2025
+grapes,Himachal Pradesh,11.85,7.7,16.0,DES_NHB_Realtime_2025
+grapes,Jammu & Kashmir,12.3,8.0,16.61,DES_NHB_Realtime_2025
+grapes,Assam,10.59,6.88,14.3,DES_NHB_Realtime_2025
+grapes,Odisha,14.23,9.25,19.21,DES_NHB_Realtime_2025
+watermelon,Maharashtra,17.31,11.25,23.37,DES_NHB_Realtime_2025
+watermelon,Karnataka,15.41,10.02,20.8,DES_NHB_Realtime_2025
+watermelon,Uttar Pradesh,18.35,11.93,24.77,DES_NHB_Realtime_2025
+watermelon,Tamil Nadu,20.07,13.05,27.09,DES_NHB_Realtime_2025
+watermelon,Andhra Pradesh,15.31,9.95,20.67,DES_NHB_Realtime_2025
+watermelon,Gujarat,16.31,10.6,22.02,DES_NHB_Realtime_2025
+watermelon,Kerala,22.46,14.6,30.32,DES_NHB_Realtime_2025
+watermelon,West Bengal,19.35,12.58,26.12,DES_NHB_Realtime_2025
+watermelon,Madhya Pradesh,17.44,11.34,23.54,DES_NHB_Realtime_2025
+watermelon,Punjab,18.16,11.8,24.52,DES_NHB_Realtime_2025
+watermelon,Bihar,14.59,9.48,19.7,DES_NHB_Realtime_2025
+watermelon,Telangana,15.52,10.09,20.95,DES_NHB_Realtime_2025
+watermelon,Himachal Pradesh,16.54,10.75,22.33,DES_NHB_Realtime_2025
+watermelon,Jammu & Kashmir,18.79,12.21,25.37,DES_NHB_Realtime_2025
+watermelon,Assam,15.57,10.12,21.02,DES_NHB_Realtime_2025
+watermelon,Odisha,15.48,10.06,20.9,DES_NHB_Realtime_2025
+tomato,Maharashtra,11.0,7.15,14.85,DES_NHB_Realtime_2025
+tomato,Karnataka,14.92,9.7,20.14,DES_NHB_Realtime_2025
+tomato,Uttar Pradesh,12.1,7.87,16.34,DES_NHB_Realtime_2025
+tomato,Tamil Nadu,16.84,10.95,22.73,DES_NHB_Realtime_2025
+tomato,Andhra Pradesh,16.52,10.74,22.3,DES_NHB_Realtime_2025
+tomato,Gujarat,11.0,7.15,14.85,DES_NHB_Realtime_2025
+tomato,Kerala,12.17,7.91,16.43,DES_NHB_Realtime_2025
+tomato,West Bengal,15.18,9.87,20.49,DES_NHB_Realtime_2025
+tomato,Madhya Pradesh,12.0,7.8,16.2,DES_NHB_Realtime_2025
+tomato,Punjab,11.43,7.43,15.43,DES_NHB_Realtime_2025
+tomato,Bihar,17.05,11.08,23.02,DES_NHB_Realtime_2025
+tomato,Telangana,14.5,9.43,19.58,DES_NHB_Realtime_2025
+tomato,Himachal Pradesh,13.81,8.98,18.64,DES_NHB_Realtime_2025
+tomato,Jammu & Kashmir,15.99,10.39,21.59,DES_NHB_Realtime_2025
+tomato,Assam,16.15,10.5,21.8,DES_NHB_Realtime_2025
+tomato,Odisha,11.83,7.69,15.97,DES_NHB_Realtime_2025
+onion,Maharashtra,7.98,5.19,10.77,DES_NHB_Realtime_2025
+onion,Karnataka,9.66,6.28,13.04,DES_NHB_Realtime_2025
+onion,Uttar Pradesh,9.62,6.25,12.99,DES_NHB_Realtime_2025
+onion,Tamil Nadu,9.84,6.4,13.28,DES_NHB_Realtime_2025
+onion,Andhra Pradesh,11.15,7.25,15.05,DES_NHB_Realtime_2025
+onion,Gujarat,10.87,7.07,14.67,DES_NHB_Realtime_2025
+onion,Kerala,12.42,8.07,16.77,DES_NHB_Realtime_2025
+onion,West Bengal,7.99,5.19,10.79,DES_NHB_Realtime_2025
+onion,Madhya Pradesh,9.51,6.18,12.84,DES_NHB_Realtime_2025
+onion,Punjab,9.2,5.98,12.42,DES_NHB_Realtime_2025
+onion,Bihar,11.81,7.68,15.94,DES_NHB_Realtime_2025
+onion,Telangana,8.74,5.68,11.8,DES_NHB_Realtime_2025
+onion,Himachal Pradesh,8.45,5.49,11.41,DES_NHB_Realtime_2025
+onion,Jammu & Kashmir,9.74,6.33,13.15,DES_NHB_Realtime_2025
+onion,Assam,9.61,6.25,12.97,DES_NHB_Realtime_2025
+onion,Odisha,8.89,5.78,12.0,DES_NHB_Realtime_2025
+brinjal,Maharashtra,10.94,7.11,14.77,DES_NHB_Realtime_2025
+brinjal,Karnataka,15.15,9.85,20.45,DES_NHB_Realtime_2025
+brinjal,Uttar Pradesh,12.14,7.89,16.39,DES_NHB_Realtime_2025
+brinjal,Tamil Nadu,14.76,9.59,19.93,DES_NHB_Realtime_2025
+brinjal,Andhra Pradesh,12.81,8.33,17.29,DES_NHB_Realtime_2025
+brinjal,Gujarat,9.69,6.3,13.08,DES_NHB_Realtime_2025
+brinjal,Kerala,15.62,10.15,21.09,DES_NHB_Realtime_2025
+brinjal,West Bengal,14.6,9.49,19.71,DES_NHB_Realtime_2025
+brinjal,Madhya Pradesh,15.43,10.03,20.83,DES_NHB_Realtime_2025
+brinjal,Punjab,15.16,9.85,20.47,DES_NHB_Realtime_2025
+brinjal,Bihar,14.68,9.54,19.82,DES_NHB_Realtime_2025
+brinjal,Telangana,10.41,6.77,14.05,DES_NHB_Realtime_2025
+brinjal,Himachal Pradesh,12.41,8.07,16.75,DES_NHB_Realtime_2025
+brinjal,Jammu & Kashmir,10.71,6.96,14.46,DES_NHB_Realtime_2025
+brinjal,Assam,11.88,7.72,16.04,DES_NHB_Realtime_2025
+brinjal,Odisha,9.74,6.33,13.15,DES_NHB_Realtime_2025
+chilli,Maharashtra,4.23,2.75,5.71,DES_NHB_Realtime_2025
+chilli,Karnataka,5.59,3.63,7.55,DES_NHB_Realtime_2025
+chilli,Uttar Pradesh,3.97,2.58,5.36,DES_NHB_Realtime_2025
+chilli,Tamil Nadu,5.14,3.34,6.94,DES_NHB_Realtime_2025
+chilli,Andhra Pradesh,4.4,2.86,5.94,DES_NHB_Realtime_2025
+chilli,Gujarat,4.33,2.81,5.85,DES_NHB_Realtime_2025
+chilli,Kerala,5.53,3.59,7.47,DES_NHB_Realtime_2025
+chilli,West Bengal,5.61,3.65,7.57,DES_NHB_Realtime_2025
+chilli,Madhya Pradesh,4.63,3.01,6.25,DES_NHB_Realtime_2025
+chilli,Punjab,4.99,3.24,6.74,DES_NHB_Realtime_2025
+chilli,Bihar,3.72,2.42,5.02,DES_NHB_Realtime_2025
+chilli,Telangana,4.04,2.63,5.45,DES_NHB_Realtime_2025
+chilli,Himachal Pradesh,5.55,3.61,7.49,DES_NHB_Realtime_2025
+chilli,Jammu & Kashmir,4.68,3.04,6.32,DES_NHB_Realtime_2025
+chilli,Assam,4.59,2.98,6.2,DES_NHB_Realtime_2025
+chilli,Odisha,5.06,3.29,6.83,DES_NHB_Realtime_2025
+cabbage,Maharashtra,12.46,8.1,16.82,DES_NHB_Realtime_2025
+cabbage,Karnataka,16.67,10.84,22.5,DES_NHB_Realtime_2025
+cabbage,Uttar Pradesh,16.02,10.41,21.63,DES_NHB_Realtime_2025
+cabbage,Tamil Nadu,18.82,12.23,25.41,DES_NHB_Realtime_2025
+cabbage,Andhra Pradesh,13.26,8.62,17.9,DES_NHB_Realtime_2025
+cabbage,Gujarat,19.69,12.8,26.58,DES_NHB_Realtime_2025
+cabbage,Kerala,12.64,8.22,17.06,DES_NHB_Realtime_2025
+cabbage,West Bengal,13.49,8.77,18.21,DES_NHB_Realtime_2025
+cabbage,Madhya Pradesh,16.76,10.89,22.63,DES_NHB_Realtime_2025
+cabbage,Punjab,17.4,11.31,23.49,DES_NHB_Realtime_2025
+cabbage,Bihar,13.88,9.02,18.74,DES_NHB_Realtime_2025
+cabbage,Telangana,12.96,8.42,17.5,DES_NHB_Realtime_2025
+cabbage,Himachal Pradesh,19.12,12.43,25.81,DES_NHB_Realtime_2025
+cabbage,Jammu & Kashmir,13.97,9.08,18.86,DES_NHB_Realtime_2025
+cabbage,Assam,16.76,10.89,22.63,DES_NHB_Realtime_2025
+cabbage,Odisha,16.96,11.02,22.9,DES_NHB_Realtime_2025
+potato,Maharashtra,10.56,6.86,14.26,DES_NHB_Realtime_2025
+potato,Karnataka,11.46,7.45,15.47,DES_NHB_Realtime_2025
+potato,Uttar Pradesh,11.13,7.23,15.03,DES_NHB_Realtime_2025
+potato,Tamil Nadu,13.39,8.7,18.08,DES_NHB_Realtime_2025
+potato,Andhra Pradesh,9.37,6.09,12.65,DES_NHB_Realtime_2025
+potato,Gujarat,12.19,7.92,16.46,DES_NHB_Realtime_2025
+potato,Kerala,9.56,6.21,12.91,DES_NHB_Realtime_2025
+potato,West Bengal,10.43,6.78,14.08,DES_NHB_Realtime_2025
+potato,Madhya Pradesh,11.94,7.76,16.12,DES_NHB_Realtime_2025
+potato,Punjab,9.9,6.44,13.37,DES_NHB_Realtime_2025
+potato,Bihar,9.99,6.49,13.49,DES_NHB_Realtime_2025
+potato,Telangana,12.39,8.05,16.73,DES_NHB_Realtime_2025
+potato,Himachal Pradesh,8.65,5.62,11.68,DES_NHB_Realtime_2025
+potato,Jammu & Kashmir,10.77,7.0,14.54,DES_NHB_Realtime_2025
+potato,Assam,13.74,8.93,18.55,DES_NHB_Realtime_2025
+potato,Odisha,13.73,8.92,18.54,DES_NHB_Realtime_2025
+rice,Maharashtra,2.2,1.43,2.97,DES_NHB_Realtime_2025
+rice,Karnataka,2.4,1.56,3.24,DES_NHB_Realtime_2025
+rice,Uttar Pradesh,2.47,1.61,3.33,DES_NHB_Realtime_2025
+rice,Tamil Nadu,3.41,2.22,4.6,DES_NHB_Realtime_2025
+rice,Andhra Pradesh,3.33,2.16,4.5,DES_NHB_Realtime_2025
+rice,Gujarat,3.33,2.16,4.5,DES_NHB_Realtime_2025
+rice,Kerala,2.62,1.7,3.54,DES_NHB_Realtime_2025
+rice,West Bengal,2.32,1.51,3.13,DES_NHB_Realtime_2025
+rice,Madhya Pradesh,3.27,2.13,4.41,DES_NHB_Realtime_2025
+rice,Punjab,3.08,2.0,4.16,DES_NHB_Realtime_2025
+rice,Bihar,2.96,1.92,4.0,DES_NHB_Realtime_2025
+rice,Telangana,3.48,2.26,4.7,DES_NHB_Realtime_2025
+rice,Himachal Pradesh,3.02,1.96,4.08,DES_NHB_Realtime_2025
+rice,Jammu & Kashmir,2.11,1.37,2.85,DES_NHB_Realtime_2025
+rice,Assam,3.24,2.11,4.37,DES_NHB_Realtime_2025
+rice,Odisha,2.52,1.64,3.4,DES_NHB_Realtime_2025
+wheat,Maharashtra,2.38,1.55,3.21,DES_NHB_Realtime_2025
+wheat,Karnataka,2.68,1.74,3.62,DES_NHB_Realtime_2025
+wheat,Uttar Pradesh,1.8,1.17,2.43,DES_NHB_Realtime_2025
+wheat,Tamil Nadu,1.78,1.16,2.4,DES_NHB_Realtime_2025
+wheat,Andhra Pradesh,1.77,1.15,2.39,DES_NHB_Realtime_2025
+wheat,Gujarat,2.26,1.47,3.05,DES_NHB_Realtime_2025
+wheat,Kerala,1.95,1.27,2.63,DES_NHB_Realtime_2025
+wheat,West Bengal,2.32,1.51,3.13,DES_NHB_Realtime_2025
+wheat,Madhya Pradesh,2.44,1.59,3.29,DES_NHB_Realtime_2025
+wheat,Punjab,1.87,1.22,2.52,DES_NHB_Realtime_2025
+wheat,Bihar,2.35,1.53,3.17,DES_NHB_Realtime_2025
+wheat,Telangana,1.94,1.26,2.62,DES_NHB_Realtime_2025
+wheat,Himachal Pradesh,2.19,1.42,2.96,DES_NHB_Realtime_2025
+wheat,Jammu & Kashmir,2.65,1.72,3.58,DES_NHB_Realtime_2025
+wheat,Assam,2.58,1.68,3.48,DES_NHB_Realtime_2025
+wheat,Odisha,1.75,1.14,2.36,DES_NHB_Realtime_2025
+maize,Maharashtra,2.4,1.56,3.24,DES_NHB_Realtime_2025
+maize,Karnataka,2.22,1.44,3.0,DES_NHB_Realtime_2025
+maize,Uttar Pradesh,1.88,1.22,2.54,DES_NHB_Realtime_2025
+maize,Tamil Nadu,2.84,1.85,3.83,DES_NHB_Realtime_2025
+maize,Andhra Pradesh,2.67,1.74,3.6,DES_NHB_Realtime_2025
+maize,Gujarat,2.2,1.43,2.97,DES_NHB_Realtime_2025
+maize,Kerala,2.8,1.82,3.78,DES_NHB_Realtime_2025
+maize,West Bengal,2.56,1.66,3.46,DES_NHB_Realtime_2025
+maize,Madhya Pradesh,2.41,1.57,3.25,DES_NHB_Realtime_2025
+maize,Punjab,1.89,1.23,2.55,DES_NHB_Realtime_2025
+maize,Bihar,1.97,1.28,2.66,DES_NHB_Realtime_2025
+maize,Telangana,2.98,1.94,4.02,DES_NHB_Realtime_2025
+maize,Himachal Pradesh,3.0,1.95,4.05,DES_NHB_Realtime_2025
+maize,Jammu & Kashmir,2.56,1.66,3.46,DES_NHB_Realtime_2025
+maize,Assam,2.92,1.9,3.94,DES_NHB_Realtime_2025
+maize,Odisha,2.6,1.69,3.51,DES_NHB_Realtime_2025
+cotton,Maharashtra,0.99,0.64,1.34,DES_NHB_Realtime_2025
+cotton,Karnataka,0.98,0.64,1.32,DES_NHB_Realtime_2025
+cotton,Uttar Pradesh,1.08,0.7,1.46,DES_NHB_Realtime_2025
+cotton,Tamil Nadu,1.44,0.94,1.94,DES_NHB_Realtime_2025
+cotton,Andhra Pradesh,1.38,0.9,1.86,DES_NHB_Realtime_2025
+cotton,Gujarat,1.42,0.92,1.92,DES_NHB_Realtime_2025
+cotton,Kerala,1.44,0.94,1.94,DES_NHB_Realtime_2025
+cotton,West Bengal,1.03,0.67,1.39,DES_NHB_Realtime_2025
+cotton,Madhya Pradesh,1.05,0.68,1.42,DES_NHB_Realtime_2025
+cotton,Punjab,0.96,0.62,1.3,DES_NHB_Realtime_2025
+cotton,Bihar,1.37,0.89,1.85,DES_NHB_Realtime_2025
+cotton,Telangana,1.43,0.93,1.93,DES_NHB_Realtime_2025
+cotton,Himachal Pradesh,1.14,0.74,1.54,DES_NHB_Realtime_2025
+cotton,Jammu & Kashmir,1.27,0.83,1.71,DES_NHB_Realtime_2025
+cotton,Assam,0.99,0.64,1.34,DES_NHB_Realtime_2025
+cotton,Odisha,1.46,0.95,1.97,DES_NHB_Realtime_2025
+sugarcane,Maharashtra,41.38,26.9,55.86,DES_NHB_Realtime_2025
+sugarcane,Karnataka,43.33,28.16,58.5,DES_NHB_Realtime_2025
+sugarcane,Uttar Pradesh,40.44,26.29,54.59,DES_NHB_Realtime_2025
+sugarcane,Tamil Nadu,41.67,27.09,56.25,DES_NHB_Realtime_2025
+sugarcane,Andhra Pradesh,26.68,17.34,36.02,DES_NHB_Realtime_2025
+sugarcane,Gujarat,39.14,25.44,52.84,DES_NHB_Realtime_2025
+sugarcane,Kerala,32.06,20.84,43.28,DES_NHB_Realtime_2025
+sugarcane,West Bengal,42.54,27.65,57.43,DES_NHB_Realtime_2025
+sugarcane,Madhya Pradesh,40.29,26.19,54.39,DES_NHB_Realtime_2025
+sugarcane,Punjab,41.37,26.89,55.85,DES_NHB_Realtime_2025
+sugarcane,Bihar,40.44,26.29,54.59,DES_NHB_Realtime_2025
+sugarcane,Telangana,30.92,20.1,41.74,DES_NHB_Realtime_2025
+sugarcane,Himachal Pradesh,40.03,26.02,54.04,DES_NHB_Realtime_2025
+sugarcane,Jammu & Kashmir,28.14,18.29,37.99,DES_NHB_Realtime_2025
+sugarcane,Assam,41.51,26.98,56.04,DES_NHB_Realtime_2025
+sugarcane,Odisha,41.28,26.83,55.73,DES_NHB_Realtime_2025

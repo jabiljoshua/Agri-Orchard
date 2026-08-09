@@ -71,7 +71,7 @@ export default function AnalysisResults({
         className="glass-card-terracotta p-6 text-center">
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300 }} className="text-4xl mb-3">⚠️</motion.div>
         <h3 className="text-base font-bold text-terracotta-400 mb-1">Analysis Failed</h3>
-        <p className="text-sm text-cream-300/50 mb-4 max-w-md mx-auto">{error}</p>
+        <p className="text-sm text-muted/70 mb-4 max-w-md mx-auto">{error}</p>
         {onRetry && (
           <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={onRetry}
             className="bg-terracotta-600 hover:bg-terracotta-500 text-white text-sm font-semibold py-2.5 px-6 rounded-xl transition-colors shadow-lg">
@@ -89,15 +89,15 @@ export default function AnalysisResults({
         <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
           className="text-6xl mb-4">🌾</motion.div>
         <motion.h3 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-          className="text-lg font-extrabold text-cream-100 mb-2">Select Your Land to Begin</motion.h3>
+          className="text-lg font-extrabold text-primary mb-2">Select Your Land to Begin</motion.h3>
         <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-          className="text-sm text-cream-300/40 max-w-md mb-5 font-medium">
+          className="text-sm text-muted/70 max-w-md mb-5 font-medium">
           Enter your field details or use the map to select your location, then click <strong className="text-gold-400">Analyze Land</strong> for instant insights.
         </motion.p>
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
           className="flex flex-wrap justify-center gap-2">
           {['📍 Enter location', '🗺️ Use map', '🔍 Get insights'].map((t, i) => (
-            <span key={i} className="badge-glass text-cream-300/40">{t}</span>
+            <span key={i} className="badge-glass text-muted/70">{t}</span>
           ))}
         </motion.div>
       </motion.div>
@@ -128,7 +128,7 @@ export default function AnalysisResults({
               className="glass-card p-5 flex items-center justify-center">
               <div className="flex flex-col items-center gap-3">
                 <div className="w-8 h-8 border-[3px] border-green-500/30 border-t-green-400 rounded-full animate-spin" />
-                <p className="text-sm text-cream-300/40">Generating AI advice...</p>
+                <p className="text-sm text-muted/70">Generating AI advice...</p>
               </div>
             </motion.div>
           ) : selectedCropAdvice ? (
@@ -139,8 +139,8 @@ export default function AnalysisResults({
             <motion.div key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
               className="glass-card p-5 flex flex-col items-center justify-center text-center">
               <span className="text-3xl mb-2">🤖</span>
-              <p className="text-sm font-bold text-cream-100/50 mb-1">AI Farming Advice</p>
-              <p className="text-xs text-cream-300/30">Click on any recommended crop to get detailed AI-powered advice.</p>
+              <p className="text-sm font-bold text-primary/75 mb-1">AI Farming Advice</p>
+              <p className="text-xs text-muted/60">Click on any recommended crop to get detailed AI-powered advice.</p>
             </motion.div>
           )}
         </AnimatePresence>

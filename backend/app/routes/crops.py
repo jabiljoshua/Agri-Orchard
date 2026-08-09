@@ -57,6 +57,10 @@ async def get_crop_recommendations(req: RecommendRequest):
         top_n=req.top_n,
     )
 
+    if "meta" not in result or not isinstance(result["meta"], dict):
+        result["meta"] = {}
+    result["meta"]["season"] = req.season or "Rainy Season"
+
     result["location"] = {
         "lat": _lat,
         "lon": _lon,
@@ -192,8 +196,9 @@ async def get_reference_data():
         "states": INDIAN_STATES,
         "soil_types": SOIL_TYPES,
         "seasons": [
-            {"value": "kharif", "label": "Kharif (Monsoon)", "months": "Jun-Oct"},
-            {"value": "rabi", "label": "Rabi (Winter)", "months": "Oct-Mar"},
-            {"value": "perennial", "label": "Perennial (Year-round)", "months": "Year-round"},
+            {"value": "Summer", "label": "Summer (Hot/Dry)", "months": "Mar-May"},
+            {"value": "Winter", "label": "Winter (Cool/Dry)", "months": "Nov-Feb"},
+            {"value": "Spring", "label": "Spring (Moderate)", "months": "Feb-Apr"},
+            {"value": "Rainy Season", "label": "Rainy Season (Monsoon)", "months": "Jun-Oct"},
         ],
     }

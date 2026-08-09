@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import DistrictSelect from './location/DistrictSelect'
+import VillageSelect from './location/VillageSelect'
+import { getPincodeForLocation, getCoordinatesForLocation } from '../services/locationService'
 
 const INDIAN_STATES = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
@@ -110,48 +113,83 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
       <Section title="Location">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Country</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Country</label>
             <input type="text" value={form.location.country} disabled className="input-field opacity-50" />
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">State *</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">State *</label>
             <select value={form.location.state} onChange={(e) => update('location', 'state', e.target.value)} className="input-field">
               <option value="">Select state</option>
               {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
             {errors['location.state'] && <Err msg={errors['location.state']} />}
           </div>
+          <DistrictSelect
+            state={form.location.state}
+            value={form.location.district}
+            onChange={(val) => {
+              const autoPin = getPincodeForLocation(val, '', form.location.state)
+              const coords = getCoordinatesForLocation(val, '', form.location.state)
+              setForm((prev) => ({
+                ...prev,
+                location: {
+                  ...prev.location,
+                  district: val,
+                  village: '',
+                  pincode: autoPin || prev.location.pincode,
+                  latitude: coords.lat || prev.location.latitude,
+                  longitude: coords.lng || prev.location.longitude,
+                }
+              }))
+              setErrors((prev) => ({ ...prev, 'location.district': '', 'location.village': '' }))
+            }}
+            error={errors['location.district']}
+            required={true}
+          />
+          <VillageSelect
+            district={form.location.district}
+            state={form.location.state}
+            value={form.location.village}
+            onChange={(val) => {
+              const autoPin = getPincodeForLocation(form.location.district, val, form.location.state)
+              const coords = getCoordinatesForLocation(form.location.district, val, form.location.state)
+              setForm((prev) => ({
+                ...prev,
+                location: {
+                  ...prev.location,
+                  village: val,
+                  pincode: autoPin || prev.location.pincode,
+                  latitude: coords.lat || prev.location.latitude,
+                  longitude: coords.lng || prev.location.longitude,
+                }
+              }))
+              setErrors((prev) => ({ ...prev, 'location.village': '' }))
+            }}
+            error={errors['location.village']}
+            required={false}
+          />
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">District *</label>
-            <input type="text" placeholder="e.g., Pune" value={form.location.district} onChange={(e) => update('location', 'district', e.target.value)} className="input-field" />
-            {errors['location.district'] && <Err msg={errors['location.district']} />}
-          </div>
-          <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Village / Taluk</label>
-            <input type="text" placeholder="e.g., Moshi" value={form.location.village} onChange={(e) => update('location', 'village', e.target.value)} className="input-field" />
-          </div>
-          <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Pincode</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Pincode</label>
             <input type="text" placeholder="e.g., 411001" value={form.location.pincode} onChange={(e) => update('location', 'pincode', e.target.value)} className="input-field" />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Latitude</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Latitude</label>
               <input type="text" placeholder="Optional" value={form.location.latitude} onChange={(e) => update('location', 'latitude', e.target.value)} className="input-field" />
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Longitude</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Longitude</label>
               <input type="text" placeholder="Optional" value={form.location.longitude} onChange={(e) => update('location', 'longitude', e.target.value)} className="input-field" />
             </div>
           </div>
         </div>
-        <div className="text-[10px] text-cream-300/20 mt-1">No map required — just type the location details</div>
+        <div className="text-[10px] text-muted/70 mt-1">No map required — just type the location details</div>
       </Section>
 
       <Section title="Farm Details">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Area (acres) *</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Area (acres) *</label>
             <input type="number" step="0.1" min="0.1" placeholder="e.g., 5" value={form.area_acres} onChange={(e) => setForm((p) => ({ ...p, area_acres: e.target.value }))} className="input-field" />
             {errors['area_acres'] && <Err msg={errors['area_acres']} />}
           </div>
@@ -161,7 +199,7 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
       <Section title="Soil Parameters">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Soil Type *</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Soil Type *</label>
             <select value={form.soil.soil_type} onChange={(e) => update('soil', 'soil_type', e.target.value)} className="input-field">
               <option value="">Select type</option>
               {SOIL_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -169,35 +207,35 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
             {errors['soil.soil_type'] && <Err msg={errors['soil.soil_type']} />}
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">pH *</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">pH *</label>
             <input type="number" step="0.1" min="0" max="14" placeholder="e.g., 6.5" value={form.soil.soil_ph} onChange={(e) => update('soil', 'soil_ph', e.target.value)} className="input-field" />
             {errors['soil.soil_ph'] && <Err msg={errors['soil.soil_ph']} />}
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Drainage</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Drainage</label>
             <select value={form.soil.drainage} onChange={(e) => update('soil', 'drainage', e.target.value)} className="input-field">
               <option value="">Select drainage</option>
               {DRAINAGE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Nitrogen (mg/kg)</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Nitrogen (mg/kg)</label>
             <input type="number" placeholder="e.g., 50" value={form.soil.nitrogen_mg_kg} onChange={(e) => update('soil', 'nitrogen_mg_kg', e.target.value)} className="input-field" />
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Phosphorus (mg/kg)</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Phosphorus (mg/kg)</label>
             <input type="number" placeholder="e.g., 30" value={form.soil.phosphorus_mg_kg} onChange={(e) => update('soil', 'phosphorus_mg_kg', e.target.value)} className="input-field" />
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Potassium (mg/kg)</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Potassium (mg/kg)</label>
             <input type="number" placeholder="e.g., 40" value={form.soil.potassium_mg_kg} onChange={(e) => update('soil', 'potassium_mg_kg', e.target.value)} className="input-field" />
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Organic Carbon (%)</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Organic Carbon (%)</label>
             <input type="number" step="0.1" placeholder="e.g., 1.2" value={form.soil.organic_carbon_pct} onChange={(e) => update('soil', 'organic_carbon_pct', e.target.value)} className="input-field" />
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Moisture (%)</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Moisture (%)</label>
             <input type="number" placeholder="e.g., 45" value={form.soil.moisture_pct} onChange={(e) => update('soil', 'moisture_pct', e.target.value)} className="input-field" />
           </div>
         </div>
@@ -206,7 +244,7 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
       <Section title="Irrigation">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Type *</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Type *</label>
             <select value={form.irrigation.type} onChange={(e) => update('irrigation', 'type', e.target.value)} className="input-field">
               <option value="">Select type</option>
               {IRRIGATION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -214,14 +252,14 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
             {errors['irrigation.type'] && <Err msg={errors['irrigation.type']} />}
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Water Source</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Water Source</label>
             <select value={form.irrigation.source} onChange={(e) => update('irrigation', 'source', e.target.value)} className="input-field">
               <option value="">Select source</option>
               {WATER_SOURCES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-1 block">Availability</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">Availability</label>
             <select value={form.irrigation.availability} onChange={(e) => update('irrigation', 'availability', e.target.value)} className="input-field">
               <option value="">Select availability</option>
               {WATER_AVAILABILITY.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -252,7 +290,7 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
 function Section({ title, children }) {
   return (
     <div>
-      <div className="text-[10px] font-bold uppercase tracking-widest text-cream-300/30 mb-2">{title}</div>
+      <div className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-2">{title}</div>
       {children}
     </div>
   )

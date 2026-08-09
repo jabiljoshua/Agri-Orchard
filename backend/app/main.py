@@ -17,6 +17,7 @@ from .routes import farm_profile as farm_profile_route
 from .routes import recommendations
 from .routes import analytics
 from .routes import dataset
+from .routes import locations
 
 
 @asynccontextmanager
@@ -56,6 +57,7 @@ app.include_router(farm_profile_route.router, prefix="/api", tags=["farm-profile
 app.include_router(recommendations.router, prefix="/api", tags=["recommendations"])
 app.include_router(analytics.router, prefix="/api", tags=["analytics"])
 app.include_router(dataset.router, prefix="/api", tags=["dataset"])
+app.include_router(locations.router, prefix="/api", tags=["locations"])
 
 
 @app.get("/")
