@@ -1,17 +1,18 @@
 """Analytics route — returns dashboard data for charts and visualizations."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from ..deps import get_current_user
 from ..schemas.agent_models import AnalyticsData
 from ..agents import orchestrator
 
-from .farm_profile import _store as farm_profile_store
+from .farm_profile import get_farm, get_farm_doc, is_owner
 
 router = APIRouter()
 
 
 @router.get("/analytics/{farm_id}", response_model=AnalyticsData)
-async def get_farm_analytics(farm_id: str):
+async def get_farm_analytics(farm_id: str, current_user: dict = Depends(get_current_user)):
     """Return dashboard analytics for a farm profile.
 
     Includes:
@@ -20,9 +21,12 @@ async def get_farm_analytics(farm_id: str):
     - Risk levels (for heatmap/indicators)
     - Top recommended crops
     """
-    farm = farm_profile_store.get(farm_id)
-    if not farm:
+    doc = get_farm_doc(farm_id)
+    if not doc:
         raise HTTPException(status_code=404, detail=f"Farm profile '{farm_id}' not found")
+    if not is_owner(current_user, doc.get("owner_id")):
+        raise HTTPException(status_code=403, detail="You do not have access to this farm profile")
+    farm = get_farm(farm_id)
 
     result = orchestrator.process(farm)
 

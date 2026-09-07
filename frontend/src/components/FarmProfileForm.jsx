@@ -5,13 +5,38 @@ import VillageSelect from './location/VillageSelect'
 import { getPincodeForLocation, getCoordinatesForLocation } from '../services/locationService'
 import { useLanguage } from '../context/LanguageContext'
 
-const INDIAN_STATES = [
-  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
-  'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
-  'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
-  'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
-  'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
-  'Delhi', 'Jammu & Kashmir', 'Ladakh',
+const STATE_KEYS = [
+  { key: 'andhraPradesh', en: 'Andhra Pradesh' },
+  { key: 'arunachalPradesh', en: 'Arunachal Pradesh' },
+  { key: 'assam', en: 'Assam' },
+  { key: 'bihar', en: 'Bihar' },
+  { key: 'chhattisgarh', en: 'Chhattisgarh' },
+  { key: 'goa', en: 'Goa' },
+  { key: 'gujarat', en: 'Gujarat' },
+  { key: 'haryana', en: 'Haryana' },
+  { key: 'himachalPradesh', en: 'Himachal Pradesh' },
+  { key: 'jharkhand', en: 'Jharkhand' },
+  { key: 'karnataka', en: 'Karnataka' },
+  { key: 'kerala', en: 'Kerala' },
+  { key: 'madhyaPradesh', en: 'Madhya Pradesh' },
+  { key: 'maharashtra', en: 'Maharashtra' },
+  { key: 'manipur', en: 'Manipur' },
+  { key: 'meghalaya', en: 'Meghalaya' },
+  { key: 'mizoram', en: 'Mizoram' },
+  { key: 'nagaland', en: 'Nagaland' },
+  { key: 'odisha', en: 'Odisha' },
+  { key: 'punjab', en: 'Punjab' },
+  { key: 'rajasthan', en: 'Rajasthan' },
+  { key: 'sikkim', en: 'Sikkim' },
+  { key: 'tamilNadu', en: 'Tamil Nadu' },
+  { key: 'telangana', en: 'Telangana' },
+  { key: 'tripura', en: 'Tripura' },
+  { key: 'uttarPradesh', en: 'Uttar Pradesh' },
+  { key: 'uttarakhand', en: 'Uttarakhand' },
+  { key: 'westBengal', en: 'West Bengal' },
+  { key: 'delhi', en: 'Delhi' },
+  { key: 'jammuKashmir', en: 'Jammu & Kashmir' },
+  { key: 'ladakh', en: 'Ladakh' },
 ]
 
 const SOIL_TYPES = ['alluvial', 'black', 'red', 'laterite', 'sandy', 'loamy', 'clay', 'sandy_loam', 'clay_loam']
@@ -117,7 +142,7 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
             <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">{t('farmForm.state')} *</label>
             <select value={form.location.state} onChange={(e) => update('location', 'state', e.target.value)} className="input-field">
               <option value="">{t('farmForm.selectState')}</option>
-              {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+              {STATE_KEYS.map((s) => <option key={s.key} value={s.en}>{t(`stateNames.${s.key}`)}</option>)}
             </select>
             {errors['location.state'] && <Err msg={errors['location.state']} />}
           </div>

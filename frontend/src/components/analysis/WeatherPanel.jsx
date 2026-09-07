@@ -1,6 +1,8 @@
 import { CONDITION_ICONS } from '../../utils/constants'
+import { useLanguage } from '../../context/LanguageContext'
 
 export default function WeatherPanel({ data }) {
+  const { t } = useLanguage()
   if (!data) return null
 
   const { current, forecast_7day } = data
@@ -8,7 +10,7 @@ export default function WeatherPanel({ data }) {
 
   return (
     <div className="glass-card-sky p-5">
-      <p className="section-title">🌤️ Weather at Location</p>
+      <p className="section-title">{t('weather.title')}</p>
 
       <div className="flex items-center gap-4 mb-4">
         <div className="text-4xl drop-shadow-lg">{icon}</div>
@@ -20,22 +22,22 @@ export default function WeatherPanel({ data }) {
 
       <div className="grid grid-cols-3 gap-2 mb-4">
         <div className="bg-teal-700/30 rounded-xl p-2.5 text-center border border-teal-500/10">
-          <p className="text-[10px] text-teal-300/60 font-medium">Humidity</p>
+          <p className="text-[10px] text-teal-300/60 font-medium">{t('weather.humidity')}</p>
           <p className="text-sm font-bold text-teal-300">{current.humidity}%</p>
         </div>
         <div className="bg-teal-700/30 rounded-xl p-2.5 text-center border border-teal-500/10">
-          <p className="text-[10px] text-teal-300/60 font-medium">Rainfall</p>
+          <p className="text-[10px] text-teal-300/60 font-medium">{t('weather.rainfall')}</p>
           <p className="text-sm font-bold text-teal-300">{current.rainfall_mm}mm</p>
         </div>
         <div className="bg-teal-700/30 rounded-xl p-2.5 text-center border border-teal-500/10">
-          <p className="text-[10px] text-teal-300/60 font-medium">Wind</p>
+          <p className="text-[10px] text-teal-300/60 font-medium">{t('weather.wind')}</p>
           <p className="text-sm font-bold text-teal-300">{current.wind_speed_kmh} km/h</p>
         </div>
       </div>
 
       {forecast_7day && forecast_7day.length > 0 && (
         <div>
-          <p className="text-[10px] text-primary/60 uppercase tracking-widest mb-2 font-bold">7-Day Outlook</p>
+          <p className="text-[10px] text-primary/60 uppercase tracking-widest mb-2 font-bold">{t('weather.outlook')}</p>
           <div className="flex gap-1.5 overflow-x-auto pb-1">
             {forecast_7day.slice(0, 7).map((day, i) => (
               <div key={i} className="flex-shrink-0 bg-white/5 rounded-xl p-2 text-center min-w-[54px] border border-white/5">

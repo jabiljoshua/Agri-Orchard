@@ -43,8 +43,8 @@ WEATHER_PATH = next((p for p in _weather_possible if os.path.exists(p)), _weathe
 # Configuration
 # ---------------------------------------------------------------------------
 
-NUM_FARMS = 100           # number of farms
-RECORDS_PER_FARM = 1000   # hourly snapshots per farm -> 100k total records
+NUM_FARMS = 200           # number of farms
+RECORDS_PER_FARM = 1000   # hourly snapshots per farm -> 200k total records
 START_TIME = datetime(2025, 1, 1)
 
 OUTPUT_FILE = os.path.join(DATA_DIR, "crop_recommendation", "ai_iot_agri_dataset.csv")
@@ -52,20 +52,53 @@ MARKET_FILE = os.path.join(DATA_DIR, "market_prices", "market_prices.csv")
 
 random.seed(42)
 
-# Crops included in the dataset (fruits scored by the agents + vegetables)
+# Crops included in the dataset (ALL crops from crop_data.py)
 DATASET_CROP_IDS = [
-    "mango", "banana", "papaya", "pomegranate", "apple",
-    "orange", "guava", "lemon",
-    "tomato", "onion", "brinjal", "chilli", "cabbage",
+    # Cereals
+    "rice", "wheat", "maize", "sorghum", "pearl_millet", "finger_millet", "barley",
+    # Pulses
+    "chickpea", "pigeonpea", "mung_bean", "black_gram", "lentil", "soybean", "cowpea", "horse_gram",
+    # Oilseeds
+    "groundnut", "mustard", "sunflower", "sesame",
+    # Vegetables
+    "tomato", "potato", "onion", "brinjal", "okra", "cabbage", "cauliflower", "spinach", "carrot",
+    "beans", "cucumber", "pumpkin", "bitter_gourd", "bottle_gourd", "radish", "amaranth",
+    # Fruits
+    "apple", "mango", "banana", "orange", "papaya", "guava", "pomegranate", "lemon",
+    "watermelon", "muskmelon", "grapes", "pineapple", "sapota",
+    # Cash crops
+    "sugarcane", "cotton", "coconut",
+    # Spices
+    "chilli", "turmeric", "ginger", "coriander", "black_pepper", "cardamom",
 ]
 
 # Dataset crop names (match dataset_service._CROP_NAME_MAP)
 DATASET_CROP_NAMES = {
-    "mango": "Mango", "banana": "Banana", "papaya": "Papaya",
-    "pomegranate": "Pomegranate", "apple": "Apple", "orange": "Orange",
-    "guava": "Guava", "lemon": "Lemon", "tomato": "Tomato",
-    "onion": "Onion", "brinjal": "Brinjal", "chilli": "Chillies",
-    "cabbage": "Cabbage",
+    # Cereals
+    "rice": "Rice", "wheat": "Wheat", "maize": "Maize", "sorghum": "Sorghum",
+    "pearl_millet": "Pearl Millet", "finger_millet": "Finger Millet", "barley": "Barley",
+    # Pulses
+    "chickpea": "Chickpea", "pigeonpea": "Pigeonpea", "mung_bean": "Green Gram",
+    "black_gram": "Black Gram", "lentil": "Lentil", "soybean": "Soybean",
+    "cowpea": "Cowpea", "horse_gram": "Horse Gram",
+    # Oilseeds
+    "groundnut": "Groundnut", "mustard": "Mustard", "sunflower": "Sunflower", "sesame": "Sesame",
+    # Vegetables
+    "tomato": "Tomato", "potato": "Potato", "onion": "Onion", "brinjal": "Brinjal",
+    "okra": "Okra", "cabbage": "Cabbage", "cauliflower": "Cauliflower",
+    "spinach": "Spinach", "carrot": "Carrot", "beans": "French Beans",
+    "cucumber": "Cucumber", "pumpkin": "Pumpkin", "bitter_gourd": "Bitter Gourd",
+    "bottle_gourd": "Bottle Gourd", "radish": "Radish", "amaranth": "Amaranth",
+    # Fruits
+    "apple": "Apple", "mango": "Mango", "banana": "Banana", "orange": "Orange",
+    "papaya": "Papaya", "guava": "Guava", "pomegranate": "Pomegranate", "lemon": "Lemon",
+    "watermelon": "Watermelon", "muskmelon": "Muskmelon", "grapes": "Grapes",
+    "pineapple": "Pineapple", "sapota": "Sapota",
+    # Cash crops
+    "sugarcane": "Sugarcane", "cotton": "Cotton", "coconut": "Coconut",
+    # Spices
+    "chilli": "Chilli", "turmeric": "Turmeric", "ginger": "Ginger",
+    "coriander": "Coriander", "black_pepper": "Black Pepper", "cardamom": "Cardamom",
 }
 
 # Districts per state (used to enrich the location dimension)
@@ -134,6 +167,7 @@ HEADER = [
     "district",
     "crop",
     "category",
+    "season",
     # IoT soil sensors
     "soil_moisture_percent",
     "soil_temperature_c",
@@ -294,6 +328,32 @@ def random_growth_stage() -> str:
     return random.choice(["vegetative", "flowering", "fruiting", "harvest"])
 
 
+def get_crop_season(crop: dict, month: int) -> str:
+    """Determine season based on crop's season field and current month."""
+    crop_season = crop.get("season", "Kharif")
+    
+    # Map crop season to standard seasons
+    if crop_season == "Kharif":
+        return "Rainy Season"
+    elif crop_season == "Rabi":
+        return "Winter"
+    elif crop_season == "Summer" or crop_season == "Zaid":
+        return "Summer"
+    elif crop_season == "Spring":
+        return "Spring"
+    elif crop_season == "Perennial":
+        return "Perennial"
+    else:
+        # Fallback based on month
+        if month in [6, 7, 8, 9, 10]:
+            return "Rainy Season"
+        elif month in [11, 12, 1, 2]:
+            return "Winter"
+        elif month in [3, 4, 5]:
+            return "Summer"
+        return "Spring"
+
+
 # ---------------------------------------------------------------------------
 # Farm crop selection (weighted toward state's major crops)
 # ---------------------------------------------------------------------------
@@ -302,13 +362,14 @@ def pick_farm_crops(state_data: dict, k: int) -> list:
     majors = [c for c in DATASET_CROP_IDS if c in state_data.get("major_crops", [])]
     selected = set()
     attempts = 0
-    while len(selected) < k and attempts < 60:
-        if majors and random.random() < 0.65:
+    while len(selected) < k and attempts < 100:
+        if majors and random.random() < 0.5:
             selected.add(random.choice(majors))
         else:
             selected.add(random.choice(DATASET_CROP_IDS))
         attempts += 1
-    while len(selected) < 2:
+    # Ensure at least 3 crops per farm
+    while len(selected) < 3:
         selected.add(random.choice(DATASET_CROP_IDS))
     return list(selected)
 
@@ -339,6 +400,7 @@ def generate_dataset():
                 crop = CROP_DB[crop_id]
                 category = crop["category"]
                 month = ts.month
+                season = get_crop_season(crop, month)
 
                 # IoT soil (crop-aware)
                 soil_moisture = round(near_range(*crop["soil_moisture_range"]), 1)
@@ -393,6 +455,7 @@ def generate_dataset():
                         district,
                         DATASET_CROP_NAMES[crop_id],
                         category,
+                        season,
                         soil_moisture,
                         soil_temperature,
                         soil_ph,

@@ -1,10 +1,11 @@
 import React from 'react'
+import { useLanguage } from '../../context/LanguageContext'
 
 export const SEASON_OPTIONS = [
-  { value: 'Summer', label: 'Summer' },
-  { value: 'Winter', label: 'Winter' },
-  { value: 'Spring', label: 'Spring' },
-  { value: 'Rainy Season', label: 'Rainy Season' },
+  { value: 'Summer', key: 'season.summer' },
+  { value: 'Winter', key: 'season.winter' },
+  { value: 'Spring', key: 'season.spring' },
+  { value: 'Rainy Season', key: 'season.rainy' },
 ]
 
 export default function SeasonSelect({
@@ -17,10 +18,12 @@ export default function SeasonSelect({
   labelClass = 'text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block',
   selectClass = 'input-field',
 }) {
+  const { t } = useLanguage()
+
   return (
     <div className={className}>
       <label className={labelClass}>
-        Season {required && <span className="text-rose-400">*</span>}
+        {t('season.label')} {required && <span className="text-rose-400">*</span>}
       </label>
       <select
         value={value}
@@ -29,11 +32,11 @@ export default function SeasonSelect({
         className={`${selectClass} ${error ? 'border-rose-500/80' : ''}`}
       >
         <option value="" className="bg-slate-900 text-slate-400">
-          Select season
+          {t('season.select')}
         </option>
         {SEASON_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value} className="bg-slate-900 text-slate-100">
-            {opt.label}
+            {t(opt.key)}
           </option>
         ))}
       </select>

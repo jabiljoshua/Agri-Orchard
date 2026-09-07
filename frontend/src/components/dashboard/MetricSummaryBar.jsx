@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { useLanguage } from '../../context/LanguageContext'
 
 const container = {
   hidden: {},
@@ -11,6 +12,7 @@ const item = {
 }
 
 export default function MetricSummaryBar({ recommendations, climateData, marketData }) {
+  const { t } = useLanguage()
   if (!recommendations || recommendations.length === 0) return null
 
   const avgSuitability = Math.round(
@@ -26,7 +28,7 @@ export default function MetricSummaryBar({ recommendations, climateData, marketD
 
   const metrics = [
     {
-      label: 'Avg Suitability',
+      label: t('metric.avgSuitability'),
       value: `${avgSuitability}%`,
       icon: '🎯',
       gradient: suitColor,
@@ -34,7 +36,7 @@ export default function MetricSummaryBar({ recommendations, climateData, marketD
       glow: suitGlow,
     },
     {
-      label: 'Temperature',
+      label: t('metric.temperature'),
       value: temp !== '—' ? `${temp}°C` : '—',
       icon: '🌡️',
       gradient: 'from-terracotta-600/20 to-terracotta-800/10',
@@ -42,7 +44,7 @@ export default function MetricSummaryBar({ recommendations, climateData, marketD
       glow: '0 0 20px rgba(212, 80, 31, 0.15)',
     },
     {
-      label: 'Humidity',
+      label: t('metric.humidity'),
       value: humidity !== '—' ? `${humidity}%` : '—',
       icon: '💧',
       gradient: 'from-teal-600/20 to-teal-800/10',
@@ -50,7 +52,7 @@ export default function MetricSummaryBar({ recommendations, climateData, marketD
       glow: '0 0 20px rgba(39, 168, 188, 0.15)',
     },
     {
-      label: 'Top Market Pick',
+      label: t('metric.topPick'),
       value: topDemand || '—',
       icon: '🏪',
       gradient: 'from-gold-600/20 to-gold-800/10',

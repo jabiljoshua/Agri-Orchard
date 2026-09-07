@@ -1,17 +1,20 @@
+import { useLanguage } from '../../context/LanguageContext'
+
 export default function ExplanationPanel({ data }) {
+  const { t } = useLanguage()
   if (!data) return null
 
   const sections = [
-    { label: 'Soil Preparation', icon: '🏔️', text: data.soil_prep },
-    { label: 'Sowing Guide', icon: '🌱', text: data.sowing },
-    { label: 'Irrigation', icon: '💧', text: data.irrigation },
-    { label: 'Fertilizer', icon: '🧪', text: data.fertilizer },
-    { label: 'Market Timing', icon: '📈', text: data.market_timing },
+    { label: t('advice.soilPrep'), icon: '🏔️', text: data.soil_prep },
+    { label: t('advice.sowing'), icon: '🌱', text: data.sowing },
+    { label: t('advice.irrigation'), icon: '💧', text: data.irrigation },
+    { label: t('advice.fertilizer'), icon: '🧪', text: data.fertilizer },
+    { label: t('advice.marketTiming'), icon: '📈', text: data.market_timing },
   ]
 
   return (
     <div className="glass-card-green p-5">
-      <p className="section-title">🤖 AI Farming Advice — {data.crop}</p>
+      <p className="section-title">{t('advice.title', { crop: data.crop })}</p>
 
       <div className="bg-green-900/30 rounded-xl p-3.5 mb-4 border-l-4 border-green-500 border border-green-500/15">
         <p className="text-sm text-green-300 font-bold leading-relaxed">{data.summary}</p>
@@ -31,7 +34,7 @@ export default function ExplanationPanel({ data }) {
 
       {data.additional_tips && data.additional_tips.length > 0 && (
         <div className="mt-4">
-          <p className="text-[10px] text-gold-400/50 uppercase tracking-widest mb-2 font-bold">💡 Additional Tips</p>
+          <p className="text-[10px] text-gold-400/50 uppercase tracking-widest mb-2 font-bold">{t('advice.additionalTips')}</p>
           <ul className="space-y-1.5">
             {data.additional_tips.map((tip, i) => (
               <li key={i} className="flex items-start gap-2 text-xs text-primary/70">

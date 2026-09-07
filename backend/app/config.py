@@ -18,6 +18,13 @@ class Settings(BaseSettings):
     MQTT_BROKER: str = Field(default="localhost")
     MQTT_PORT: int = Field(default=1883)
 
+    MONGODB_URL: str = Field(default="mongodb://localhost:27017")
+    MONGODB_DB: str = Field(default="agriorchard")
+
+    JWT_SECRET: str = Field(default="dev-secret-change-me")
+    JWT_ALGORITHM: str = Field(default="HS256")
+    JWT_EXPIRE_MINUTES: int = Field(default=10080)
+
     BACKEND_HOST: str = Field(default="0.0.0.0")
     BACKEND_PORT: int = Field(default=8000)
 

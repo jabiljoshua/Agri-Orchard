@@ -1,15 +1,28 @@
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: '📊' },
-  { to: '/farm-profile', label: 'Farm Profile', icon: '🌾' },
-  { to: '/recommendations', label: 'Recommendations', icon: '🌟' },
-  { to: '/analytics', label: 'Analytics', icon: '📈' },
-  { to: '/disease-risk', label: 'Disease Risk', icon: '🛡️' },
-  { to: '/settings', label: 'Settings', icon: '⚙️' },
+  { to: '/', key: 'nav.dashboard', icon: '📊' },
+  { to: '/farm-profile', key: 'nav.farmProfile', icon: '🌾' },
+  { to: '/recommendations', key: 'nav.recommendations', icon: '🌟' },
+  { to: '/analytics', key: 'nav.analytics', icon: '📈' },
+  { to: '/disease-risk', key: 'nav.diseaseRisk', icon: '🛡️' },
+  { to: '/settings', key: 'nav.settings', icon: '⚙️' },
 ]
 
 export default function Sidebar() {
+  const { user, isAuthenticated } = useAuth()
+  const { t } = useLanguage()
+
+  const items = [...NAV_ITEMS]
+  if (isAuthenticated) {
+    items.push({ to: '/profile', key: 'nav.profile', icon: '👤' })
+    if (user?.role === 'Admin') {
+      items.push({ to: '/users', key: 'nav.users', icon: '👥' })
+    }
+  }
+
   return (
     <aside className="app-sidebar w-56 backdrop-blur-xl border-r flex flex-col shrink-0 h-screen sticky top-0">
       <div className="flex items-center gap-2.5 px-5 py-4 border-b border-white/5">
@@ -19,12 +32,12 @@ export default function Sidebar() {
             Agri<span className="text-gold-400">Orchard</span>
           </span>
           <span className="block text-[9px] text-muted/60 uppercase tracking-[0.22em] font-medium">
-            Smart Agriculture
+            {t('nav.smartAgriculture')}
           </span>
         </div>
       </div>
       <nav className="flex-1 py-3 px-2 space-y-0.5 overflow-y-auto">
-        {NAV_ITEMS.map((item) => (
+        {items.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -38,7 +51,7 @@ export default function Sidebar() {
             }
           >
             <span className="text-base">{item.icon}</span>
-            <span className="text-[11px] uppercase tracking-[0.14em]">{item.label}</span>
+            <span className="text-[11px] uppercase tracking-[0.14em]">{t(item.key)}</span>
           </NavLink>
         ))}
       </nav>

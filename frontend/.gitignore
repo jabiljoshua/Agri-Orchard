@@ -29,6 +29,9 @@ build/
 .env.test.local
 .env.production.local
 .env.*
+!.env.example
+!.env.template
+!.env.sample
 
 # Python (in case of embedded python routes/scripts)
 __pycache__/

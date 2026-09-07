@@ -39,32 +39,73 @@ class CropHistory(BaseModel):
 
 class FarmProfile(BaseModel):
     farm_id: str = Field(..., description="Unique farm identifier")
-    farmer_name: Optional[str] = Field(None, description="Farmer or owner name")
-    location: LocationInput
-    soil: SoilProfile
+    user_id: Optional[str] = Field(None, description="Owner user ID (new format)")
+    owner_id: Optional[str] = Field(None, description="Owner user ID (legacy format)")
+    farm_name: Optional[str] = Field(None, description="Farm name")
+    village: Optional[str] = Field(None, description="Village")
+    district: Optional[str] = Field(None, description="District")
+    state: Optional[str] = Field(None, description="State")
+    pincode: Optional[str] = Field(None, description="Pincode")
+    latitude: Optional[float] = Field(None, description="Latitude")
+    longitude: Optional[float] = Field(None, description="Longitude")
+    polygon_coordinates: Optional[List[List[float]]] = Field(None, description="Polygon coordinates as [[lat, lng], ...]")
+    area_square_meters: Optional[float] = Field(None, ge=0, description="Area in square meters")
     area_acres: float = Field(..., gt=0, description="Farm area in acres")
-    irrigation: IrrigationInfo
-    crop_history: Optional[CropHistory] = None
+    area_hectares: Optional[float] = Field(None, ge=0, description="Area in hectares")
+    perimeter_meters: Optional[float] = Field(None, ge=0, description="Perimeter in meters")
+    soil_type: Optional[str] = Field(None, description="Soil type")
+    irrigation_type: Optional[str] = Field(None, description="Irrigation type")
+    water_source: Optional[str] = Field(None, description="Water source")
+    previous_crop: Optional[str] = Field(None, description="Previous crop")
+    preferred_season: Optional[str] = Field(None, description="Preferred season")
     notes: Optional[str] = Field(None, description="Additional notes")
     created_at: Optional[str] = Field(None, description="ISO timestamp of creation")
     updated_at: Optional[str] = Field(None, description="ISO timestamp of last update")
+    
+    # Legacy nested fields (for backwards compatibility)
+    location: Optional[LocationInput] = None
+    soil: Optional[SoilProfile] = None
+    irrigation: Optional[IrrigationInfo] = None
+    crop_history: Optional[CropHistory] = None
 
 
 class FarmProfileCreate(BaseModel):
-    farmer_name: Optional[str] = Field(None, description="Farmer or owner name")
-    location: LocationInput
-    soil: SoilProfile
-    area_acres: float = Field(..., gt=0, description="Farm area in acres")
-    irrigation: IrrigationInfo
-    crop_history: Optional[CropHistory] = None
+    farm_name: str = Field(..., min_length=1, max_length=100, description="Farm name (required)")
+    village: Optional[str] = Field(None, max_length=100, description="Village")
+    district: Optional[str] = Field(None, max_length=100, description="District")
+    state: Optional[str] = Field(None, max_length=100, description="State")
+    pincode: Optional[str] = Field(None, max_length=10, description="Pincode")
+    latitude: Optional[float] = Field(None, ge=-90, le=90, description="Latitude")
+    longitude: Optional[float] = Field(None, ge=-180, le=180, description="Longitude")
+    polygon_coordinates: Optional[List[List[float]]] = Field(None, description="Polygon coordinates as [[lat, lng], ...]")
+    area_square_meters: Optional[float] = Field(None, ge=0, description="Area in square meters")
+    area_acres: float = Field(..., gt=0, description="Farm area in acres (required)")
+    area_hectares: Optional[float] = Field(None, ge=0, description="Area in hectares")
+    perimeter_meters: Optional[float] = Field(None, ge=0, description="Perimeter in meters")
+    soil_type: Optional[str] = Field(None, description="Soil type")
+    irrigation_type: Optional[str] = Field(None, description="Irrigation type")
+    water_source: Optional[str] = Field(None, description="Water source")
+    previous_crop: Optional[str] = Field(None, description="Previous crop")
+    preferred_season: Optional[str] = Field(None, description="Preferred season")
     notes: Optional[str] = Field(None, description="Additional notes")
 
 
 class FarmProfileUpdate(BaseModel):
-    farmer_name: Optional[str] = None
-    location: Optional[LocationInput] = None
-    soil: Optional[SoilProfile] = None
+    farm_name: Optional[str] = Field(None, min_length=1, max_length=100)
+    village: Optional[str] = Field(None, max_length=100)
+    district: Optional[str] = Field(None, max_length=100)
+    state: Optional[str] = Field(None, max_length=100)
+    pincode: Optional[str] = Field(None, max_length=10)
+    latitude: Optional[float] = Field(None, ge=-90, le=90)
+    longitude: Optional[float] = Field(None, ge=-180, le=180)
+    polygon_coordinates: Optional[List[List[float]]] = None
+    area_square_meters: Optional[float] = Field(None, ge=0)
     area_acres: Optional[float] = Field(None, gt=0)
-    irrigation: Optional[IrrigationInfo] = None
-    crop_history: Optional[CropHistory] = None
+    area_hectares: Optional[float] = Field(None, ge=0)
+    perimeter_meters: Optional[float] = Field(None, ge=0)
+    soil_type: Optional[str] = None
+    irrigation_type: Optional[str] = None
+    water_source: Optional[str] = None
+    previous_crop: Optional[str] = None
+    preferred_season: Optional[str] = None
     notes: Optional[str] = None

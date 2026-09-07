@@ -12,12 +12,79 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
+from .database import farm_profiles_collection, get_database, users_collection, close_connection
+from .models import user as user_model
+from .security import hash_password
 from .routes import health, sensors, forecast, ingest, orchard, crops
 from .routes import farm_profile as farm_profile_route
+from .routes import farms as farms_route
+from .routes import dashboard as dashboard_route
 from .routes import recommendations
 from .routes import analytics
 from .routes import dataset
 from .routes import locations
+from .routes import auth as auth_route
+from .routes import users as users_route
+
+
+def seed_default_data() -> None:
+    """Seed the default admin account and the sample farm profile if they don't exist."""
+    get_database()
+
+    col = users_collection()
+    admin = col.find_one({"email": "admin@agriorchard.ai"})
+    if admin is None:
+        admin_doc = user_model.new_user_doc(
+            name="AgriOrchard Admin",
+            email="admin@agriorchard.ai",
+            password_hash=hash_password("Admin@123"),
+            role="Admin",
+        )
+        col.insert_one(admin_doc)
+        admin = col.find_one({"email": "admin@agriorchard.ai"})
+        print("Seeded default admin account (admin@agriorchard.ai / Admin@123)")
+
+    if admin is not None:
+        fcol = farm_profiles_collection()
+        if fcol.count_documents({}) == 0:
+            from datetime import datetime, timezone
+
+            timestamp = datetime.now(timezone.utc).isoformat()
+            sample_farm = {
+                "farm_id": "FARM-0001",
+                "owner_id": str(admin["_id"]),
+                "farmer_name": "Rajesh Kumar (Sample Orchard)",
+                "location": {
+                    "country": "India",
+                    "state": "Tamil Nadu",
+                    "district": "Madurai",
+                    "village": "Melur",
+                    "latitude": "9.9252",
+                    "longitude": "78.1198",
+                    "pincode": "625001",
+                },
+                "soil": {
+                    "soil_type": "loamy",
+                    "soil_ph": 6.5,
+                    "nitrogen_mg_kg": 120.0,
+                    "phosphorus_mg_kg": 35.0,
+                    "potassium_mg_kg": 160.0,
+                    "organic_carbon_pct": 1.2,
+                    "moisture_pct": 45.0,
+                    "drainage": "well-drained",
+                },
+                "area_acres": 5.0,
+                "irrigation": {
+                    "type": "drip",
+                    "source": "borewell",
+                    "availability": "abundant",
+                },
+                "notes": "Default seeded orchard profile for dashboard demonstration",
+                "created_at": timestamp,
+                "updated_at": timestamp,
+            }
+            fcol.insert_one(sample_farm)
+            print("Seeded sample farm profile FARM-0001 for admin account")
 
 
 @asynccontextmanager
@@ -28,7 +95,13 @@ async def lifespan(app: FastAPI):
     print(f"AgriOrchard AI starting on {settings.BACKEND_HOST}:{settings.BACKEND_PORT}")
     print(f"InfluxDB: {settings.INFLUX_URL}")
     print(f"MQTT: {settings.MQTT_BROKER}:{settings.MQTT_PORT}")
+    print(f"MongoDB: {settings.MONGODB_URL}/{settings.MONGODB_DB}")
+    try:
+        seed_default_data()
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] Could not connect to MongoDB / seed data: {exc}")
     yield
+    close_connection()
     print("AgriOrchard AI shutting down...")
 
 
@@ -48,12 +121,16 @@ app.add_middleware(
 )
 
 app.include_router(health.router, tags=["health"])
+app.include_router(auth_route.router, prefix="/api", tags=["auth"])
+app.include_router(users_route.router, prefix="/api", tags=["users"])
 app.include_router(sensors.router, prefix="/api", tags=["sensors"])
 app.include_router(forecast.router, prefix="/api", tags=["forecast"])
 app.include_router(ingest.router, prefix="/api", tags=["ingest"])
 app.include_router(orchard.router, prefix="/api", tags=["orchard"])
 app.include_router(crops.router, prefix="/api", tags=["crops"])
 app.include_router(farm_profile_route.router, prefix="/api", tags=["farm-profile"])
+app.include_router(farms_route.router, prefix="/api", tags=["farms"])
+app.include_router(dashboard_route.router, prefix="/api", tags=["dashboard"])
 app.include_router(recommendations.router, prefix="/api", tags=["recommendations"])
 app.include_router(analytics.router, prefix="/api", tags=["analytics"])
 app.include_router(dataset.router, prefix="/api", tags=["dataset"])

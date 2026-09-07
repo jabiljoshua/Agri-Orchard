@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import DistrictSelect from './DistrictSelect'
 import VillageSelect from './VillageSelect'
 import { STATIC_LOCATION_DATA, getPincodeForLocation, getCoordinatesForLocation } from '../../services/locationService'
+import { useLanguage } from '../../context/LanguageContext'
 
 const INDIAN_STATES = [
   'Tamil Nadu', 'Maharashtra', 'Karnataka', 'Uttar Pradesh', 'Andhra Pradesh',
@@ -22,6 +23,7 @@ const INITIAL_FORM = {
 }
 
 export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loading = false }) {
+  const { t } = useLanguage()
   const [form, setForm] = useState(INITIAL_FORM)
   const [errors, setErrors] = useState({})
 
@@ -72,14 +74,14 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
 
   const validate = () => {
     const errs = {}
-    if (!form.state_name) errs.state_name = 'State is required'
-    if (!form.district_name) errs.district_name = 'District is required'
-    if (!form.village_name) errs.village_name = 'Village is required'
+    if (!form.state_name) errs.state_name = t('farmForm.errState')
+    if (!form.district_name) errs.district_name = t('farmForm.errDistrict')
+    if (!form.village_name) errs.village_name = t('landForm.errVillage')
     if (!form.area_acres || isNaN(form.area_acres) || parseFloat(form.area_acres) <= 0) {
-      errs.area_acres = 'Valid land area (in acres) is required'
+      errs.area_acres = t('landForm.errArea')
     }
     if (form.pincode && !/^\d{6}$/.test(form.pincode)) {
-      errs.pincode = 'Pincode must be 6 digits'
+      errs.pincode = t('landForm.errPincode')
     }
     setErrors(errs)
     return Object.keys(errs).length === 0
@@ -117,10 +119,10 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
         <div>
           <h3 className="text-lg font-bold text-emerald-100 flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            Land & Location Profile
+            {t('landForm.title')}
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
-            Select district and village to pinpoint agricultural soil and weather parameters.
+            {t('landForm.desc')}
           </p>
         </div>
       </div>
@@ -129,7 +131,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
-            Farmer / Orchard Name
+            {t('landForm.farmerName')}
           </label>
           <input
             type="text"
@@ -142,7 +144,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
 
         <div>
           <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
-            Total Land Area (Acres) <span className="text-rose-400">*</span>
+            {t('landForm.totalArea')} <span className="text-rose-400">*</span>
           </label>
           <input
             type="number"
@@ -166,7 +168,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
         {/* State Dropdown */}
         <div>
           <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
-            State <span className="text-rose-400">*</span>
+            {t('landForm.state')} <span className="text-rose-400">*</span>
           </label>
           <select
             value={form.state_name}
@@ -210,7 +212,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-emerald-800/20">
         <div>
           <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
-            Pincode
+            {t('landForm.pincode')}
           </label>
           <input
             type="text"
@@ -224,7 +226,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
 
         <div>
           <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
-            Latitude (Optional)
+            {t('landForm.latitude')}
           </label>
           <input
             type="text"
@@ -237,7 +239,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
 
         <div>
           <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
-            Longitude (Optional)
+            {t('landForm.longitude')}
           </label>
           <input
             type="text"
@@ -257,7 +259,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
             onClick={onCancel}
             className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors"
           >
-            Cancel
+            {t('landForm.cancel')}
           </button>
         )}
         <button
@@ -271,10 +273,10 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
-              <span>Saving Location...</span>
+              <span>{t('landForm.saving')}</span>
             </>
           ) : (
-            <span>Save Land Details</span>
+            <span>{t('landForm.save')}</span>
           )}
         </button>
       </div>

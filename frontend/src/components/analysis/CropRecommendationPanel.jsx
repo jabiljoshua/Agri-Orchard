@@ -1,13 +1,15 @@
-import { CATEGORY_COLORS, CATEGORY_ICONS, getSuitabilityColor, getScoreLabel } from '../../utils/constants'
+import { CATEGORY_COLORS, CATEGORY_ICONS, getSuitabilityColor, getScoreLabel, getCategoryLabel } from '../../utils/constants'
+import { useLanguage } from '../../context/LanguageContext'
 
 export default function CropRecommendationPanel({ recommendations, onSelectCrop }) {
+  const { t } = useLanguage()
   if (!recommendations || recommendations.length === 0) return null
 
   return (
     <div className="glass-card p-5">
-      <p className="section-title">🌱 Crop Recommendations</p>
+      <p className="section-title">{t('recPanel.title')}</p>
       <p className="text-xs text-primary/60 mb-4 font-medium">
-        {recommendations.length} crops ranked by suitability for your land
+        {t('recPanel.subtitle', { n: recommendations.length })}
       </p>
 
       <div className="space-y-3">
@@ -15,7 +17,8 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
           const catColors = CATEGORY_COLORS[rec.category] || CATEGORY_COLORS.vegetable
           const catIcon = CATEGORY_ICONS[rec.category] || '🌾'
           const suit = getSuitabilityColor(rec.suitability)
-          const label = getScoreLabel(rec.suitability)
+          const label = t('scoreLabel.' + getScoreLabel(rec.suitability))
+          const categoryLabel = getCategoryLabel(t, rec.category)
 
           return (
             <div
@@ -31,7 +34,7 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
                   <span className="text-xl">{catIcon}</span>
                   <div>
                     <p className="font-bold text-sm text-primary">{rec.crop}</p>
-                    <span className={`badge text-[10px] mt-0.5 ${catColors.bg} ${catColors.text}`}>{rec.category_label}</span>
+                    <span className={`badge text-[10px] mt-0.5 ${catColors.bg} ${catColors.text}`}>{categoryLabel}</span>
                   </div>
                 </div>
                 <div className="text-right">
@@ -49,10 +52,10 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
 
               <div className="grid grid-cols-4 gap-2 text-center">
                 {[
-                  { label: 'Climate', value: rec.score_breakdown.climate },
-                  { label: 'Soil', value: rec.score_breakdown.soil },
-                  { label: 'Water', value: rec.score_breakdown.water },
-                  { label: 'Market', value: rec.score_breakdown.market },
+                  { label: t('recPanel.climate'), value: rec.score_breakdown.climate },
+                  { label: t('recPanel.soil'), value: rec.score_breakdown.soil },
+                  { label: t('recPanel.water'), value: rec.score_breakdown.water },
+                  { label: t('recPanel.market'), value: rec.score_breakdown.market },
                 ].map((s, j) => {
                   const c = s.value >= 75 ? 'text-green-400' : s.value >= 50 ? 'text-gold-400' : 'text-terracotta-400'
                   return (
@@ -65,10 +68,10 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
               </div>
 
               <div className="flex items-center justify-between mt-3 text-[10px] text-primary/60 font-medium">
-                <span>{rec.maturity_days} days</span>
-                <span>{rec.expected_yield_tons_per_acre} t/acre</span>
-                <span>₹{rec.market_price_per_quintal}/q</span>
-                <span className="capitalize">{rec.water_requirement} water</span>
+                <span>{t('recPanel.days', { n: rec.maturity_days })}</span>
+                <span>{t('dashboard.tPerAcre', { t: rec.expected_yield_tons_per_acre })}</span>
+                <span>{t('recPanel.pricePerQ', { n: rec.market_price_per_quintal })}</span>
+                <span className="capitalize">{t('recPanel.waterReq', { type: rec.water_requirement })}</span>
               </div>
             </div>
           )

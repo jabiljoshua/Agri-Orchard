@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useLanguage } from '../../context/LanguageContext'
 
 export default function Navbar() {
+  const { t } = useLanguage()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
@@ -17,17 +19,17 @@ export default function Navbar() {
               Agri<span className="text-gold-400">Orchard</span> AI
             </h1>
             <p className="text-[10px] font-medium text-green-400/50 hidden sm:block tracking-wide">
-              Smart Agriculture Assistant
+              {t('nav.smartAgriculture')}
             </p>
           </div>
         </div>
 
         <div className="hidden sm:flex items-center gap-2">
           <a href="/" className="px-4 py-2 rounded-xl text-sm font-semibold bg-white/8 text-primary border border-white/8 hover:bg-white/12 transition-all">
-            Dashboard
+            {t('nav.dashboard')}
           </a>
           <a href="/docs" className="px-4 py-2 rounded-xl text-sm font-medium text-muted/70 hover:text-primary/90 hover:bg-white/5 transition-all">
-            API Docs
+            {t('nav.apiDocs')}
           </a>
         </div>
 
@@ -48,8 +50,8 @@ export default function Navbar() {
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}
             className="sm:hidden border-t border-white/6 overflow-hidden">
             <div className="px-4 py-3 space-y-1 bg-olive-900/95 backdrop-blur-xl">
-              <a href="/" className="block px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/8 text-primary border border-white/8">Dashboard</a>
-              <a href="/docs" className="block px-4 py-2.5 rounded-xl text-sm font-medium text-muted/70 hover:bg-white/5">API Docs</a>
+              <a href="/" className="block px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/8 text-primary border border-white/8">{t('nav.dashboard')}</a>
+              <a href="/docs" className="block px-4 py-2.5 rounded-xl text-sm font-medium text-muted/70 hover:bg-white/5">{t('nav.apiDocs')}</a>
             </div>
           </motion.div>
         )}

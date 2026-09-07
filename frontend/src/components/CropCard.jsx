@@ -1,4 +1,7 @@
+import { useLanguage } from '../context/LanguageContext'
+
 export default function CropCard({ crop, rank, onViewDetails }) {
+  const { t } = useLanguage()
   const scoreColor = crop.suitability_pct >= 75 ? 'text-green-400' : crop.suitability_pct >= 50 ? 'text-gold-400' : 'text-terracotta-400'
   const barColor = crop.suitability_pct >= 75 ? 'bg-green-500' : crop.suitability_pct >= 50 ? 'bg-gold-500' : 'bg-terracotta-500'
 
@@ -29,9 +32,9 @@ export default function CropCard({ crop, rank, onViewDetails }) {
       </div>
 
       <div className="grid grid-cols-3 gap-2 mb-3">
-        <ScoreBadge label="Climate" score={crop.score_breakdown?.climate || 0} />
-        <ScoreBadge label="Soil" score={crop.score_breakdown?.soil || 0} />
-        <ScoreBadge label="Water" score={crop.score_breakdown?.water || 0} />
+        <ScoreBadge label={t('cropCard.climate')} score={crop.score_breakdown?.climate || 0} />
+        <ScoreBadge label={t('cropCard.soil')} score={crop.score_breakdown?.soil || 0} />
+        <ScoreBadge label={t('cropCard.water')} score={crop.score_breakdown?.water || 0} />
       </div>
 
       {crop.key_reasons && crop.key_reasons.length > 0 && (
@@ -47,7 +50,7 @@ export default function CropCard({ crop, rank, onViewDetails }) {
           onClick={() => onViewDetails(crop)}
           className="w-full mt-1 py-1.5 rounded-lg text-xs font-semibold bg-white/5 hover:bg-white/10 text-muted/85 hover:text-primary transition-all"
         >
-          View Details
+          {t('cropCard.viewDetails')}
         </button>
       )}
     </div>

@@ -1,6 +1,9 @@
 import { motion, AnimatePresence } from 'framer-motion'
+import { useLanguage } from '../context/LanguageContext'
+import { riskLabel } from '../i18n/translations'
 
 export default function CropDetailModal({ crop, onClose }) {
+  const { t } = useLanguage()
   if (!crop) return null
 
   const y = crop.yield_prediction || {}
@@ -41,56 +44,56 @@ export default function CropDetailModal({ crop, onClose }) {
               <span className={`text-2xl font-extrabold ${crop.suitability_pct >= 75 ? 'text-green-400' : crop.suitability_pct >= 50 ? 'text-gold-400' : 'text-terracotta-400'}`}>
                 {crop.suitability_pct}%
               </span>
-              <span className="text-sm text-muted/80">Overall Suitability</span>
+              <span className="text-sm text-muted/80">{t('cropModal.overall')}</span>
             </div>
 
-            <Section title="Score Breakdown">
+            <Section title={t('cropModal.scoreBreakdown')}>
               <div className="grid grid-cols-3 gap-2">
-                <ScoreBox label="Climate" value={Math.round(crop.score_breakdown?.climate || 0)} />
-                <ScoreBox label="Soil" value={Math.round(crop.score_breakdown?.soil || 0)} />
-                <ScoreBox label="Water" value={Math.round(crop.score_breakdown?.water || 0)} />
+                <ScoreBox label={t('cropModal.climate')} value={Math.round(crop.score_breakdown?.climate || 0)} />
+                <ScoreBox label={t('cropModal.soil')} value={Math.round(crop.score_breakdown?.soil || 0)} />
+                <ScoreBox label={t('cropModal.water')} value={Math.round(crop.score_breakdown?.water || 0)} />
               </div>
             </Section>
 
             {y.predicted_yield_tons_per_acre && (
-              <Section title="Yield Prediction">
+              <Section title={t('cropModal.yieldPrediction')}>
                 <div className="grid grid-cols-3 gap-2">
                   <div className="text-center p-2 rounded-lg bg-white/5">
                     <div className="text-sm font-bold text-primary">{y.predicted_yield_tons_per_acre}</div>
-                    <div className="text-[9px] text-muted/60 uppercase">Expected (t/acre)</div>
+                    <div className="text-[9px] text-muted/60 uppercase">{t('cropModal.expected')}</div>
                   </div>
                   <div className="text-center p-2 rounded-lg bg-white/5">
                     <div className="text-sm font-bold text-primary">{y.min_expected_tons || '-'}</div>
-                    <div className="text-[9px] text-muted/60 uppercase">Min (t/acre)</div>
+                    <div className="text-[9px] text-muted/60 uppercase">{t('cropModal.min')}</div>
                   </div>
                   <div className="text-center p-2 rounded-lg bg-white/5">
                     <div className="text-sm font-bold text-primary">{y.max_expected_tons || '-'}</div>
-                    <div className="text-[9px] text-muted/60 uppercase">Max (t/acre)</div>
+                    <div className="text-[9px] text-muted/60 uppercase">{t('cropModal.max')}</div>
                   </div>
                 </div>
                 {y.revenue_estimate_per_acre && (
                   <div className="mt-2 text-xs text-green-400 font-semibold">
-                    Est. Revenue: ₹{Number(y.revenue_estimate_per_acre).toLocaleString()}/acre
+                    {t('cropModal.estRevenue', { n: Number(y.revenue_estimate_per_acre).toLocaleString() })}
                   </div>
                 )}
               </Section>
             )}
 
             {d.risk_level && (
-              <Section title="Disease Risk Assessment">
+              <Section title={t('cropModal.diseaseRisk')}>
                 <div className="flex items-center gap-2 mb-2">
                   <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                     d.risk_level === 'low' ? 'bg-green-600/20 text-green-400' :
                     d.risk_level === 'moderate' ? 'bg-gold-500/20 text-gold-400' :
                     'bg-terracotta-500/20 text-terracotta-400'
                   }`}>
-                    {d.risk_level.toUpperCase()}
+                    {riskLabel(t, d.risk_level).toUpperCase()}
                   </span>
-                  <span className="text-xs text-muted/70">Risk Score: {d.risk_score}</span>
+                  <span className="text-xs text-muted/70">{t('cropModal.riskScore', { score: d.risk_score })}</span>
                 </div>
                 {d.common_diseases && d.common_diseases.length > 0 && (
                   <div className="text-xs text-muted/80">
-                    <span className="font-semibold">Common diseases: </span>
+                    <span className="font-semibold">{t('cropModal.commonDiseases')} </span>
                     {d.common_diseases.join(', ')}
                   </div>
                 )}
@@ -98,7 +101,7 @@ export default function CropDetailModal({ crop, onClose }) {
             )}
 
             {crop.explanation && (
-              <Section title="AI Explanation">
+              <Section title={t('cropModal.aiExplanation')}>
                 <p className="text-xs text-muted/80 leading-relaxed">{crop.explanation}</p>
               </Section>
             )}

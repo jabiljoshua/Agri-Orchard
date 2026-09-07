@@ -1,184 +1,215 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
-import FarmProfileForm from '../components/FarmProfileForm'
+import { useNavigate } from 'react-router-dom'
+import FarmCard from '../components/farm/FarmCard'
+import FarmForm from '../components/farm/FarmForm'
+import FarmSkeletonCard from '../components/farm/FarmSkeletonCard'
+import EmptyState from '../components/common/EmptyState'
+import ErrorBanner from '../components/common/ErrorBanner'
+import LoadingSpinner from '../components/common/LoadingSpinner'
 import {
-  createFarmProfile,
-  getFarmProfile,
-  updateFarmProfile,
-  listFarmProfiles,
-  deleteFarmProfile,
-} from '../services/api'
+  createFarm,
+  getMyFarms,
+  updateFarm,
+  deleteFarm,
+} from '../services/farmApi'
+import { useLanguage } from '../context/LanguageContext'
 
-export default function FarmProfile({ farmId, onFarmUpdate }) {
-  const [existing, setExisting] = useState(null)
-  const [currentFarmId, setCurrentFarmId] = useState(farmId)
-  const [loading, setLoading] = useState(false)
-  const [saved, setSaved] = useState(false)
+export default function FarmProfile({ onFarmUpdate }) {
+  const { t } = useLanguage()
+  const navigate = useNavigate()
+  const [farms, setFarms] = useState([])
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [profiles, setProfiles] = useState([])
-  const [deleting, setDeleting] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
+  const [showForm, setShowForm] = useState(false)
+  const [editingFarm, setEditingFarm] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [formError, setFormError] = useState(null)
 
-  const loadProfiles = useCallback(async () => {
-    try {
-      const res = await listFarmProfiles()
-      setProfiles(res.profiles || [])
-    } catch (e) {
-      console.error('Load profiles error:', e)
-    }
-  }, [])
-
-  useEffect(() => {
-    loadProfiles()
-  }, [loadProfiles])
-
-  useEffect(() => {
-    if (farmId) {
-      setCurrentFarmId(farmId)
-      loadExisting(farmId)
-    } else {
-      setExisting(null)
-      setCurrentFarmId(null)
-    }
-  }, [farmId])
-
-  const loadExisting = async (id) => {
-    try {
-      const f = await getFarmProfile(id)
-      setExisting(f)
-    } catch (e) {
-      console.error('Load error:', e)
-    }
-  }
-
-  const handleSubmit = async (data) => {
+  const loadFarms = useCallback(async () => {
     setLoading(true)
     setError(null)
-    setSaved(false)
     try {
-      let id = currentFarmId
-      if (currentFarmId) {
-        await updateFarmProfile(currentFarmId, data)
-      } else {
-        const created = await createFarmProfile(data)
-        id = created.farm_id
-        setCurrentFarmId(created.farm_id)
-        localStorage.setItem('agri_selected_farm', created.farm_id)
-      }
-      setSaved(true)
-      onFarmUpdate?.()
-      await loadProfiles()
-      if (id) await loadExisting(id)
+      const res = await getMyFarms()
+      setFarms(res.farms || res.data || res || [])
     } catch (e) {
-      setError(e.message)
+      setError(e.message || t('farmProfile.errorLoad'))
+      console.error('Load farms error:', e)
     }
     setLoading(false)
+  }, [t])
+
+  useEffect(() => {
+    loadFarms()
+  }, [loadFarms])
+
+  const handleCreate = () => {
+    setEditingFarm(null)
+    setFormError(null)
+    setShowForm(true)
   }
 
-  const handleSelect = (id) => {
-    localStorage.setItem('agri_selected_farm', id)
-    setCurrentFarmId(id)
-    onFarmUpdate?.()
-    loadExisting(id)
+  const handleEdit = (farm) => {
+    setEditingFarm(farm)
+    setFormError(null)
+    setShowForm(true)
   }
 
-  const handleDelete = async (id) => {
-    if (!window.confirm(`Delete farm profile ${id}? This cannot be undone.`)) return
-    setDeleting(id)
+  const handleView = (farm) => {
+    navigate('/recommendations', { state: { farmId: farm.farm_id || farm.id } })
+  }
+
+  const handleUseForRecommendation = (farm) => {
+    navigate('/recommendations', { state: { farmId: farm.farm_id || farm.id, farmData: farm } })
+  }
+
+  const handleDelete = async (farm) => {
+    const farmId = farm.farm_id || farm.id
+    const farmName = farm.farm_name || farm.name || farmId
+    if (!window.confirm(t('farmProfile.confirmDeleteFarm', { name: farmName }))) return
+
+    setDeletingId(farmId)
     setError(null)
     try {
-      await deleteFarmProfile(id)
-      if (currentFarmId === id) {
-        setCurrentFarmId(null)
-        setExisting(null)
-        localStorage.removeItem('agri_selected_farm')
-      }
-      await loadProfiles()
+      await deleteFarm(farmId)
+      setFarms((prev) => prev.filter((f) => (f.farm_id || f.id) !== farmId))
       onFarmUpdate?.()
     } catch (e) {
-      setError(e.message)
+      setError(e.message || t('farmProfile.errorDelete'))
     }
-    setDeleting(null)
+    setDeletingId(null)
   }
 
-  const activeId = currentFarmId || farmId
+  const handleFormSubmit = async (data) => {
+    setSubmitting(true)
+    setFormError(null)
+    try {
+      let result
+      if (editingFarm) {
+        const farmId = editingFarm.farm_id || editingFarm.id
+        result = await updateFarm(farmId, data)
+      } else {
+        result = await createFarm(data)
+      }
+      setShowForm(false)
+      setEditingFarm(null)
+      await loadFarms()
+      onFarmUpdate?.()
+    } catch (e) {
+      setFormError(e.message || (editingFarm ? t('farmProfile.errorUpdate') : t('farmProfile.errorCreate')))
+    }
+    setSubmitting(false)
+  }
+
+  const handleFormCancel = () => {
+    setShowForm(false)
+    setEditingFarm(null)
+    setFormError(null)
+  }
+
+  if (loading) {
+    return (
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h1 className="text-lg font-extrabold text-primary">{t('farmProfile.dashboardTitle')}</h1>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <FarmSkeletonCard key={i} />
+          ))}
+        </div>
+      </motion.div>
+    )
+  }
 
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="max-w-2xl">
-      <div className="mb-5">
-        <h1 className="text-lg font-extrabold text-primary">{currentFarmId ? 'Edit Farm Profile' : 'Create Farm Profile'}</h1>
-        <p className="text-xs text-muted/70 mt-0.5">Enter your farm location and soil details. No map needed.</p>
-      </div>
-
-      {saved && (
-        <div className="mb-4 p-3 rounded-xl bg-green-600/10 border border-green-500/20 text-xs text-green-400 font-medium">
-          Farm profile {currentFarmId ? 'updated' : 'created'} successfully!
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-5 max-w-7xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-lg font-extrabold text-primary">{t('farmProfile.dashboardTitle')}</h1>
+          <p className="text-xs text-muted/70 mt-0.5">
+            {farms.length === 0 ? t('farmProfile.noFarmsDesc') : t('farmProfile.savedCount', { n: farms.length })}
+          </p>
         </div>
-      )}
+        <motion.button
+          onClick={handleCreate}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="btn-gold whitespace-nowrap"
+        >
+          + {t('farmProfile.addFarm')}
+        </motion.button>
+      </div>
 
       {error && (
-        <div className="mb-4 p-3 rounded-xl bg-terracotta-500/10 border border-terracotta-500/20 text-xs text-terracotta-400">
-          {error}
-        </div>
+        <ErrorBanner
+          message={error}
+          onRetry={loadFarms}
+        />
       )}
 
-      <div className="glass-card p-5">
-        <FarmProfileForm initialData={existing} onSubmit={handleSubmit} loading={loading} />
-      </div>
-
-      <div className="glass-card p-5 mt-5">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-primary">Saved Profiles</h2>
-          <span className="text-[10px] text-muted/70 uppercase tracking-wider">{profiles.length} saved</span>
+      {showForm ? (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          className="glass-card-gold p-5"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-extrabold text-primary">
+              {editingFarm ? t('farmProfile.editTitle') : t('farmProfile.createTitle')}
+            </h2>
+            <button
+              onClick={handleFormCancel}
+              className="text-muted/70 hover:text-primary transition-colors"
+            >
+              ✕
+            </button>
+          </div>
+          {formError && (
+            <div className="mb-4 p-3 rounded-xl bg-terracotta-500/10 border border-terracotta-500/20 text-xs text-terracotta-400">
+              {formError}
+            </div>
+          )}
+          <FarmForm
+            initialData={editingFarm}
+            onSubmit={handleFormSubmit}
+            onCancel={handleFormCancel}
+            loading={submitting}
+          />
+        </motion.div>
+      ) : farms.length === 0 ? (
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-10">
+          <EmptyState
+            icon="🌱"
+            title="farmProfile.noFarms"
+            description="farmProfile.noFarmsDesc"
+          />
+          <motion.button
+            onClick={handleCreate}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="btn-primary mt-6 w-full sm:w-auto"
+          >
+            + {t('farmProfile.addFirstFarm')}
+          </motion.button>
+        </motion.div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {farms.map((farm) => (
+            <FarmCard
+              key={farm.farm_id || farm.id}
+              farm={farm}
+              onView={handleView}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onUseForRecommendation={handleUseForRecommendation}
+              isDeleting={deletingId === (farm.farm_id || farm.id)}
+            />
+          ))}
         </div>
-
-        {profiles.length === 0 ? (
-          <p className="text-xs text-muted/70">No saved profiles yet — save one above and it will be listed here as history.</p>
-        ) : (
-          <ul className="space-y-2">
-            {profiles.map((p) => {
-              const active = p.farm_id === activeId
-              return (
-                <li
-                  key={p.farm_id}
-                  className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition-colors ${
-                    active ? 'border-gold-500/30 bg-gold-500/5' : 'border-white/10 bg-white/5'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-primary truncate">{p.farmer_name || p.farm_id}</span>
-                      {active && <span className="badge text-[9px] text-gold-400 border border-gold-500/30">Active</span>}
-                    </div>
-                    <div className="text-[10px] text-muted/70 truncate">
-                      {p.location?.district ? `${p.location.district}` : ''}
-                      {p.location?.district && p.location?.state ? ', ' : ''}
-                      {p.location?.state || ''} · {p.area_acres} acres
-                    </div>
-                    <div className="text-[9px] text-muted/60">
-                      {p.updated_at ? `Updated ${new Date(p.updated_at).toLocaleDateString()}` : ''} · {p.farm_id}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      onClick={() => handleSelect(p.farm_id)}
-                      className="text-[10px] font-semibold py-1 px-2.5 rounded-lg bg-green-700/30 border border-green-600/20 text-primary hover:bg-green-700/50 transition-colors"
-                    >
-                      {active ? 'Reload' : 'Load'}
-                    </button>
-                    <button
-                      onClick={() => handleDelete(p.farm_id)}
-                      disabled={deleting === p.farm_id}
-                      className="text-[10px] font-semibold py-1 px-2.5 rounded-lg bg-terracotta-500/10 border border-terracotta-500/20 text-terracotta-400 hover:bg-terracotta-500/20 transition-colors disabled:opacity-50"
-                    >
-                      {deleting === p.farm_id ? '...' : 'Delete'}
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
+      )}
     </motion.div>
   )
 }

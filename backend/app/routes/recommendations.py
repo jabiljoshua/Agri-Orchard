@@ -1,9 +1,10 @@
 """Recommendation route — triggers orchestrator to produce ranked crop recommendations."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional
 
+from ..deps import get_current_user
 from ..schemas.agent_models import OrchestratorResponse
 from ..schemas.farm_profile import FarmProfile, FarmProfileCreate
 from ..agents import orchestrator
@@ -23,11 +24,11 @@ class InlineRecommendationRequest(BaseModel):
     season: Optional[str] = Field(None, description="Preferred season")
 
 
-from .farm_profile import _store as farm_profile_store
+from .farm_profile import get_farm, get_farm_doc, is_owner
 
 
 @router.post("/recommendations", response_model=OrchestratorResponse)
-async def get_recommendations(req: RecommendationRequest):
+async def get_recommendations(req: RecommendationRequest, current_user: dict = Depends(get_current_user)):
     """Get ranked fruit crop recommendations for a farm profile.
 
     Uses the multi-agent orchestrator to:
@@ -37,12 +38,15 @@ async def get_recommendations(req: RecommendationRequest):
     - Assess disease risk
     - Generate ranked recommendations with explanations
     """
-    farm = farm_profile_store.get(req.farm_id)
-    if not farm:
+    doc = get_farm_doc(req.farm_id)
+    if not doc:
         raise HTTPException(
             status_code=404,
             detail=f"Farm profile '{req.farm_id}' not found. Create it first via POST /farm-profile.",
         )
+    if not is_owner(current_user, doc.get("owner_id")):
+        raise HTTPException(status_code=403, detail="You do not have access to this farm profile")
+    farm = get_farm(req.farm_id)
 
     result = orchestrator.process(farm, season=req.season)
     return result

@@ -6,6 +6,7 @@ import {
 } from 'recharts'
 import ChartCard from '../components/ChartCard'
 import { getAnalytics } from '../services/api'
+import { useLanguage } from '../context/LanguageContext'
 
 const AXIS_COLOR = 'var(--tick-color)'
 const GRID_COLOR = 'color-mix(in srgb, var(--tick-color) 12%, transparent)'
@@ -26,6 +27,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 }
 
 export default function Analytics({ farmId }) {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const [analytics, setAnalytics] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -53,9 +55,9 @@ export default function Analytics({ farmId }) {
     return (
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center justify-center h-64 text-center">
         <div className="text-4xl mb-3">📊</div>
-        <div className="text-lg font-bold text-primary mb-1">No Farm Profile</div>
-        <p className="text-sm text-muted/70 mb-4">Create a farm profile to view analytics.</p>
-        <button onClick={() => navigate('/farm-profile')} className="btn-primary">Create Farm Profile</button>
+        <div className="text-lg font-bold text-primary mb-1">{t('analytics.noFarm')}</div>
+        <p className="text-sm text-muted/70 mb-4">{t('analytics.noFarmDesc')}</p>
+        <button onClick={() => navigate('/farm-profile')} className="btn-primary">{t('analytics.createFarm')}</button>
       </motion.div>
     )
   }
@@ -90,10 +92,10 @@ export default function Analytics({ farmId }) {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-      <h1 className="text-lg font-extrabold text-primary">Analytics</h1>
+      <h1 className="text-lg font-extrabold text-primary">{t('analytics.title')}</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <ChartCard title="Suitability Scores by Crop" subtitle="Overall and factor breakdown">
+        <ChartCard title={t('analytics.suitabilityChart')} subtitle={t('analytics.suitabilitySub')}>
           {suitabilityData.length > 0 ? (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={suitabilityData} barGap={2} barCategoryGap={12}>
@@ -102,18 +104,18 @@ export default function Analytics({ farmId }) {
                 <YAxis tick={{ fill: AXIS_COLOR, fontSize: 10 }} axisLine={false} tickLine={false} domain={[0, 100]} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 10, color: AXIS_COLOR }} />
-                <Bar dataKey="Suitability" fill="#52B788" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Climate" fill="#27a8bc" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Soil" fill="#e5b826" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Water" fill="#40916C" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Suitability" name={t('analytics.suitability')} fill="#52B788" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Climate" name={t('analytics.climate')} fill="#27a8bc" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Soil" name={t('analytics.soil')} fill="#e5b826" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Water" name={t('analytics.water')} fill="#40916C" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-xs text-muted/60 text-center py-12">No suitability data</div>
+            <div className="text-xs text-muted/60 text-center py-12">{t('analytics.noSuitability')}</div>
           )}
         </ChartCard>
 
-        <ChartCard title="Yield Predictions" subtitle="Tons per acre by crop">
+        <ChartCard title={t('analytics.yieldChart')} subtitle={t('analytics.yieldSub')}>
           {yieldData.length > 0 ? (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={yieldData} barGap={2} barCategoryGap={12}>
@@ -122,19 +124,19 @@ export default function Analytics({ farmId }) {
                 <YAxis tick={{ fill: AXIS_COLOR, fontSize: 10 }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend wrapperStyle={{ fontSize: 10, color: AXIS_COLOR }} />
-                <Bar dataKey="Expected (t/acre)" fill="#52B788" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Min" fill="#e5b826" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Max" fill="#2D6A4F" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Expected (t/acre)" name={t('analytics.expectedT')} fill="#52B788" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Min" name={t('analytics.min')} fill="#e5b826" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Max" name={t('analytics.max')} fill="#2D6A4F" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-xs text-muted/60 text-center py-12">No yield data</div>
+            <div className="text-xs text-muted/60 text-center py-12">{t('analytics.noYield')}</div>
           )}
         </ChartCard>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <ChartCard title="Disease Risk Scores" subtitle="Risk level per crop">
+        <ChartCard title={t('analytics.riskChart')} subtitle={t('analytics.riskSub')}>
           {riskData.length > 0 ? (
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={riskData} layout="vertical" barCategoryGap={8}>
@@ -142,15 +144,15 @@ export default function Analytics({ farmId }) {
                 <XAxis type="number" domain={[0, 100]} tick={{ fill: AXIS_COLOR, fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis dataKey="name" type="category" tick={{ fill: AXIS_COLOR, fontSize: 10 }} axisLine={false} tickLine={false} width={80} />
                 <Tooltip content={<CustomTooltip />} />
-                <Bar dataKey="Risk" fill="#d4501f" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="Risk" name={t('analytics.risk')} fill="#d4501f" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-xs text-muted/60 text-center py-12">No risk data</div>
+            <div className="text-xs text-muted/60 text-center py-12">{t('analytics.noRisk')}</div>
           )}
         </ChartCard>
 
-        <ChartCard title="Revenue Estimates" subtitle="Estimated revenue per acre (₹)">
+        <ChartCard title={t('analytics.revenueChart')} subtitle={t('analytics.revenueSub')}>
           {analytics?.yield_predictions?.some((y) => y.revenue) ? (
             <ResponsiveContainer width="100%" height={260}>
               <BarChart
@@ -162,11 +164,11 @@ export default function Analytics({ farmId }) {
                 <XAxis dataKey="name" tick={{ fill: AXIS_COLOR, fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: AXIS_COLOR, fontSize: 10 }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
-                <Bar dataKey="Revenue" fill="#e5b826" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Revenue" name={t('analytics.revenue')} fill="#e5b826" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-xs text-muted/60 text-center py-12">Revenue data not available</div>
+            <div className="text-xs text-muted/60 text-center py-12">{t('analytics.noRevenue')}</div>
           )}
         </ChartCard>
       </div>

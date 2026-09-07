@@ -31,6 +31,8 @@ def run_arima_forecast(
 
     ts = df[["target"]].copy() if "target" in df.columns else df[[target]].copy()
     ts.columns = ["value"]
+    if "_time" in df.columns:
+        ts.index = pd.to_datetime(df["_time"])
     ts = ts.dropna()
     ts = ts.asfreq("h", method="ffill")
 

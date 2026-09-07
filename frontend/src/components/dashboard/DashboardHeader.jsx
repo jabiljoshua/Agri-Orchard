@@ -1,12 +1,15 @@
 import { motion } from 'framer-motion'
-
-const STEPS = [
-  { label: 'Select Location', icon: '📍' },
-  { label: 'Analyze', icon: '🔍' },
-  { label: 'View Results', icon: '📊' },
-]
+import { useLanguage } from '../../context/LanguageContext'
 
 export default function DashboardHeader({ currentStep = 1 }) {
+  const { t } = useLanguage()
+
+  const STEPS = [
+    { label: t('dashHeader.stepLocation'), icon: '📍' },
+    { label: t('dashHeader.stepAnalyze'), icon: '🔍' },
+    { label: t('dashHeader.stepView'), icon: '📊' },
+  ]
+
   return (
     <motion.div
       initial={{ opacity: 0, y: -16 }}
@@ -28,10 +31,10 @@ export default function DashboardHeader({ currentStep = 1 }) {
           </div>
           <div className="flex-1 min-w-0">
             <h1 className="text-lg sm:text-2xl font-extrabold text-white leading-tight">
-              Smart Land <span className="text-gold-300 text-glow-gold">Analysis</span>
+              {t('dashHeader.title')}
             </h1>
             <p className="text-xs sm:text-sm text-white/50 mt-1 max-w-lg font-medium">
-              Select your field and get AI-powered crop recommendations and market insights.
+              {t('dashHeader.subtitle')}
             </p>
           </div>
         </div>

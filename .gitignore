@@ -23,6 +23,9 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+pip-wheel-metadata/
+*.manifest
+*.spec
 
 # Virtual environments
 venv/
@@ -32,33 +35,55 @@ ENV/
 env.bak/
 venv.bak/
 **/venv/
+**/.venv/
+**/env/
+**/ENV/
 
-# Testing & Coverage
+# Testing, Coverage & Linters
 .pytest_cache/
+**/.pytest_cache/
 .coverage
 .coverage.*
 htmlcov/
 .hypothesis/
+**/.hypothesis/
 .mypy_cache/
+**/.mypy_cache/
 .ruff_cache/
+**/.ruff_cache/
+.dmypy.json
+dmypy.json
 
-# Jupyter
+# Jupyter & Notebooks
 .ipynb_checkpoints/
+**/.ipynb_checkpoints/
+*-checkpoint.ipynb
 
 # ==========================================
 # Node.js & Frontend
 # ==========================================
 node_modules/
 **/node_modules/
-.npm
+.npm/
 .eslintcache
 .vite/
+**/.vite/
 frontend/dist/
 frontend/build/
+dist/
+**/dist/
+build/
+**/build/
+dist-ssr/
+**/dist-ssr/
+.parcel-cache/
+.turbo/
+*.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
 # ==========================================
 # Environment Variables & Secrets
@@ -66,12 +91,21 @@ pnpm-debug.log*
 .env
 .env.*
 *.env
+!.env.example
+!.env.template
+!.env.sample
 *.pem
 *.key
 *.crt
+*.cert
+*.pfx
+*.p12
+secrets.json
+credentials.json
+serviceAccountKey*.json
 
 # ==========================================
-# IDE & Editors
+# IDE & Editors & AI Assistants
 # ==========================================
 .vscode/
 .idea/
@@ -80,31 +114,72 @@ pnpm-debug.log*
 *~
 *.suo
 *.user
+*.userosscache
+*.sln.docstates
+*.sublime-project
+*.sublime-workspace
+.cursor/
+.windsurf/
+.gemini/
+.agents/
 
 # ==========================================
-# Docker & Local Data Services
+# Databases & Local Data Services
 # ==========================================
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+dump.rdb
 influxdb_data/
+**/influxdb_data/
 mosquitto/data/
 mosquitto/log/
 **/mosquitto/data/
 **/mosquitto/log/
+postgres_data/
+**/postgres_data/
+mysql_data/
+**/mysql_data/
+redis_data/
+**/redis_data/
 
 # ==========================================
 # Machine Learning Models & Heavy Artifacts
 # ==========================================
 backend/models/*.pkl
 backend/models/*.joblib
+ml/models/*.pkl
+ml/models/*.joblib
+**/models/*.pkl
+**/models/*.joblib
 *.pkl
 *.joblib
 *.h5
+*.hdf5
 *.onnx
 *.pt
 *.pth
 *.tflite
+*.bin
+*.safetensors
+*.ckpt
+*.weights
+*.pb
+
+# ML Tracking & Checkpoints
+wandb/
+mlruns/
+runs/
+lightning_logs/
+.neptune/
+checkpoints/
+**/checkpoints/
 
 # ==========================================
-# OS & Logs
+# OS & System Logs
 # ==========================================
 .DS_Store
 .DS_Store?
@@ -113,14 +188,27 @@ backend/models/*.joblib
 .Trashes
 ehthumbs.db
 Thumbs.db
-desktop.ini
+Thumbs.db:encryptable
+[Dd]esktop.ini
 *.log
 logs/
+**/logs/
+*.log.*
 
 # ==========================================
-# Large/Generated Data Files
+# Large/Generated Data & Datasets
 # ==========================================
 *.parquet
-data/temp/
-data/outputs/
+*.feather
+*.arrow
+*.csv
+data/
+backend/ml/data/processed/
+backend/ml/data/raw/*.csv
+backend/ml/data/raw/*.json
+backend/ml/reports/*.csv
 backend/data/
+scratch/
+temp/
+tmp/
+

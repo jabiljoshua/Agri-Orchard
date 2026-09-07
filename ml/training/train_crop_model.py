@@ -13,6 +13,7 @@ This script executes the complete machine learning pipeline:
 
 import os
 import sys
+import time
 import argparse
 import shutil
 import joblib
@@ -233,19 +234,26 @@ def main(data_path: str, target_col: str = 'crop', tune: bool = True):
     
     # 4. Train Models
     models_dict = {}
+    train_times = {}
     
     # Model 1: Random Forest
+    _t0 = time.perf_counter()
     rf_model = train_random_forest(X_train, y_train, tune_hyperparams=tune)
+    train_times['Random Forest'] = time.perf_counter() - _t0
     models_dict['Random Forest'] = (rf_model, 'crop_recommender_rf.pkl')
     
     # Model 2: XGBoost
     if HAS_XGB:
+        _t0 = time.perf_counter()
         xgb_model = train_xgboost(X_train, y_train, tune_hyperparams=tune)
+        train_times['XGBoost'] = time.perf_counter() - _t0
         if xgb_model is not None:
             models_dict['XGBoost'] = (xgb_model, 'crop_recommender_xgb.pkl')
             
     # Model 3: Gradient Boosting
+    _t0 = time.perf_counter()
     gb_model = train_gradient_boosting(X_train, y_train)
+    train_times['Gradient Boosting'] = time.perf_counter() - _t0
     models_dict['Gradient Boosting'] = (gb_model, 'crop_recommender_gb.pkl')
     
     # 5. Evaluate All Models
@@ -268,6 +276,10 @@ def main(data_path: str, target_col: str = 'crop', tune: bool = True):
     print(f"   BEST MODEL SELECTED: {best_model_name}")
     print(f"   Test Macro F1: {best_f1:.4f}")
     print(f"==========================================")
+
+    print("\n--- TRAIN TIME (wall-clock, incl. hyperparameter search) ---")
+    for m_name, t_sec in train_times.items():
+        print(f"{m_name}: {t_sec:.2f} s ({t_sec / 60:.2f} min)")
 
     # 6. Save Artifacts to ml/models/ and backend/models/
     ml_models_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '../models'))

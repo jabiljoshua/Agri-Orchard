@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { fetchVillages } from '../../services/locationService'
+import { useLanguage } from '../../context/LanguageContext'
 
 export default function VillageSelect({
   district = '',
@@ -13,6 +14,7 @@ export default function VillageSelect({
   labelClass = 'text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block',
   selectClass = 'input-field',
 }) {
+  const { t } = useLanguage()
   const [villages, setVillages] = useState([])
   const [loading, setLoading] = useState(false)
 
@@ -44,7 +46,7 @@ export default function VillageSelect({
   return (
     <div className={className}>
       <label className={labelClass}>
-        Village / Taluk {required && '*'}
+        {t('loc.village')} {required && '*'}
       </label>
       <select
         value={value}
@@ -56,10 +58,10 @@ export default function VillageSelect({
       >
         <option value="" className="bg-slate-900 text-slate-400">
           {!district
-            ? 'Select a district first'
+            ? t('loc.selectDistrictFirst')
             : loading
-            ? 'Loading villages...'
-            : 'Select village'}
+            ? t('loc.loadingVillages')
+            : t('loc.selectVillage')}
         </option>
         {villages.map((v) => (
           <option key={v} value={v} className="bg-slate-900 text-slate-100">

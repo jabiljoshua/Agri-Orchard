@@ -1,5 +1,7 @@
 import axios from 'axios'
 
+const TOKEN_KEY = 'agri_token'
+
 const api = axios.create({
   baseURL: '/api',
   timeout: 30000,
@@ -8,14 +10,60 @@ const api = axios.create({
   },
 })
 
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 401 && localStorage.getItem(TOKEN_KEY)) {
+      localStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem('agri_user')
+      window.dispatchEvent(new Event('auth:unauthorized'))
+    }
     const message = error.response?.data?.detail || error.message || 'Network error'
     console.error('API Error:', message)
     return Promise.reject(new Error(message))
   }
 )
+
+export function setAuthToken(token) {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token)
+    api.defaults.headers.common.Authorization = `Bearer ${token}`
+  } else {
+    localStorage.removeItem(TOKEN_KEY)
+    delete api.defaults.headers.common.Authorization
+  }
+}
+
+export async function register(data) {
+  const { data: res } = await api.post('/auth/register', data)
+  return res
+}
+
+export async function login(data) {
+  const { data: res } = await api.post('/auth/login', data)
+  return res
+}
+
+export async function getMe() {
+  const { data: res } = await api.get('/auth/me')
+  return res
+}
+
+export async function updatePreferences(data) {
+  const { data: res } = await api.put('/auth/preferences', data)
+  return res
+}
+
+export async function listUsers() {
+  const { data: res } = await api.get('/users')
+  return res
+}
 
 export async function createFarmProfile(data) {
   const { data: res } = await api.post('/farm-profile', data)
@@ -56,6 +104,31 @@ export async function getRecommendationsInline(farmData, season) {
 
 export async function getAnalytics(farmId) {
   const { data: res } = await api.get(`/analytics/${farmId}`)
+  return res
+}
+
+export async function getDashboardState() {
+  const { data: res } = await api.get('/dashboard')
+  return res
+}
+
+export async function updateDashboardPreferences(data) {
+  const { data: res } = await api.put('/dashboard/preferences', data)
+  return res
+}
+
+export async function updateDashboardLayout(widgets) {
+  const { data: res } = await api.put('/dashboard/layout', { widgets })
+  return res
+}
+
+export async function saveDashboardSnapshot(snapshot) {
+  const { data: res } = await api.put('/dashboard/snapshot', { snapshot })
+  return res
+}
+
+export async function resetDashboard() {
+  const { data: res } = await api.delete('/dashboard')
   return res
 }
 

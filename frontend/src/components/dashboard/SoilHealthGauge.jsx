@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
+import { useLanguage } from '../../context/LanguageContext'
 
-export default function SoilHealthGauge({ score = 0, size = 120, label = 'Soil Health' }) {
+export default function SoilHealthGauge({ score = 0, size = 120, label }) {
+  const { t } = useLanguage()
   const radius = 45
   const circumference = 2 * Math.PI * radius
   const clamped = Math.max(0, Math.min(100, score))
@@ -38,7 +40,7 @@ export default function SoilHealthGauge({ score = 0, size = 120, label = 'Soil H
           {Math.round(clamped)}%
         </motion.span>
       </div>
-      <span className="text-[9px] text-primary/60 font-bold uppercase tracking-widest mt-1">{label}</span>
+      <span className="text-[9px] text-primary/60 font-bold uppercase tracking-widest mt-1">{label || t('soilHealth')}</span>
     </div>
   )
 }

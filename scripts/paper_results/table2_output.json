@@ -1,0 +1,50 @@
+{
+  "farm_id": "FARM-0001",
+  "location": {
+    "state": "Tamil Nadu",
+    "district": "Madurai",
+    "climate_type": "tropical",
+    "avg_temp_c": 24.0,
+    "avg_humidity_pct": 67.8,
+    "avg_rainfall_mm": 103.8
+  },
+  "total_crops_evaluated": 8,
+  "top3": [
+    {
+      "rank": 1,
+      "crop": "Apple",
+      "suitability": 89.0,
+      "climate": 100.0,
+      "soil": 100.0,
+      "water": 80.0,
+      "yield_tons_per_acre": 7.76,
+      "revenue_per_acre": 620800.0,
+      "risk_level": "low",
+      "risk_score": 30.0
+    },
+    {
+      "rank": 2,
+      "crop": "Mango",
+      "suitability": 83.0,
+      "climate": 100.0,
+      "soil": 100.0,
+      "water": 80.0,
+      "yield_tons_per_acre": 4.97,
+      "revenue_per_acre": 298200.0,
+      "risk_level": "low",
+      "risk_score": 37.2
+    },
+    {
+      "rank": 3,
+      "crop": "Orange",
+      "suitability": 80.0,
+      "climate": 90.0,
+      "soil": 100.0,
+      "water": 80.0,
+      "yield_tons_per_acre": 8.93,
+      "revenue_per_acre": 357200.0,
+      "risk_level": "low",
+      "risk_score": 38.4
+    }
+  ]
+}

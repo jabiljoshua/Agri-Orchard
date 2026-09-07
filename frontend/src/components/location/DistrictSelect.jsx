@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { fetchDistricts } from '../../services/locationService'
+import { useLanguage } from '../../context/LanguageContext'
 
 export default function DistrictSelect({
   state = '',
@@ -12,6 +13,7 @@ export default function DistrictSelect({
   labelClass = 'text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block',
   selectClass = 'input-field',
 }) {
+  const { t } = useLanguage()
   const [districts, setDistricts] = useState([])
   const [loading, setLoading] = useState(false)
 
@@ -37,7 +39,7 @@ export default function DistrictSelect({
   return (
     <div className={className}>
       <label className={labelClass}>
-        District {required && '*'}
+        {t('loc.district')} {required && '*'}
       </label>
       <select
         value={value}
@@ -46,7 +48,7 @@ export default function DistrictSelect({
         className={`${selectClass} ${error ? 'border-rose-500/80' : ''}`}
       >
         <option value="" className="bg-slate-900 text-slate-400">
-          {loading ? 'Loading districts...' : 'Select district'}
+          {loading ? t('loc.loadingDistricts') : t('loc.selectDistrict')}
         </option>
         {districts.map((d) => (
           <option key={d} value={d} className="bg-slate-900 text-slate-100">

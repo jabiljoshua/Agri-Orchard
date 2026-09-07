@@ -3,8 +3,11 @@ import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import ChartCard from '../components/ChartCard'
 import { getAnalytics } from '../services/api'
+import { useLanguage } from '../context/LanguageContext'
+import { riskLabel } from '../i18n/translations'
 
 export default function DiseaseRisk({ farmId }) {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const [analytics, setAnalytics] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -40,26 +43,26 @@ export default function DiseaseRisk({ farmId }) {
     return (
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center justify-center h-64 text-center">
         <div className="text-4xl mb-3">🛡️</div>
-        <div className="text-lg font-bold text-primary mb-1">No Data</div>
-        <p className="text-sm text-muted/70 mb-4">Create a farm profile and get recommendations first.</p>
-        <button onClick={() => navigate('/farm-profile')} className="btn-primary">Create Farm Profile</button>
+        <div className="text-lg font-bold text-primary mb-1">{t('disease.noData')}</div>
+        <p className="text-sm text-muted/70 mb-4">{t('disease.noDataDesc')}</p>
+        <button onClick={() => navigate('/farm-profile')} className="btn-primary">{t('disease.createFarm')}</button>
       </motion.div>
     )
   }
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-      <h1 className="text-lg font-extrabold text-primary">Disease Risk Assessment</h1>
+      <h1 className="text-lg font-extrabold text-primary">{t('disease.title')}</h1>
 
-      <ChartCard title="Risk Summary by Crop">
+      <ChartCard title={t('disease.riskSummary')}>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-white/5">
-                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">Crop</th>
-                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">Risk Level</th>
-                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">Score</th>
-                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">Common Diseases</th>
+                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">{t('disease.crop')}</th>
+                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">{t('disease.riskLevel')}</th>
+                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">{t('disease.score')}</th>
+                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">{t('disease.commonDiseases')}</th>
               </tr>
             </thead>
             <tbody>
@@ -72,7 +75,7 @@ export default function DiseaseRisk({ farmId }) {
                       r.risk_level === 'moderate' ? 'bg-gold-500/20 text-gold-400' :
                       'bg-terracotta-500/20 text-terracotta-400'
                     }`}>
-                      {r.risk_level.toUpperCase()}
+                      {riskLabel(t, r.risk_level).toUpperCase()}
                     </span>
                   </td>
                   <td className="py-2.5 px-2 text-muted/80">{r.risk_score}</td>
@@ -88,42 +91,42 @@ export default function DiseaseRisk({ farmId }) {
       </ChartCard>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <ChartCard title="Low Risk Crops" subtitle="Minimal disease pressure">
+        <ChartCard title={t('disease.lowRisk')} subtitle={t('disease.lowRiskSub')}>
           <div className="space-y-2">
             {analytics.risk_assessments?.filter((r) => r.risk_level === 'low').length > 0 ? (
               analytics.risk_assessments.filter((r) => r.risk_level === 'low').map((r) => (
                 <div key={r.crop_id} className="flex items-center justify-between p-2 rounded-lg bg-green-600/5 border border-green-500/10">
                   <span className="text-sm font-medium text-primary">{r.crop}</span>
-                  <span className="text-xs text-green-400 font-semibold">Score: {r.risk_score}</span>
+                  <span className="text-xs text-green-400 font-semibold">{t('disease.score')}: {r.risk_score}</span>
                 </div>
               ))
             ) : (
-              <div className="text-xs text-muted/60 text-center py-4">No low-risk crops</div>
+              <div className="text-xs text-muted/60 text-center py-4">{t('disease.noLowRisk')}</div>
             )}
           </div>
         </ChartCard>
 
-        <ChartCard title="Prevention Tips" subtitle="General recommendations">
+        <ChartCard title={t('disease.prevention')} subtitle={t('disease.preventionSub')}>
           <ul className="space-y-1.5">
             <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
-              Practice crop rotation with non-host crops
+              {t('disease.tip1')}
             </li>
             <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
-              Use disease-free certified planting material
+              {t('disease.tip2')}
             </li>
             <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
-              Maintain field hygiene and remove infected debris
+              {t('disease.tip3')}
             </li>
             <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
-              Apply neem-based organic pesticides preventively
+              {t('disease.tip4')}
             </li>
             <li className="text-xs text-muted/80 flex items-start gap-2">
               <span className="text-green-400 mt-0.5">•</span>
-              Monitor weather and apply preventive sprays before rain
+              {t('disease.tip5')}
             </li>
           </ul>
         </ChartCard>
