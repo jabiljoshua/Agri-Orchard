@@ -1,5 +1,115 @@
 import { useLanguage } from '../../context/LanguageContext'
 import { seasonLabel } from '../../i18n/translations'
+import { useEffect } from 'react'
+import { MapContainer, TileLayer, Polygon, useMap } from 'react-leaflet'
+import 'leaflet/dist/leaflet.css'
+import L from 'leaflet'
+
+// Configure default Leaflet marker assets
+delete L.Icon.Default.prototype._getIconUrl
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+})
+
+const EMPTY_VALUE = '—'
+
+function MapFitter({ polygonCoordinates, zoom }) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (!polygonCoordinates || polygonCoordinates.length < 3) return undefined
+
+    const frame = requestAnimationFrame(() => {
+      try {
+        map.invalidateSize()
+        const bounds = L.latLngBounds(polygonCoordinates.map((p) => [p[0], p[1]]))
+        map.fitBounds(bounds, { padding: [24, 24], maxZoom: zoom })
+      } catch (e) {
+        console.warn('MapPreview fitBounds error:', e)
+      }
+    })
+
+    return () => cancelAnimationFrame(frame)
+  }, [map, polygonCoordinates, zoom])
+
+  return null
+}
+
+function MapResizeHandler() {
+  const map = useMap()
+
+  useEffect(() => {
+    const container = map.getContainer()
+    const invalidate = () => map.invalidateSize()
+    const frame = requestAnimationFrame(invalidate)
+    let observer = null
+
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(invalidate)
+      observer.observe(container)
+    } else {
+      window.addEventListener('resize', invalidate)
+    }
+
+    return () => {
+      cancelAnimationFrame(frame)
+      if (observer) observer.disconnect()
+      else window.removeEventListener('resize', invalidate)
+    }
+  }, [map])
+
+  return null
+}
+
+function MapPreview({ polygonCoordinates, center, zoom = 15 }) {
+  if (!polygonCoordinates || polygonCoordinates.length < 3) return null
+
+  return (
+    <div className="farm-card-map mb-3 h-[170px] w-full overflow-hidden rounded-lg border border-white/5">
+      <MapContainer
+        center={center || [polygonCoordinates[0][0], polygonCoordinates[0][1]]}
+        zoom={zoom}
+        zoomControl={false}
+        scrollWheelZoom={false}
+        dragging={false}
+        touchZoom={false}
+        doubleClickZoom={false}
+        boxZoom={false}
+        keyboard={false}
+        className="h-full w-full rounded-lg"
+        style={{ height: '100%', width: '100%' }}
+      >
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; OpenStreetMap contributors'
+          maxZoom={19}
+        />
+        <MapFitter polygonCoordinates={polygonCoordinates} zoom={zoom} />
+        <MapResizeHandler />
+        <Polygon
+          positions={polygonCoordinates.map((p) => [p[0], p[1]])}
+          pathOptions={{
+            color: '#22c55e',
+            weight: 2,
+            fillColor: '#22c55e',
+            fillOpacity: 0.25,
+          }}
+        />
+      </MapContainer>
+    </div>
+  )
+}
+
+function FarmDetail({ label, value }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[10px] uppercase tracking-wide text-muted/60">{label}</dt>
+      <dd className="mt-0.5 font-medium text-primary break-words">{value}</dd>
+    </div>
+  )
+}
 
 export default function FarmCard({
   farm,
@@ -7,7 +117,10 @@ export default function FarmCard({
   onEdit,
   onDelete,
   onUseForRecommendation,
+  onActivate,
   isDeleting = false,
+  isActivating = false,
+  isActive = false,
 }) {
   const { t } = useLanguage()
 
@@ -33,82 +146,90 @@ export default function FarmCard({
     }
   }
 
+  const hasArea = farm.land_area !== null && farm.land_area !== undefined && farm.land_area !== ''
+  const landArea = hasArea
+    ? `${Number(farm.land_area).toLocaleString()} ${areaUnitLabel}`
+    : EMPTY_VALUE
+  const soilType = farm.soil_type
+    ? t(`soilType.${farm.soil_type}`) || farm.soil_type
+    : EMPTY_VALUE
+  const preferredSeason = farm.preferred_season
+    ? seasonLabel(t, farm.preferred_season)
+    : EMPTY_VALUE
+  const updatedAt = farm.updated_at ? formatDate(farm.updated_at) : EMPTY_VALUE
+  const center = farm.latitude != null && farm.longitude != null
+    ? [farm.latitude, farm.longitude]
+    : null
+
+  const isBusy = isDeleting || isActivating
+
   return (
-    <div className="glass-card p-5 hover:border-gold-500/30 transition-colors duration-200 group">
-      <div className="flex items-start justify-between gap-3 mb-3">
+    <div className={`glass-card min-w-0 p-4 hover:border-green-500/40 transition-colors duration-200 group ${isActive ? 'ring-2 ring-green-400/50' : ''}`}>
+      <div className="mb-2 flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-extrabold text-primary truncate group-hover:text-gold-400 transition-colors">
+          <h3 className="text-base font-extrabold leading-snug text-primary break-words group-hover:text-green-300 transition-colors">
             {farm.farm_name || farm.name || 'Unnamed Farm'}
           </h3>
           {locationParts.length > 0 && (
-            <p className="text-xs text-muted/70 truncate mt-0.5">
+            <p className="mt-0.5 text-xs text-muted/70 break-words">
               {locationParts.join(', ')}
             </p>
           )}
         </div>
-        {farm.is_active && (
-          <span className="badge text-[9px] text-green-400 border border-green-500/30 bg-green-600/10 shrink-0">
-            {t('farmProfile.active')}
+        {isActive && (
+          <span className="badge shrink-0 border border-green-500/30 bg-green-600/10 text-[9px] text-green-300">
+            ⭐ {t('farmProfile.active')}
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 mb-4 text-xs">
-        <div>
-          <span className="text-muted/60">{t('farmProfile.landArea')}: </span>
-          <span className="text-primary font-medium">
-            {farm.land_area ? `${Number(farm.land_area).toLocaleString()} ${areaUnitLabel}` : '—'}
-          </span>
-        </div>
-        <div>
-          <span className="text-muted/60">{t('farmProfile.soilType')}: </span>
-          <span className="text-primary font-medium">
-            {farm.soil_type ? t(`soilType.${farm.soil_type}`) || farm.soil_type : '—'}
-          </span>
-        </div>
-        <div>
-          <span className="text-muted/60">{t('farmProfile.preferredSeason')}: </span>
-          <span className="text-primary font-medium">
-            {farm.preferred_season ? seasonLabel(t, farm.preferred_season) : '—'}
-          </span>
-        </div>
-        <div>
-          <span className="text-muted/60">{t('farmProfile.lastUpdated')}: </span>
-          <span className="text-primary font-medium">
-            {farm.updated_at ? formatDate(farm.updated_at) : '—'}
-          </span>
-        </div>
-      </div>
+      {/* Map Preview - only rendered when a polygon boundary exists */}
+      {farm.polygon_coordinates && farm.polygon_coordinates.length >= 3 && (
+        <MapPreview
+          polygonCoordinates={farm.polygon_coordinates}
+          center={center}
+        />
+      )}
 
-      <div className="flex items-center gap-2 flex-wrap">
+      <dl className="mb-3 grid grid-cols-2 gap-x-3 gap-y-2.5 text-xs">
+        <FarmDetail label={`${t('farmProfile.landArea')}:`} value={landArea} />
+        <FarmDetail label={`${t('farmProfile.soilType')}:`} value={soilType} />
+        <FarmDetail label={`${t('farmProfile.preferredSeason')}:`} value={preferredSeason} />
+        <FarmDetail label={`${t('farmProfile.lastUpdated')}:`} value={updatedAt} />
+      </dl>
+
+      <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => onView?.(farm)}
-          disabled={isDeleting}
-          className="flex-1 sm:flex-initial text-[10px] font-semibold py-2 px-3 rounded-lg bg-green-700/30 border border-green-600/20 text-primary hover:bg-green-700/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={isBusy}
+          className="inline-flex h-8 flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-green-600/20 bg-green-700/30 px-3 text-[10px] font-semibold text-primary transition-colors hover:bg-green-700/50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial"
           title={t('farmProfile.viewFarm')}
         >
           {t('farmProfile.view')}
         </button>
         <button
           onClick={() => onEdit?.(farm)}
-          disabled={isDeleting}
-          className="flex-1 sm:flex-initial text-[10px] font-semibold py-2 px-3 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 hover:bg-sky-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={isBusy}
+          className="inline-flex h-8 flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-sky-500/20 bg-sky-500/10 px-3 text-[10px] font-semibold text-sky-400 transition-colors hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial"
           title={t('farmProfile.editFarm')}
         >
           {t('farmProfile.edit')}
         </button>
         <button
-          onClick={() => onUseForRecommendation?.(farm)}
-          disabled={isDeleting}
-          className="flex-1 sm:flex-initial text-[10px] font-semibold py-2 px-3 rounded-lg bg-gold-500/10 border border-gold-500/20 text-gold-400 hover:bg-gold-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={async () => {
+            if (onActivate) await onActivate(farm)
+            onUseForRecommendation?.(farm)
+          }}
+          disabled={isBusy}
+          className="inline-flex h-8 flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-green-500/20 bg-green-500/10 px-3 text-[10px] font-semibold text-green-300 transition-colors hover:bg-green-500/20 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial"
           title={t('farmProfile.useForRecommendation')}
         >
-          {t('farmProfile.useForRecommendation')}
+          {isActivating ? '⏳' : t('farmProfile.useForRecommendation')}
         </button>
         <button
           onClick={() => onDelete?.(farm)}
-          disabled={isDeleting}
-          className="flex-1 sm:flex-initial text-[10px] font-semibold py-2 px-3 rounded-lg bg-terracotta-500/10 border border-terracotta-500/20 text-terracotta-400 hover:bg-terracotta-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={isBusy}
+          className="inline-flex h-8 flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-red-500/20 bg-red-500/10 px-3 text-[10px] font-semibold text-red-400 transition-colors hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial"
           title={t('farmProfile.deleteFarmBtn')}
         >
           {isDeleting ? '...' : t('farmProfile.deleteFarm')}

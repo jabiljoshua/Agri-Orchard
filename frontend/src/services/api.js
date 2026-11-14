@@ -25,8 +25,11 @@ api.interceptors.response.use(
       window.dispatchEvent(new Event('auth:unauthorized'))
     }
     const message = error.response?.data?.detail || error.message || 'Network error'
-    console.error('API Error:', message)
-    return Promise.reject(new Error(message))
+    if (import.meta.env.DEV) console.error('API Error:', message)
+    const wrapped = new Error(message)
+    wrapped.status = error.response?.status
+    wrapped.isNetworkError = !error.response
+    return Promise.reject(wrapped)
   }
 )
 
@@ -99,6 +102,11 @@ export async function getRecommendations(farmId, season) {
 export async function getRecommendationsInline(farmData, season) {
   const payload = season ? { farm: farmData, season } : { farm: farmData }
   const { data: res } = await api.post('/recommendations/inline', payload)
+  return res
+}
+
+export async function getForecastActions(payload) {
+  const { data: res } = await api.post('/forecast/actions', payload)
   return res
 }
 

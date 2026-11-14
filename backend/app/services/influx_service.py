@@ -1,6 +1,5 @@
 """InfluxDB service — query and write abstraction for orchard data."""
 
-import os
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -9,6 +8,8 @@ from influxdb_client import InfluxDBClient, Point, WritePrecision
 from influxdb_client.client.write_api import WriteOptions
 
 from shared.config.constants import INFLUX_MEASUREMENT
+
+from ..config import settings
 
 _client = None
 _write_api = None
@@ -24,9 +25,9 @@ def get_influx_client():
     global _client
     if _client is None:
         _client = InfluxDBClient(
-            url=os.getenv("INFLUX_URL", "http://localhost:8086"),
-            token=os.getenv("INFLUX_TOKEN", "dev-token-12345"),
-            org=os.getenv("INFLUX_ORG", "agriorchard"),
+            url=settings.INFLUX_URL,
+            token=settings.INFLUX_TOKEN,
+            org=settings.INFLUX_ORG,
         )
     return _client
 
@@ -52,8 +53,8 @@ def query_sensor_data(
 
     client = get_influx_client()
     query_api = client.query_api()
-    bucket = os.getenv("INFLUX_BUCKET", "orchard")
-    org = os.getenv("INFLUX_ORG", "agriorchard")
+    bucket = settings.INFLUX_BUCKET
+    org = settings.INFLUX_ORG
 
     node_filter = " or ".join([f'r["node_id"] == "{nid}"' for nid in node_ids])
 
@@ -115,6 +116,6 @@ def write_sensor_message(message: dict):
                 point.field(field, float(val))
 
     write_api = get_write_api()
-    bucket = os.getenv("INFLUX_BUCKET", "orchard")
-    org = os.getenv("INFLUX_ORG", "agriorchard")
+    bucket = settings.INFLUX_BUCKET
+    org = settings.INFLUX_ORG
     write_api.write(bucket=bucket, org=org, record=point)

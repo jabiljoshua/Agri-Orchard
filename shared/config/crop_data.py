@@ -13,6 +13,7 @@ CROPS = {
         "humidity_range": (60, 90),
         "soil_type": ["clay", "loamy", "alluvial"],
         "water_requirement": "high",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 120,
         "yield_per_acre_tons": 3.5,
         "market_price_per_quintal": 2200,
@@ -33,6 +34,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "clay_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 130,
         "yield_per_acre_tons": 3.0,
         "market_price_per_quintal": 2150,
@@ -53,6 +55,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 100,
         "yield_per_acre_tons": 4.0,
         "market_price_per_quintal": 1900,
@@ -73,6 +76,7 @@ CROPS = {
         "humidity_range": (30, 60),
         "soil_type": ["loamy", "sandy", "black"],
         "water_requirement": "low",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 110,
         "yield_per_acre_tons": 2.0,
         "market_price_per_quintal": 2700,
@@ -93,6 +97,7 @@ CROPS = {
         "humidity_range": (20, 55),
         "soil_type": ["sandy", "loamy", "black"],
         "water_requirement": "low",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 90,
         "yield_per_acre_tons": 1.5,
         "market_price_per_quintal": 2500,
@@ -113,6 +118,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "sandy_loam", "black"],
         "water_requirement": "low",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 120,
         "yield_per_acre_tons": 1.2,
         "market_price_per_quintal": 3200,
@@ -133,6 +139,7 @@ CROPS = {
         "humidity_range": (30, 60),
         "soil_type": ["loamy", "sandy_loam"],
         "water_requirement": "low",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 120,
         "yield_per_acre_tons": 1.8,
         "market_price_per_quintal": 2000,
@@ -155,6 +162,7 @@ CROPS = {
         "humidity_range": (30, 60),
         "soil_type": ["loamy", "sandy_loam", "black"],
         "water_requirement": "low",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 100,
         "yield_per_acre_tons": 1.2,
         "market_price_per_quintal": 5200,
@@ -175,6 +183,7 @@ CROPS = {
         "humidity_range": (35, 65),
         "soil_type": ["loamy", "black", "clay_loam"],
         "water_requirement": "moderate",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 150,
         "yield_per_acre_tons": 0.9,
         "market_price_per_quintal": 6500,
@@ -195,6 +204,7 @@ CROPS = {
         "humidity_range": (35, 65),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "low",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 65,
         "yield_per_acre_tons": 0.8,
         "market_price_per_quintal": 7800,
@@ -215,6 +225,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "clay_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 80,
         "yield_per_acre_tons": 0.7,
         "market_price_per_quintal": 7200,
@@ -235,6 +246,7 @@ CROPS = {
         "humidity_range": (30, 55),
         "soil_type": ["loamy", "sandy_loam"],
         "water_requirement": "low",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 110,
         "yield_per_acre_tons": 0.9,
         "market_price_per_quintal": 6000,
@@ -255,6 +267,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["black", "loamy", "clay_loam"],
         "water_requirement": "moderate",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 100,
         "yield_per_acre_tons": 1.0,
         "market_price_per_quintal": 4500,
@@ -277,6 +290,7 @@ CROPS = {
         "humidity_range": (35, 65),
         "soil_type": ["sandy_loam", "loamy", "red"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 110,
         "yield_per_acre_tons": 1.2,
         "market_price_per_quintal": 5800,
@@ -297,6 +311,7 @@ CROPS = {
         "humidity_range": (30, 55),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "low",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 120,
         "yield_per_acre_tons": 0.9,
         "market_price_per_quintal": 5000,
@@ -317,6 +332,7 @@ CROPS = {
         "humidity_range": (35, 60),
         "soil_type": ["loamy", "sandy_loam", "black"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 90,
         "yield_per_acre_tons": 0.8,
         "market_price_per_quintal": 6500,
@@ -337,6 +353,7 @@ CROPS = {
         "humidity_range": (25, 55),
         "soil_type": ["sandy_loam", "loamy"],
         "water_requirement": "low",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 85,
         "yield_per_acre_tons": 0.5,
         "market_price_per_quintal": 12000,
@@ -359,6 +376,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 75,
         "yield_per_acre_tons": 12.0,
         "market_price_per_quintal": 1500,
@@ -379,6 +397,7 @@ CROPS = {
         "humidity_range": (45, 70),
         "soil_type": ["sandy_loam", "loamy", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 90,
         "yield_per_acre_tons": 10.0,
         "market_price_per_quintal": 1200,
@@ -399,6 +418,7 @@ CROPS = {
         "humidity_range": (35, 60),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 120,
         "yield_per_acre_tons": 8.0,
         "market_price_per_quintal": 1800,
@@ -419,6 +439,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "clay_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 80,
         "yield_per_acre_tons": 8.0,
         "market_price_per_quintal": 1200,
@@ -439,6 +460,7 @@ CROPS = {
         "humidity_range": (40, 65),
         "soil_type": ["loamy", "sandy_loam"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 60,
         "yield_per_acre_tons": 5.0,
         "market_price_per_quintal": 2000,
@@ -459,6 +481,7 @@ CROPS = {
         "humidity_range": (45, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 80,
         "yield_per_acre_tons": 12.0,
         "market_price_per_quintal": 800,
@@ -479,6 +502,7 @@ CROPS = {
         "humidity_range": (45, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 90,
         "yield_per_acre_tons": 8.0,
         "market_price_per_quintal": 1500,
@@ -499,6 +523,7 @@ CROPS = {
         "humidity_range": (40, 65),
         "soil_type": ["loamy", "sandy_loam"],
         "water_requirement": "low",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 40,
         "yield_per_acre_tons": 6.0,
         "market_price_per_quintal": 1200,
@@ -519,6 +544,7 @@ CROPS = {
         "humidity_range": (35, 60),
         "soil_type": ["sandy_loam", "loamy"],
         "water_requirement": "low",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 80,
         "yield_per_acre_tons": 6.0,
         "market_price_per_quintal": 1500,
@@ -541,6 +567,7 @@ CROPS = {
         "humidity_range": (50, 75),
         "soil_type": ["loamy", "sandy_loam"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 1500,
         "yield_per_acre_tons": 8,
         "market_price_per_quintal": 8000,
@@ -561,6 +588,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "alluvial", "red"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 1400,
         "yield_per_acre_tons": 6,
         "market_price_per_quintal": 6000,
@@ -581,6 +609,7 @@ CROPS = {
         "humidity_range": (60, 85),
         "soil_type": ["loamy", "alluvial", "red"],
         "water_requirement": "high",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 365,
         "yield_per_acre_tons": 20,
         "market_price_per_quintal": 1500,
@@ -601,6 +630,7 @@ CROPS = {
         "humidity_range": (45, 75),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 1200,
         "yield_per_acre_tons": 10,
         "market_price_per_quintal": 4000,
@@ -621,6 +651,7 @@ CROPS = {
         "humidity_range": (50, 75),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 300,
         "yield_per_acre_tons": 15,
         "market_price_per_quintal": 1200,
@@ -641,6 +672,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 600,
         "yield_per_acre_tons": 12,
         "market_price_per_quintal": 2500,
@@ -661,6 +693,7 @@ CROPS = {
         "humidity_range": (35, 60),
         "soil_type": ["loamy", "sandy_loam", "black"],
         "water_requirement": "low",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 900,
         "yield_per_acre_tons": 7,
         "market_price_per_quintal": 8000,
@@ -681,6 +714,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 900,
         "yield_per_acre_tons": 6,
         "market_price_per_quintal": 3500,
@@ -703,6 +737,7 @@ CROPS = {
         "humidity_range": (50, 80),
         "soil_type": ["loamy", "clay_loam", "alluvial", "black"],
         "water_requirement": "high",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 365,
         "yield_per_acre_tons": 35,
         "market_price_per_quintal": 300,
@@ -723,6 +758,7 @@ CROPS = {
         "humidity_range": (40, 65),
         "soil_type": ["black", "loamy", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 150,
         "yield_per_acre_tons": 0.5,
         "market_price_per_quintal": 6500,
@@ -745,6 +781,7 @@ CROPS = {
         "humidity_range": (35, 60),
         "soil_type": ["loamy", "sandy_loam", "red"],
         "water_requirement": "low",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 130,
         "yield_per_acre_tons": 1.0,
         "market_price_per_quintal": 15000,
@@ -765,6 +802,7 @@ CROPS = {
         "humidity_range": (50, 75),
         "soil_type": ["loamy", "clay_loam", "red"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 240,
         "yield_per_acre_tons": 4.0,
         "market_price_per_quintal": 12000,
@@ -785,6 +823,7 @@ CROPS = {
         "humidity_range": (55, 80),
         "soil_type": ["loamy", "sandy_loam", "red"],
         "water_requirement": "high",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 240,
         "yield_per_acre_tons": 5.0,
         "market_price_per_quintal": 8000,
@@ -805,6 +844,7 @@ CROPS = {
         "humidity_range": (30, 60),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "low",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 100,
         "yield_per_acre_tons": 0.6,
         "market_price_per_quintal": 8000,
@@ -825,6 +865,7 @@ CROPS = {
         "humidity_range": (60, 90),
         "soil_type": ["loamy", "red", "laterite"],
         "water_requirement": "high",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 1095,
         "yield_per_acre_tons": 0.3,
         "market_price_per_quintal": 45000,
@@ -845,6 +886,7 @@ CROPS = {
         "humidity_range": (60, 85),
         "soil_type": ["loamy", "red", "laterite"],
         "water_requirement": "high",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 1095,
         "yield_per_acre_tons": 0.15,
         "market_price_per_quintal": 80000,
@@ -867,6 +909,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 60,
         "yield_per_acre_tons": 4.0,
         "market_price_per_quintal": 3000,
@@ -887,6 +930,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["sandy_loam", "loamy", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 55,
         "yield_per_acre_tons": 8.0,
         "market_price_per_quintal": 1200,
@@ -907,6 +951,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 100,
         "yield_per_acre_tons": 10.0,
         "market_price_per_quintal": 800,
@@ -927,6 +972,7 @@ CROPS = {
         "humidity_range": (45, 75),
         "soil_type": ["loamy", "sandy_loam"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 90,
         "yield_per_acre_tons": 4.0,
         "market_price_per_quintal": 2500,
@@ -947,6 +993,7 @@ CROPS = {
         "humidity_range": (45, 75),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 65,
         "yield_per_acre_tons": 8.0,
         "market_price_per_quintal": 1000,
@@ -967,6 +1014,7 @@ CROPS = {
         "humidity_range": (35, 60),
         "soil_type": ["sandy_loam", "loamy"],
         "water_requirement": "low",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 45,
         "yield_per_acre_tons": 8.0,
         "market_price_per_quintal": 800,
@@ -987,6 +1035,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "low",
+                "frost_threshold": 2.0,  # TODO: set per category
         "growth_duration_days": 35,
         "yield_per_acre_tons": 3.0,
         "market_price_per_quintal": 1500,
@@ -1009,6 +1058,7 @@ CROPS = {
         "humidity_range": (35, 65),
         "soil_type": ["sandy_loam", "loamy", "sandy"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 90,
         "yield_per_acre_tons": 12.0,
         "market_price_per_quintal": 1000,
@@ -1029,6 +1079,7 @@ CROPS = {
         "humidity_range": (35, 65),
         "soil_type": ["sandy_loam", "loamy", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 85,
         "yield_per_acre_tons": 8.0,
         "market_price_per_quintal": 1500,
@@ -1049,6 +1100,7 @@ CROPS = {
         "humidity_range": (35, 65),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 150,
         "yield_per_acre_tons": 6.0,
         "market_price_per_quintal": 5000,
@@ -1069,6 +1121,7 @@ CROPS = {
         "humidity_range": (55, 80),
         "soil_type": ["loamy", "red", "laterite", "sandy_loam"],
         "water_requirement": "high",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 540,
         "yield_per_acre_tons": 10.0,
         "market_price_per_quintal": 2000,
@@ -1089,6 +1142,7 @@ CROPS = {
         "humidity_range": (40, 70),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "moderate",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 1200,
         "yield_per_acre_tons": 8.0,
         "market_price_per_quintal": 2500,
@@ -1111,6 +1165,7 @@ CROPS = {
         "humidity_range": (60, 90),
         "soil_type": ["sandy", "loamy", "alluvial", "laterite"],
         "water_requirement": "high",
+                "frost_threshold": 5.0,  # TODO: set per category
         "growth_duration_days": 2190,
         "yield_per_acre_tons": 10.0,
         "market_price_per_quintal": 2500,
@@ -1133,6 +1188,7 @@ CROPS = {
         "humidity_range": (35, 65),
         "soil_type": ["loamy", "sandy_loam", "alluvial"],
         "water_requirement": "low",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 70,
         "yield_per_acre_tons": 0.8,
         "market_price_per_quintal": 5500,
@@ -1153,6 +1209,7 @@ CROPS = {
         "humidity_range": (30, 55),
         "soil_type": ["sandy_loam", "loamy", "black"],
         "water_requirement": "low",
+                "frost_threshold": 0.0,  # TODO: set per category
         "growth_duration_days": 90,
         "yield_per_acre_tons": 0.6,
         "market_price_per_quintal": 4500,

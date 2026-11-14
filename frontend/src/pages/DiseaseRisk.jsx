@@ -1,16 +1,39 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useEffect, useRef } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import ChartCard from '../components/ChartCard'
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
+  PieChart, Pie,
+} from 'recharts'
 import { getAnalytics } from '../services/api'
 import { useLanguage } from '../context/LanguageContext'
 import { riskLabel } from '../i18n/translations'
+import PageHeader from '../components/common/PageHeader'
+import ChartPanel from '../components/analytics/ChartPanel'
+import StatCard from '../components/analytics/StatCard'
+import ChartLegend from '../components/analytics/ChartLegend'
+import ChartTooltip from '../components/analytics/ChartTooltip'
+import RiskBadge from '../components/analytics/RiskBadge'
+import { AnalyticsSkeleton, AnalyticsState, ChartEmpty } from '../components/analytics/AnalyticsState'
+import {
+  AXIS_TICK,
+  CHART_COLORS,
+  CHART_MARGIN,
+  RISK_COLORS,
+  formatRiskScore,
+  getRiskStyle,
+} from '../utils/analyticsTheme'
+
+const PREVENTION_TIPS = ['tip1', 'tip2', 'tip3', 'tip4', 'tip5']
 
 export default function DiseaseRisk({ farmId }) {
   const { t } = useLanguage()
   const navigate = useNavigate()
+  const reduceMotion = useReducedMotion()
   const [analytics, setAnalytics] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const requestIdRef = useRef(0)
 
   useEffect(() => {
     if (farmId) {
@@ -20,116 +43,368 @@ export default function DiseaseRisk({ farmId }) {
     }
   }, [farmId])
 
+  useEffect(() => () => {
+    requestIdRef.current += 1
+  }, [])
+
   const loadData = async (id) => {
+    const requestId = ++requestIdRef.current
     setLoading(true)
+    setError(null)
     try {
       const a = await getAnalytics(id)
-      setAnalytics(a)
+      if (requestId === requestIdRef.current) setAnalytics(a)
     } catch (e) {
+      if (requestId !== requestIdRef.current) return
       console.error(e)
+      setAnalytics(null)
+      setError(e.message || t('common.errorTitle'))
+    } finally {
+      if (requestId === requestIdRef.current) setLoading(false)
     }
-    setLoading(false)
   }
 
   if (loading) {
+    return <AnalyticsSkeleton cards={4} charts={3} label={t('common.loading')} />
+  }
+
+  if (error) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-6 h-6 border-2 border-gold-400 border-t-transparent rounded-full animate-spin" />
-      </div>
+      <AnalyticsState
+        type="error"
+        icon="⚠️"
+        title={t('common.errorTitle')}
+        description={error}
+        actionLabel={t('common.tryAgain')}
+        onAction={() => loadData(farmId)}
+      />
     )
   }
 
-  if (!analytics) {
+  const riskAssessments = analytics?.risk_assessments || []
+
+  if (!analytics || riskAssessments.length === 0) {
     return (
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center justify-center h-64 text-center">
-        <div className="text-4xl mb-3">🛡️</div>
-        <div className="text-lg font-bold text-primary mb-1">{t('disease.noData')}</div>
-        <p className="text-sm text-muted/70 mb-4">{t('disease.noDataDesc')}</p>
-        <button onClick={() => navigate('/farm-profile')} className="btn-primary">{t('disease.createFarm')}</button>
-      </motion.div>
+      <AnalyticsState
+        icon="🛡️"
+        title={t('disease.noAssessments')}
+        description={t('disease.noAssessmentsDesc')}
+        actionLabel={t('disease.createFarm')}
+        onAction={() => navigate('/farm-profile')}
+      />
     )
   }
+
+  const lowRisk = riskAssessments.filter((r) => r.risk_level === 'low')
+  const moderateRisk = riskAssessments.filter((r) => r.risk_level === 'moderate')
+  const highRisk = riskAssessments.filter((r) => r.risk_level === 'high')
+  const avgRisk = Math.round(
+    riskAssessments.reduce((sum, item) => sum + Number(item.risk_score || 0), 0) / riskAssessments.length
+  )
+  const highestRisk = riskAssessments.reduce(
+    (best, item) => (!best || Number(item.risk_score) > Number(best.risk_score) ? item : best),
+    null
+  )
+
+  const riskData = riskAssessments.map((r) => ({
+    name: r.crop,
+    score: r.risk_score,
+    risk_level: r.risk_level,
+    diseases: r.diseases || [],
+  }))
+
+  const distributionData = [
+    { key: 'low', name: riskLabel(t, 'low'), value: lowRisk.length, color: RISK_COLORS.low.bar },
+    { key: 'moderate', name: riskLabel(t, 'moderate'), value: moderateRisk.length, color: RISK_COLORS.moderate.bar },
+    { key: 'high', name: riskLabel(t, 'high'), value: highRisk.length, color: RISK_COLORS.high.bar },
+  ]
+
+  const riskLegend = distributionData.map((item) => ({
+    key: item.key,
+    label: item.name,
+    color: item.color,
+  }))
+  const distributionLegend = distributionData.map((item) => ({
+    key: item.key,
+    label: `${item.name} (${item.value})`,
+    color: item.color,
+  }))
+
+  const riskChartHeight = Math.max(300, riskData.length * 54)
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-      <h1 className="text-lg font-extrabold text-primary">{t('disease.title')}</h1>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="app-page-panel space-y-6 rounded-3xl p-4 sm:p-6 lg:p-8"
+    >
+      <PageHeader
+        eyebrow={t('disease.eyebrow')}
+        title={t('disease.title')}
+        subtitle={t('disease.subtitle')}
+      />
 
-      <ChartCard title={t('disease.riskSummary')}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          icon="⚠"
+          tone="red"
+          label={t('disease.highRiskCrops')}
+          value={highRisk.length}
+          hint={t('disease.highRiskHint')}
+        />
+        <StatCard
+          icon="!"
+          tone="amber"
+          label={t('disease.moderateRiskCrops')}
+          value={moderateRisk.length}
+          hint={t('disease.moderateRiskHint')}
+        />
+        <StatCard
+          icon="✓"
+          tone="green"
+          label={t('disease.lowRiskCrops')}
+          value={lowRisk.length}
+          hint={t('disease.lowRiskSub')}
+        />
+        <StatCard
+          icon="◎"
+          tone="lavender"
+          label={t('disease.averageRisk')}
+          value={formatRiskScore(avgRisk)}
+          hint={highestRisk
+            ? t('disease.highestCropHint', {
+              crop: highestRisk.crop,
+              score: formatRiskScore(highestRisk.risk_score),
+            })
+            : '—'}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <ChartPanel
+          title={t('disease.riskByCrop')}
+          subtitle={t('disease.riskByCropSub')}
+          legend={<ChartLegend items={riskLegend} />}
+        >
+          {riskData.length > 0 ? (
+            <div
+              className="w-full"
+              style={{ height: riskChartHeight }}
+              role="img"
+              aria-label={`${t('disease.riskByCrop')}: ${riskData.map((d) => `${d.name} ${formatRiskScore(d.score)}`).join(', ')}`}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={riskData}
+                  layout="vertical"
+                  margin={CHART_MARGIN}
+                  barCategoryGap={16}
+                >
+                  <CartesianGrid strokeDasharray="4 4" stroke={CHART_COLORS.grid} horizontal={false} />
+                  <XAxis
+                    type="number"
+                    domain={[0, 100]}
+                    ticks={[0, 25, 50, 75, 100]}
+                    tick={AXIS_TICK}
+                    axisLine={false}
+                    tickLine={false}
+                    tickMargin={8}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={96}
+                    tick={AXIS_TICK}
+                    axisLine={false}
+                    tickLine={false}
+                    tickMargin={8}
+                  />
+                  <Tooltip
+                    cursor={{ fill: CHART_COLORS.cursor }}
+                    allowEscapeViewBox={{ x: true, y: true }}
+                    wrapperStyle={{ outline: 'none', zIndex: 30 }}
+                    content={(
+                      <ChartTooltip
+                        formatter={(value) => formatRiskScore(value)}
+                        showRisk
+                        footer={(row) => (
+                          row.diseases?.length
+                            ? `${t('disease.commonDiseases')}: ${row.diseases.slice(0, 3).join(', ')}`
+                            : null
+                        )}
+                      />
+                    )}
+                  />
+                  <Bar
+                    dataKey="score"
+                    name={t('disease.score')}
+                    radius={[0, 6, 6, 0]}
+                    maxBarSize={18}
+                    isAnimationActive={!reduceMotion}
+                    animationDuration={700}
+                    animationEasing="ease-out"
+                  >
+                    {riskData.map((entry) => (
+                      <Cell key={entry.name} fill={getRiskStyle(entry.risk_level).bar} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <ChartEmpty message={t('disease.noAssessments')} />
+          )}
+        </ChartPanel>
+
+        <ChartPanel
+          title={t('disease.riskDistribution')}
+          subtitle={t('disease.riskDistributionSub')}
+        >
+          <div className="relative mx-auto w-full max-w-[280px]" style={{ height: 240 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={distributionData}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius="62%"
+                  outerRadius="88%"
+                  paddingAngle={3}
+                  stroke={CHART_COLORS.surfaceStroke}
+                  strokeWidth={2}
+                  isAnimationActive={!reduceMotion}
+                  animationDuration={800}
+                  animationEasing="ease-out"
+                >
+                  {distributionData.map((entry) => (
+                    <Cell key={entry.key} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ outline: 'none', zIndex: 30 }}
+                  content={(
+                    <ChartTooltip
+                      formatter={(value) => t('disease.cropsCount', { n: value })}
+                      labelFormatter={() => ''}
+                    />
+                  )}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-2xl font-extrabold tracking-tight text-primary">
+                {riskAssessments.length}
+              </span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted/70">
+                {t('disease.cropsLabel')}
+              </span>
+            </div>
+          </div>
+          <div className="mt-3 flex justify-center">
+            <ChartLegend items={distributionLegend} />
+          </div>
+        </ChartPanel>
+      </div>
+
+      <ChartPanel
+        title={t('disease.riskSummary')}
+        subtitle={t('disease.riskSummarySub')}
+        action={(
+          <span className="app-inset inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold text-secondary">
+            {t('disease.cropsCount', { n: riskAssessments.length })}
+          </span>
+        )}
+      >
+        <div className="overflow-x-auto rounded-xl border border-[color:var(--border-subtle)]">
+          <table className="app-table min-w-[640px] text-sm" aria-label={t('disease.riskSummary')}>
             <thead>
-              <tr className="border-b border-white/5">
-                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">{t('disease.crop')}</th>
-                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">{t('disease.riskLevel')}</th>
-                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">{t('disease.score')}</th>
-                <th className="text-left py-2 px-2 text-muted/60 font-medium uppercase tracking-wider">{t('disease.commonDiseases')}</th>
+              <tr>
+                <th scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-muted/70">{t('disease.crop')}</th>
+                <th scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-muted/70">{t('disease.riskLevel')}</th>
+                <th scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-muted/70">{t('disease.score')}</th>
+                <th scope="col" className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-muted/70">{t('disease.commonDiseases')}</th>
               </tr>
             </thead>
             <tbody>
-              {analytics.risk_assessments?.map((r) => (
-                <tr key={r.crop_id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
-                  <td className="py-2.5 px-2 font-semibold text-primary">{r.crop}</td>
-                  <td className="py-2.5 px-2">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      r.risk_level === 'low' ? 'bg-green-600/20 text-green-400' :
-                      r.risk_level === 'moderate' ? 'bg-gold-500/20 text-gold-400' :
-                      'bg-terracotta-500/20 text-terracotta-400'
-                    }`}>
-                      {riskLabel(t, r.risk_level).toUpperCase()}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-2 text-muted/80">{r.risk_score}</td>
-                  <td className="py-2.5 px-2 text-muted/70 max-w-[240px] truncate">
-                    {r.diseases?.slice(0, 2).join(', ')}
-                    {r.diseases?.length > 2 ? '...' : ''}
-                  </td>
-                </tr>
-              ))}
+              {riskAssessments.map((r) => {
+                const score = Math.max(0, Math.min(100, Number(r.risk_score) || 0))
+                const tone = getRiskStyle(r.risk_level)
+
+                return (
+                  <tr key={r.crop_id || r.crop} className="transition-colors">
+                    <td className="px-4 py-3 font-semibold text-primary">{r.crop}</td>
+                    <td className="px-4 py-3">
+                      <RiskBadge level={r.risk_level} size="sm" showDot />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-green-900/60" aria-hidden="true">
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: `${score}%`, backgroundColor: tone.bar }}
+                          />
+                        </div>
+                        <span className="text-xs font-semibold text-secondary">{r.risk_score}</span>
+                      </div>
+                    </td>
+                    <td
+                      className="max-w-[280px] px-4 py-3 text-xs text-muted/80"
+                      title={r.diseases?.join(', ')}
+                    >
+                      {r.diseases?.length ? (
+                        <>
+                          {r.diseases.slice(0, 2).join(', ')}
+                          {r.diseases.length > 2 ? '…' : ''}
+                        </>
+                      ) : '—'}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
-      </ChartCard>
+      </ChartPanel>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <ChartCard title={t('disease.lowRisk')} subtitle={t('disease.lowRiskSub')}>
-          <div className="space-y-2">
-            {analytics.risk_assessments?.filter((r) => r.risk_level === 'low').length > 0 ? (
-              analytics.risk_assessments.filter((r) => r.risk_level === 'low').map((r) => (
-                <div key={r.crop_id} className="flex items-center justify-between p-2 rounded-lg bg-green-600/5 border border-green-500/10">
-                  <span className="text-sm font-medium text-primary">{r.crop}</span>
-                  <span className="text-xs text-green-400 font-semibold">{t('disease.score')}: {r.risk_score}</span>
-                </div>
-              ))
-            ) : (
-              <div className="text-xs text-muted/60 text-center py-4">{t('disease.noLowRisk')}</div>
-            )}
-          </div>
-        </ChartCard>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ChartPanel title={t('disease.lowRisk')} subtitle={t('disease.lowRiskSub')}>
+          {lowRisk.length > 0 ? (
+            <ul className="space-y-2">
+              {lowRisk.map((r) => (
+                <li
+                  key={r.crop_id || r.crop}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-green-400/20 bg-green-400/10 px-3 py-2.5"
+                >
+                  <span className="truncate text-sm font-semibold text-primary">{r.crop}</span>
+                  <span className="shrink-0 rounded-full border border-green-400/20 bg-green-400/10 px-2.5 py-1 text-[11px] font-bold text-green-300">
+                    {t('disease.score')}: {r.risk_score}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ChartEmpty icon="🌿" message={t('disease.noLowRisk')} />
+          )}
+        </ChartPanel>
 
-        <ChartCard title={t('disease.prevention')} subtitle={t('disease.preventionSub')}>
-          <ul className="space-y-1.5">
-            <li className="text-xs text-muted/80 flex items-start gap-2">
-              <span className="text-green-400 mt-0.5">•</span>
-              {t('disease.tip1')}
-            </li>
-            <li className="text-xs text-muted/80 flex items-start gap-2">
-              <span className="text-green-400 mt-0.5">•</span>
-              {t('disease.tip2')}
-            </li>
-            <li className="text-xs text-muted/80 flex items-start gap-2">
-              <span className="text-green-400 mt-0.5">•</span>
-              {t('disease.tip3')}
-            </li>
-            <li className="text-xs text-muted/80 flex items-start gap-2">
-              <span className="text-green-400 mt-0.5">•</span>
-              {t('disease.tip4')}
-            </li>
-            <li className="text-xs text-muted/80 flex items-start gap-2">
-              <span className="text-green-400 mt-0.5">•</span>
-              {t('disease.tip5')}
-            </li>
-          </ul>
-        </ChartCard>
+        <ChartPanel title={t('disease.prevention')} subtitle={t('disease.preventionSub')}>
+          <ol className="space-y-2.5">
+            {PREVENTION_TIPS.map((key, index) => (
+              <li
+                key={key}
+                className="app-inset flex gap-3 rounded-xl p-3"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-400/15 text-xs font-bold text-green-300">
+                  {index + 1}
+                </span>
+                <span className="text-xs leading-relaxed text-secondary sm:text-sm">
+                  {t(`disease.${key}`)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </ChartPanel>
       </div>
     </motion.div>
   )

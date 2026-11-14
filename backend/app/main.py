@@ -15,7 +15,7 @@ from .config import settings
 from .database import farm_profiles_collection, get_database, users_collection, close_connection
 from .models import user as user_model
 from .security import hash_password
-from .routes import health, sensors, forecast, ingest, orchard, crops
+from .routes import health, sensors, forecast, ingest, orchard, crops, actions
 from .routes import farm_profile as farm_profile_route
 from .routes import farms as farms_route
 from .routes import dashboard as dashboard_route
@@ -25,24 +25,28 @@ from .routes import dataset
 from .routes import locations
 from .routes import auth as auth_route
 from .routes import users as users_route
+from .routes import transparency as transparency_route
 
 
 def seed_default_data() -> None:
-    """Seed the default admin account and the sample farm profile if they don't exist."""
+    """Seed the default admin account and the sample farm profile if enabled."""
+    if not settings.SEED_DEMO_ADMIN:
+        return
+
     get_database()
 
     col = users_collection()
-    admin = col.find_one({"email": "admin@agriorchard.ai"})
+    admin = col.find_one({"email": settings.DEMO_ADMIN_EMAIL})
     if admin is None:
         admin_doc = user_model.new_user_doc(
             name="AgriOrchard Admin",
-            email="admin@agriorchard.ai",
-            password_hash=hash_password("Admin@123"),
+            email=settings.DEMO_ADMIN_EMAIL,
+            password_hash=hash_password(settings.DEMO_ADMIN_PASSWORD),
             role="Admin",
         )
         col.insert_one(admin_doc)
-        admin = col.find_one({"email": "admin@agriorchard.ai"})
-        print("Seeded default admin account (admin@agriorchard.ai / Admin@123)")
+        admin = col.find_one({"email": settings.DEMO_ADMIN_EMAIL})
+        print(f"Seeded demo admin account: {settings.DEMO_ADMIN_EMAIL}")
 
     if admin is not None:
         fcol = farm_profiles_collection()
@@ -93,9 +97,10 @@ async def lifespan(app: FastAPI):
     app.state.start_time = time.time()
     app.state.message_count = 0
     print(f"AgriOrchard AI starting on {settings.BACKEND_HOST}:{settings.BACKEND_PORT}")
+    print(f"Environment: {settings.ENVIRONMENT}")
     print(f"InfluxDB: {settings.INFLUX_URL}")
     print(f"MQTT: {settings.MQTT_BROKER}:{settings.MQTT_PORT}")
-    print(f"MongoDB: {settings.MONGODB_URL}/{settings.MONGODB_DB}")
+    print(f"MongoDB database: {settings.MONGODB_DB}")
     try:
         seed_default_data()
     except Exception as exc:  # noqa: BLE001
@@ -114,7 +119,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -133,8 +138,10 @@ app.include_router(farms_route.router, prefix="/api", tags=["farms"])
 app.include_router(dashboard_route.router, prefix="/api", tags=["dashboard"])
 app.include_router(recommendations.router, prefix="/api", tags=["recommendations"])
 app.include_router(analytics.router, prefix="/api", tags=["analytics"])
+app.include_router(actions.router, prefix="/api", tags=["actions"])
 app.include_router(dataset.router, prefix="/api", tags=["dataset"])
 app.include_router(locations.router, prefix="/api", tags=["locations"])
+app.include_router(transparency_route.router, prefix="/api", tags=["transparency"])
 
 
 @app.get("/")

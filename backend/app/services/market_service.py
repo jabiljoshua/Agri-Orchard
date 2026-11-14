@@ -6,7 +6,9 @@ mandi price APIs or commodity market data for production use.
 
 import math
 from typing import Optional
-from shared.config.crop_data import CROPS, CATEGORY_META
+
+from shared.config.crop_data import CROPS
+from shared.config.tamil_nadu import TAMIL_NADU_STATE
 
 
 def get_market_summary(
@@ -50,7 +52,14 @@ def get_market_summary(
     market_name = _get_nearest_mandi(lat, lon)
 
     return {
-        "location": {"lat": lat, "lon": lon, "village": None, "district": None, "state": None, "pincode": None},
+        "location": {
+            "lat": lat,
+            "lon": lon,
+            "village": None,
+            "district": None,
+            "state": TAMIL_NADU_STATE,
+            "pincode": None,
+        },
         "market": market_name,
         "crops": crops,
         "top_recommended": top_recommended[:5],
@@ -58,16 +67,18 @@ def get_market_summary(
 
 
 def _get_nearest_mandi(lat: float, lon: float) -> str:
-    """Determine nearest mandi based on coordinates."""
+    """Determine the nearest Tamil Nadu mandi based on coordinates."""
     mandis = [
-        (28.6139, 77.2090, "Delhi Mandi"),
-        (19.0760, 72.8777, "Mumbai APMC"),
         (13.0827, 80.2707, "Chennai Koyambedu"),
-        (22.5726, 88.3639, "Kolkata Market"),
-        (17.3850, 78.4867, "Hyderabad Rythu Bazaar"),
-        (12.9716, 77.5946, "Bengaluru Mandi"),
-        (26.9124, 75.7873, "Jaipur Mandi"),
-        (23.0225, 72.5714, "Ahmedabad APMC"),
+        (11.0168, 76.9558, "Coimbatore Market"),
+        (9.9252, 78.1198, "Madurai Market"),
+        (11.6643, 78.1460, "Salem Market"),
+        (10.7905, 78.7047, "Tiruchirappalli Market"),
+        (11.3410, 77.7172, "Erode Market"),
+        (8.7139, 77.7567, "Tirunelveli Market"),
+        (8.7642, 78.1348, "Thoothukudi Market"),
+        (10.7870, 79.1378, "Thanjavur Market"),
+        (9.8475, 78.4836, "Sivaganga Market"),
     ]
     best = mandis[0]
     best_dist = float("inf")

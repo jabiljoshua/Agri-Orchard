@@ -18,16 +18,19 @@ export const CATEGORY_ICONS = {
   spice: '🌶️',
 }
 
+// Status color semantics used across the app:
+//   green  → positive / healthy        amber → warning / uncertainty
+//   red    → high risk / critical      blue  → neutral information
 export const DEMAND_COLORS = {
-  high: { bg: 'bg-green-50', text: 'text-green-700' },
-  medium: { bg: 'bg-yellow-50', text: 'text-yellow-700' },
-  low: { bg: 'bg-red-50', text: 'text-red-700' },
+  high: { bg: 'bg-green-500/15', text: 'text-green-300' },
+  medium: { bg: 'bg-amber-500/15', text: 'text-amber-300' },
+  low: { bg: 'bg-red-500/15', text: 'text-red-300' },
 }
 
 export const WATER_COLORS = {
-  high: 'text-blue-600',
-  moderate: 'text-cyan-600',
-  low: 'text-teal-600',
+  high: 'text-sky-400',
+  moderate: 'text-teal-400',
+  low: 'text-amber-400',
 }
 
 export const CONDITION_ICONS = {
@@ -43,9 +46,9 @@ export const CONDITION_ICONS = {
 }
 
 export function getSuitabilityColor(score) {
-  if (score >= 75) return { bar: 'bg-green-500', text: 'text-green-700', bg: 'bg-green-50' }
-  if (score >= 50) return { bar: 'bg-yellow-500', text: 'text-yellow-700', bg: 'bg-yellow-50' }
-  return { bar: 'bg-red-500', text: 'text-red-700', bg: 'bg-red-50' }
+  if (score >= 75) return { bar: 'bg-green-500', text: 'text-green-400', bg: 'bg-green-500/15' }
+  if (score >= 50) return { bar: 'bg-amber-500', text: 'text-amber-400', bg: 'bg-amber-500/15' }
+  return { bar: 'bg-red-500', text: 'text-red-400', bg: 'bg-red-500/15' }
 }
 
 export function getScoreLabel(score) {

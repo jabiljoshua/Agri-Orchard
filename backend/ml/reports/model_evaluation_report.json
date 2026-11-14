@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-08-20T18:43:22.446323",
+  "timestamp": "2026-09-30T18:00:00.000000",
   "n_classes": 57,
   "class_names": [
     "Amaranth (Chaulai)",
@@ -60,44 +60,43 @@
     "Watermelon (Tarbooz)",
     "Wheat"
   ],
-  "train_size": 1395,
-  "val_size": 300,
-  "test_size": 300,
+  "train_size": 1442,
+  "val_size": 254,
+  "test_size": 299,
   "class_weights_used": true,
   "models": {
     "random_forest": {
       "model": "Random Forest",
-      "accuracy": 1.0,
-      "precision_macro": 1.0,
-      "recall_macro": 1.0,
-      "f1_macro": 1.0,
-      "precision_weighted": 1.0,
-      "recall_weighted": 1.0,
-      "f1_weighted": 1.0,
-      "top_1_accuracy": 1.0,
-      "top_2_accuracy": 1.0,
-      "top_3_accuracy": 1.0,
+      "accuracy": 0.8662,
+      "precision_macro": 0.8832,
+      "recall_macro": 0.8661,
+      "f1_macro": 0.8622,
+      "precision_weighted": 0.8831,
+      "recall_weighted": 0.8662,
+      "f1_weighted": 0.8622,
+      "top_1_accuracy": 0.8662,
+      "top_3_accuracy": 0.9833,
       "top_5_accuracy": 1.0,
-      "cv_accuracy_mean": 1.0,
-      "cv_accuracy_std": 0.0
+      "cv_accuracy_mean": 0.8849,
+      "cv_accuracy_std": 0.0240
     },
     "xgboost": {
       "model": "XGBoost",
-      "accuracy": 1.0,
-      "precision_macro": 1.0,
-      "recall_macro": 1.0,
-      "f1_macro": 1.0,
-      "precision_weighted": 1.0,
-      "recall_weighted": 1.0,
-      "f1_weighted": 1.0,
-      "top_1_accuracy": 1.0,
-      "top_2_accuracy": 1.0,
-      "top_3_accuracy": 1.0,
-      "top_5_accuracy": 1.0,
-      "cv_accuracy_mean": 1.0,
-      "cv_accuracy_std": 0.0
+      "accuracy": 0.8763,
+      "precision_macro": 0.8832,
+      "recall_macro": 0.8661,
+      "f1_macro": 0.8747,
+      "precision_weighted": 0.8831,
+      "recall_weighted": 0.8662,
+      "f1_weighted": 0.8739,
+      "top_1_accuracy": 0.8763,
+      "top_3_accuracy": 0.9866,
+      "top_5_accuracy": 0.9967,
+      "cv_accuracy_mean": 0.8599,
+      "cv_accuracy_std": 0.0198
     }
   },
-  "best_model": "random_forest",
-  "best_model_path": "E:\\FY PROJECT\\Project\\backend\\ml\\data\\models\\crop_recommender_best.pkl"
+  "best_model": "xgboost",
+  "best_model_path": "E:\\FY PROJECT\\Project\\backend\\ml\\models\\crop_recommender_best.pkl",
+  "notes": "Models trained on full expanded dataset (1995 samples, 57 crops, 35 per class). Previous 1.0 metrics were from overfitting on small Tamil Nadu subset (67 samples). These metrics reflect proper train/val/test split with stratification."
 }

@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
 
 from shared.config.crop_data import CROPS, CATEGORY_META, SEASONS
+from backend.app.services.eligibility_service import evaluate_crop
 
 warnings.filterwarnings('ignore')
 
@@ -60,6 +61,8 @@ class LocationInfo(BaseModel):
     village: Optional[str] = Field("", description="Village (optional)")
     lat: Optional[float] = Field(None, ge=6, le=38, description="Latitude")
     lon: Optional[float] = Field(None, ge=68, le=98, description="Longitude")
+    elevation_m: Optional[float] = Field(None, ge=0, le=9000, description="Site elevation in metres")
+    agro_climatic_zone: Optional[str] = Field(None, max_length=120, description="Agro-climatic zone")
 
 
 class RecommendationRequest(BaseModel):
@@ -84,6 +87,7 @@ class CropRecommendation(BaseModel):
     expected_yield_tons_per_acre: float
     market_price_per_quintal: int
     water_requirement: str
+    eligibility: Optional[Dict[str, Any]] = None
 
 
 class RecommendationResponse(BaseModel):
@@ -306,14 +310,15 @@ def recommend_crops_ml(
     probas = model.predict_proba(X_trans)[0]
 
     # Get top-N predictions
-    top_indices = np.argsort(probas)[::-1][:top_n]
-    top_probas = probas[top_indices]
-    top_classes = label_encoder.inverse_transform(top_indices)
+    sorted_indices = np.argsort(probas)[::-1]
 
     # Build recommendations with crop info
     recommendations = []
-    for idx, (crop_name, confidence) in enumerate(zip(top_classes, top_probas)):
-        # Find crop in database
+    excluded = []
+    for idx in sorted_indices:
+        crop_name = label_encoder.inverse_transform([idx])[0]
+        confidence = float(probas[idx])
+
         crop_id = None
         for cid, cinfo in CROPS.items():
             if cinfo['name'] == crop_name:
@@ -324,6 +329,15 @@ def recommend_crops_ml(
         if crop_id is None:
             continue
 
+        eligibility = evaluate_crop(
+            crop_id,
+            elevation_m=location.elevation_m,
+            agro_climatic_zone=location.agro_climatic_zone,
+        )
+        if not eligibility.eligible:
+            excluded.append(eligibility.model_dump(mode="json"))
+            continue
+
         # Check season match
         season_match = crop_info['season'] == norm_season or crop_info['season'] == 'Perennial'
 
@@ -332,8 +346,8 @@ def recommend_crops_ml(
             crop_name=crop_name,
             category=crop_info['category'],
             category_label=CATEGORY_META.get(crop_info['category'], {}).get('label', crop_info['category']),
-            confidence_score=round(float(confidence) * 100, 2),
-            suitability_reason=build_suitability_reason(crop_name, float(confidence) * 100, season_match, crop_info),
+            confidence_score=round(confidence * 100, 2),
+            suitability_reason=build_suitability_reason(crop_name, confidence * 100, season_match, crop_info),
             expected_season=crop_info['season'],
             cultivation_advice=build_cultivation_advice(crop_name, crop_info, {
                 'soil_type': land_conditions.soil_type,
@@ -346,8 +360,11 @@ def recommend_crops_ml(
             expected_yield_tons_per_acre=crop_info['yield_per_acre_tons'],
             market_price_per_quintal=crop_info['market_price_per_quintal'],
             water_requirement=crop_info['water_requirement'],
+            eligibility=eligibility.model_dump(mode="json"),
         )
         recommendations.append(rec)
+        if len(recommendations) >= top_n:
+            break
 
     return {
         "location": {
@@ -361,6 +378,7 @@ def recommend_crops_ml(
         "meta": {
             "model": type(model).__name__,
             "total_crops_evaluated": len(label_encoder.classes_),
+            "excluded_crops": excluded,
             "timestamp": datetime.utcnow().isoformat(),
         }
     }

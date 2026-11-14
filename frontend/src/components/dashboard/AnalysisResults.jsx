@@ -72,7 +72,7 @@ export default function AnalysisResults({
       <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
         className="glass-card-terracotta p-6 text-center">
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300 }} className="text-4xl mb-3">⚠️</motion.div>
-        <h3 className="text-base font-bold text-terracotta-400 mb-1">{t('analysis.failed')}</h3>
+        <h3 className="text-base font-bold text-red-400 mb-1">{t('analysis.failed')}</h3>
         <p className="text-sm text-muted/70 mb-4 max-w-md mx-auto">{error}</p>
         {onRetry && (
           <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={onRetry}

@@ -5,6 +5,9 @@
 
 import api from './api'
 
+export const TAMIL_NADU_STATE = 'Tamil Nadu'
+export const SUPPORTED_STATES = [TAMIL_NADU_STATE]
+
 // Master static location mapping for client-side fallback
 export const STATIC_LOCATION_DATA = {
   'Tamil Nadu': {
@@ -580,7 +583,7 @@ export function getPincodeForLocation(district = '', village = '', state = '') {
     hash = name.charCodeAt(i) + ((hash << 5) - hash)
   }
 
-  const prefix = state === 'Tamil Nadu' ? 62 : state === 'Maharashtra' ? 41 : state === 'Karnataka' ? 56 : 20
+  const prefix = 62
   const suffix = Math.abs(hash % 9000) + 1000
   return `${prefix}${suffix}`
 }
@@ -605,8 +608,8 @@ export function getCoordinatesForLocation(district = '', village = '', state = '
     hash = name.charCodeAt(i) + ((hash << 5) - hash)
   }
 
-  const baseLat = state === 'Tamil Nadu' ? 10.8271 : state === 'Maharashtra' ? 19.7515 : state === 'Karnataka' ? 15.3173 : 26.8467
-  const baseLng = state === 'Tamil Nadu' ? 78.6569 : state === 'Maharashtra' ? 75.7139 : state === 'Karnataka' ? 75.7139 : 80.9462
+  const baseLat = 10.8271
+  const baseLng = 78.6569
 
   const latOffset = ((hash % 100) / 100) * 0.4
   const lngOffset = (((hash >> 2) % 100) / 100) * 0.4
@@ -624,15 +627,19 @@ const villagesCache = {}
 /**
  * Fetch districts for a given state (API call with static fallback and caching)
  */
-export async function fetchDistricts(state = '') {
-  const cacheKey = state || 'ALL'
+export async function fetchDistricts(state = TAMIL_NADU_STATE) {
+  const effectiveState = state || TAMIL_NADU_STATE
+  if (effectiveState !== TAMIL_NADU_STATE) {
+    return []
+  }
+
+  const cacheKey = effectiveState
   if (districtsCache[cacheKey]) {
     return districtsCache[cacheKey]
   }
 
   try {
-    const params = state ? { state } : {}
-    const { data } = await api.get('/locations/districts', { params })
+    const { data } = await api.get('/locations/districts', { params: { state: effectiveState } })
     if (Array.isArray(data) && data.length > 0) {
       districtsCache[cacheKey] = data
       return data
@@ -641,18 +648,7 @@ export async function fetchDistricts(state = '') {
     console.warn('API fetchDistricts failed, using static fallback:', err.message)
   }
 
-  // Fallback to static mapping
-  let fallback = []
-  if (state && STATIC_LOCATION_DATA[state]) {
-    fallback = Object.keys(STATIC_LOCATION_DATA[state]).sort()
-  } else {
-    const set = new Set()
-    Object.values(STATIC_LOCATION_DATA).forEach((dMap) => {
-      Object.keys(dMap).forEach((d) => set.add(d))
-    })
-    fallback = Array.from(set).sort()
-  }
-
+  const fallback = Object.keys(STATIC_LOCATION_DATA[TAMIL_NADU_STATE]).sort()
   districtsCache[cacheKey] = fallback
   return fallback
 }
@@ -660,18 +656,22 @@ export async function fetchDistricts(state = '') {
 /**
  * Fetch villages dependent on chosen district and optional state
  */
-export async function fetchVillages(district, state = '') {
+export async function fetchVillages(district, state = TAMIL_NADU_STATE) {
   if (!district) return []
+  const effectiveState = state || TAMIL_NADU_STATE
+  if (effectiveState !== TAMIL_NADU_STATE) {
+    return []
+  }
 
-  const cacheKey = `${state}_${district}`
+  const cacheKey = `${effectiveState}_${district}`
   if (villagesCache[cacheKey]) {
     return villagesCache[cacheKey]
   }
 
   try {
-    const params = { district }
-    if (state) params.state = state
-    const { data } = await api.get('/locations/villages', { params })
+    const { data } = await api.get('/locations/villages', {
+      params: { district, state: effectiveState },
+    })
     if (Array.isArray(data) && data.length > 0) {
       villagesCache[cacheKey] = data
       return data
@@ -680,18 +680,9 @@ export async function fetchVillages(district, state = '') {
     console.warn('API fetchVillages failed, using static fallback:', err.message)
   }
 
-  // Fallback to static mapping
-  let fallback = []
-  if (state && STATIC_LOCATION_DATA[state] && STATIC_LOCATION_DATA[state][district]) {
-    fallback = STATIC_LOCATION_DATA[state][district].sort()
-  } else {
-    for (const stateName in STATIC_LOCATION_DATA) {
-      if (STATIC_LOCATION_DATA[stateName][district]) {
-        fallback = STATIC_LOCATION_DATA[stateName][district].sort()
-        break
-      }
-    }
-  }
+  const fallback = STATIC_LOCATION_DATA[TAMIL_NADU_STATE][district]
+    ? [...STATIC_LOCATION_DATA[TAMIL_NADU_STATE][district]].sort()
+    : []
 
   villagesCache[cacheKey] = fallback
   return fallback

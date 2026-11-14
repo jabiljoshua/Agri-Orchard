@@ -3,24 +3,57 @@
 @tailwind utilities;
 
 :root {
-  --surface: #0f1a0f;
-  --surface-light: #1a2e1a;
-  --surface-mid: #243826;
-  --surface-elevated: #2d4a2d;
-  --border-subtle: rgba(255,255,255,0.06);
-  --border-default: rgba(255,255,255,0.1);
+  /* Green theme palette */
+  --surface-deep: #09150b;
+  --surface: #0f1f12;
+  --surface-light: #172c1c;
+  --surface-mid: #1d3523;
+  --surface-elevated: #24422c;
+  --surface-inset: #122317;
+  --surface-modal: rgba(9, 21, 12, 0.98);
+  --surface-tooltip: rgba(10, 24, 13, 0.98);
+  --surface-hover: rgba(82, 183, 136, 0.1);
+  --surface-active: rgba(82, 183, 136, 0.18);
+  --table-head-bg: rgba(39, 70, 47, 0.55);
+
+  --page-bg:
+    radial-gradient(1100px 520px at 16% 10%, rgba(82, 183, 136, 0.14), transparent 60%),
+    radial-gradient(900px 480px at 84% 88%, rgba(39, 168, 188, 0.08), transparent 60%),
+    radial-gradient(720px 420px at 78% 12%, rgba(229, 184, 38, 0.05), transparent 55%),
+    linear-gradient(180deg, #0a140b 0%, #122417 48%, #0a140b 100%);
+  --panel-bg:
+    radial-gradient(900px 420px at 8% 0%, rgba(82, 183, 136, 0.18), transparent 65%),
+    radial-gradient(820px 380px at 100% 4%, rgba(39, 168, 188, 0.1), transparent 60%),
+    radial-gradient(680px 320px at 68% 100%, rgba(229, 184, 38, 0.05), transparent 65%),
+    linear-gradient(155deg, #0a170c 0%, #12281a 52%, #0e2013 100%);
+  --card-bg: linear-gradient(155deg, rgba(31, 57, 38, 0.97) 0%, rgba(15, 30, 19, 0.98) 100%);
+  --card-bg-elevated: linear-gradient(145deg, rgba(41, 74, 49, 0.88) 0%, rgba(21, 40, 26, 0.92) 100%);
+
+  --border-subtle: rgba(183, 228, 199, 0.08);
+  --border-default: rgba(183, 228, 199, 0.14);
+  --border-strong: rgba(82, 183, 136, 0.35);
+
+  --green-950: #0a1f10;
+  --green-900: #1B4332;
   --green-800: #2D6A4F;
+  --green-700: #40916C;
   --green-600: #52B788;
+  --green-500: #74C69D;
+  --green-400: #95D5B2;
+  --green-300: #B7E4C7;
   --gold-500: #c99a14;
   --gold-400: #e5b826;
   --terracotta-500: #d4501f;
   --teal-500: #27a8bc;
-  --text-primary: #f0e8dc;
-  --text-secondary: #e0d8cc;
-  --text-muted: #c0b8a8;
-  --tick-color: rgba(240, 232, 220, 0.6);
-  --chrome-bg: rgba(7, 18, 11, 0.72);
-  --chrome-border: rgba(255, 255, 255, 0.06);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #d8eadf;
+  --text-muted: #a8c4b1;
+  --tick-color: rgba(216, 234, 223, 0.68);
+  --focus-ring: rgba(82, 183, 136, 0.5);
+
+  --chrome-bg: rgba(7, 18, 11, 0.82);
+  --chrome-border: var(--border-subtle);
 }
 
 * {
@@ -29,8 +62,9 @@
 
 body {
   font-family: 'Noto Sans Tamil', 'Noto Sans', 'Inter', system-ui, -apple-system, sans-serif;
-  background: linear-gradient(180deg, #0f1a0f 0%, #142218 50%, #0f1a0f 100%);
-  color: #f0e8dc;
+  background: var(--page-bg);
+  background-attachment: fixed;
+  color: var(--text-primary);
   margin: 0;
   min-height: 100vh;
 }
@@ -38,40 +72,137 @@ body {
 @layer utilities {
   .glass-card {
     @apply backdrop-blur-xl border rounded-2xl shadow-card-premium;
-    background: linear-gradient(145deg, rgba(26,46,26,0.85) 0%, rgba(15,26,15,0.8) 100%);
-    border-color: rgba(255, 255, 255, 0.06);
+    background: var(--card-bg);
+    border-color: var(--border-default);
   }
   .glass-card-bright {
     @apply backdrop-blur-xl border rounded-2xl;
-    background: linear-gradient(145deg, rgba(45,74,45,0.7) 0%, rgba(26,46,26,0.55) 100%);
-    border-color: rgba(255, 255, 255, 0.1);
+    background: var(--card-bg-elevated);
+    border-color: var(--border-default);
   }
   .glass-card-green {
     @apply backdrop-blur-xl border rounded-2xl shadow-card-premium;
-    background: linear-gradient(145deg, rgba(45, 106, 79, 0.3) 0%, rgba(26, 46, 26, 0.82) 100%);
-    border-color: rgba(82, 183, 136, 0.15);
+    background:
+      linear-gradient(145deg, rgba(82, 183, 136, 0.16) 0%, transparent 70%),
+      var(--card-bg);
+    border-color: var(--border-strong);
   }
   .glass-card-gold {
     @apply backdrop-blur-xl border rounded-2xl;
-    background: linear-gradient(145deg, rgba(201, 154, 20, 0.16) 0%, rgba(15, 26, 15, 0.7) 100%);
-    border-color: rgba(229, 184, 38, 0.18);
+    background:
+      linear-gradient(145deg, rgba(229, 184, 38, 0.14) 0%, transparent 68%),
+      var(--card-bg);
+    border-color: rgba(229, 184, 38, 0.22);
   }
   .glass-card-sky {
     @apply backdrop-blur-xl border rounded-2xl;
-    background: linear-gradient(145deg, rgba(39, 168, 188, 0.18) 0%, rgba(15, 26, 15, 0.7) 100%);
-    border-color: rgba(39, 168, 188, 0.18);
+    background:
+      linear-gradient(145deg, rgba(39, 168, 188, 0.14) 0%, transparent 68%),
+      var(--card-bg);
+    border-color: rgba(39, 168, 188, 0.22);
   }
   .glass-card-terracotta {
     @apply backdrop-blur-xl border rounded-2xl;
-    background: linear-gradient(145deg, rgba(212, 80, 31, 0.16) 0%, rgba(15, 26, 15, 0.7) 100%);
-    border-color: rgba(212, 80, 31, 0.18);
+    background:
+      linear-gradient(145deg, rgba(212, 80, 31, 0.14) 0%, transparent 68%),
+      var(--card-bg);
+    border-color: rgba(212, 80, 31, 0.24);
+  }
+
+  /* Shared green theme surfaces */
+  .app-page-panel {
+    --text-primary: #f8fafc;
+    --text-secondary: #d8eadf;
+    --text-muted: #a8c4b1;
+    --tick-color: rgba(216, 234, 223, 0.68);
+    background: var(--panel-bg);
+    border: 1px solid var(--border-default);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 24px 60px rgba(2, 10, 4, 0.3);
+    color: var(--text-primary);
+  }
+
+  .app-card {
+    --text-primary: #f8fafc;
+    --text-secondary: #d8eadf;
+    --text-muted: #a8c4b1;
+    background: var(--card-bg);
+    border: 1px solid var(--border-default);
+    box-shadow: 0 18px 40px rgba(2, 10, 4, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    color: var(--text-primary);
+  }
+
+  .app-card-elevated {
+    background: var(--card-bg-elevated);
+    border: 1px solid var(--border-default);
+    box-shadow: 0 18px 40px rgba(2, 10, 4, 0.32);
+    color: var(--text-primary);
+  }
+
+  .app-inset {
+    background: var(--surface-inset);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .app-hover {
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  .app-hover:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-default);
+  }
+  .app-hover:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+
+  .app-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .app-table thead {
+    background: var(--table-head-bg);
+  }
+  .app-table th {
+    color: var(--text-muted);
+  }
+  .app-table tbody tr {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .app-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .app-table tbody tr:hover {
+    background: var(--surface-hover);
+  }
+
+  .app-modal {
+    background: var(--surface-modal);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+  }
+
+  .app-tooltip {
+    background: var(--surface-tooltip);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
   }
 
   .btn-primary {
-    @apply bg-gradient-to-r from-green-700 to-green-600 hover:from-green-600 hover:to-green-500 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 shadow-glow-green hover:shadow-glow-green active:scale-[0.98] text-sm;
+    @apply text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 shadow-glow-green hover:shadow-glow-green active:scale-[0.98] text-sm;
+    background: linear-gradient(135deg, var(--green-800), var(--green-600));
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, var(--green-700), var(--green-500));
   }
   .btn-gold {
-    @apply bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 shadow-glow-gold active:scale-[0.98] text-sm;
+    @apply text-green-100 font-semibold py-3 px-6 rounded-xl transition-all duration-300 active:scale-[0.98] text-sm border;
+    background: linear-gradient(135deg, rgba(82, 183, 136, 0.24), rgba(64, 145, 108, 0.32));
+    border-color: var(--border-strong);
+  }
+  .btn-gold:hover {
+    background: linear-gradient(135deg, rgba(82, 183, 136, 0.34), rgba(64, 145, 108, 0.44));
   }
 
   .badge {
@@ -85,46 +216,48 @@ body {
 
   .input-field {
     @apply w-full px-4 py-2.5 rounded-xl text-sm transition-all duration-200;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #f0e8dc;
+    background: var(--surface-inset);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
   }
   .input-field:focus {
     @apply outline-none;
-    border-color: rgba(201, 154, 20, 0.5);
-    box-shadow: 0 0 0 2px rgba(201, 154, 20, 0.12);
-    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--border-strong);
+    box-shadow: 0 0 0 2px var(--focus-ring);
+    background: var(--surface-light);
   }
   .input-field::placeholder {
-    color: rgba(240, 232, 220, 0.25);
+    color: rgba(168, 196, 177, 0.5);
   }
   .input-field option {
-    @apply bg-olive-800 text-cream-100;
+    background: var(--surface);
+    color: var(--text-primary);
   }
 
   .lang-toggle {
     @apply flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold transition-all duration-200 cursor-pointer;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: rgba(240, 232, 220, 0.6);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-default);
+    color: var(--text-muted);
   }
   .lang-toggle:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #f0e8dc;
+    background: var(--surface-hover);
+    color: var(--text-primary);
   }
   .lang-toggle:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(201, 154, 20, 0.5);
+    box-shadow: 0 0 0 2px var(--focus-ring);
   }
   .lang-toggle[aria-pressed='true'] {
-    background: rgba(201, 154, 20, 0.14);
-    border-color: rgba(201, 154, 20, 0.45);
-    color: #e5b826;
+    background: var(--surface-active);
+    border-color: var(--border-strong);
+    color: var(--green-300);
   }
 
   .section-title {
     @apply text-xs font-bold uppercase tracking-widest mb-3;
-    color: rgba(240, 232, 220, 0.4);
+    color: var(--text-muted);
+    opacity: 0.75;
   }
 
   .text-glow-green {
@@ -136,6 +269,15 @@ body {
 }
 
 
+
+/* Pulse subtle animation for warning banner */
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+.animate-pulse-subtle {
+  animation: pulse-subtle 2s ease-in-out infinite;
+}
 
 /* Custom scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
@@ -283,5 +425,159 @@ body {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   font-weight: 500;
+}
+
+/* Map Modal Styles */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
+
+/* Explicit map container dimensions to prevent blank map */
+.map-container {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  position: relative;
+}
+
+/* Ensure fullscreen modal flex chain propagates height */
+.map-modal-wrapper {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Prevent black/blank flash on map container */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+  background-color: #0b170c !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 400px;
+}
+
+/* Compact My Farms preview - overrides the full-size map container sizing */
+.farm-card-map .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+.farm-card-map .leaflet-control-attribution {
+  font-size: 9px;
+}
+
+/* Ensure map tiles render properly */
+.leaflet-tile-pane img {
+  transition: opacity 0.1s ease;
+}
+
+.leaflet-geoman-icon {
+  background-color: #1a2e1a !important;
+  border-color: rgba(255,255,255,0.1) !important;
+}
+
+.leaflet-geoman-icon:hover {
+  background-color: #2d4a2d !important;
+}
+
+.leaflet-geoman-icon svg {
+  fill: #e5b826 !important;
+}
+
+.vertex-marker {
+  transition: transform 0.15s ease;
+}
+
+.vertex-marker:hover {
+  transform: scale(1.3);
+}
+
+/* Prevent black screen during zoom */
+.leaflet-tile-pane img {
+  transition: opacity 0.1s ease;
+}
+
+/* Toolbar positioning */
+.map-toolbar {
+  z-index: 1000;
+}
+
+/* Search input in modal */
+.map-search-input {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .map-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .map-toolbar > div {
+    width: 100%;
+  }
+}
+
+/* Leaflet zoom control positioning */
+.leaflet-control-zoom {
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+  margin: 10px !important;
+}
+
+.leaflet-control-zoom a {
+  background: #1a2e1a !important;
+  color: #e5b826 !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 34px !important;
+  font-size: 18px !important;
+  touch-action: manipulation;
+}
+
+.leaflet-control-zoom a:hover {
+  background: #2d4a2d !important;
+}
+
+.leaflet-touch .leaflet-control-zoom a {
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 38px !important;
+}
+
+/* Leaflet attribution */
+.leaflet-control-attribution {
+  background: rgba(26, 46, 26, 0.9) !important;
+  color: rgba(240, 232, 220, 0.6) !important;
+}
+
+/* Custom map vertex icon */
+.custom-map-vertex-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Prevent black/blank flash on map container */
+.leaflet-container {
+  background-color: #0b170c !important;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 

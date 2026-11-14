@@ -24,11 +24,14 @@ async def get_farm_analytics(farm_id: str, current_user: dict = Depends(get_curr
     doc = get_farm_doc(farm_id)
     if not doc:
         raise HTTPException(status_code=404, detail=f"Farm profile '{farm_id}' not found")
-    if not is_owner(current_user, doc.get("owner_id")):
+    if not is_owner(current_user, doc.get("owner_id"), doc.get("user_id")):
         raise HTTPException(status_code=403, detail="You do not have access to this farm profile")
     farm = get_farm(farm_id)
 
-    result = orchestrator.process(farm)
+    try:
+        result = orchestrator.process(farm)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
     crop_scores = [
         {

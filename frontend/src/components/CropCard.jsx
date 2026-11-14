@@ -2,8 +2,8 @@ import { useLanguage } from '../context/LanguageContext'
 
 export default function CropCard({ crop, rank, onViewDetails }) {
   const { t } = useLanguage()
-  const scoreColor = crop.suitability_pct >= 75 ? 'text-green-400' : crop.suitability_pct >= 50 ? 'text-gold-400' : 'text-terracotta-400'
-  const barColor = crop.suitability_pct >= 75 ? 'bg-green-500' : crop.suitability_pct >= 50 ? 'bg-gold-500' : 'bg-terracotta-500'
+  const scoreColor = crop.suitability_pct >= 75 ? 'text-green-400' : crop.suitability_pct >= 50 ? 'text-amber-400' : 'text-red-400'
+  const barColor = crop.suitability_pct >= 75 ? 'bg-green-500' : crop.suitability_pct >= 50 ? 'bg-amber-500' : 'bg-red-500'
 
   return (
     <div className="glass-card p-4 hover:border-white/10 transition-all duration-200">
@@ -58,7 +58,7 @@ export default function CropCard({ crop, rank, onViewDetails }) {
 }
 
 function ScoreBadge({ label, score }) {
-  const color = score >= 75 ? 'text-green-400' : score >= 50 ? 'text-gold-400' : 'text-terracotta-400'
+  const color = score >= 75 ? 'text-green-400' : score >= 50 ? 'text-amber-400' : 'text-red-400'
   return (
     <div className="text-center">
       <div className={`text-xs font-bold ${color}`}>{Math.round(score)}</div>

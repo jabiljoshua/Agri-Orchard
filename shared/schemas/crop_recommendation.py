@@ -14,6 +14,8 @@ class LandLocation(BaseModel):
     district: Optional[str] = Field(None, description="District name")
     state: Optional[str] = Field(None, description="State name")
     pincode: Optional[str] = Field(None, description="Pincode")
+    elevation_m: Optional[float] = Field(None, ge=0, le=9000, description="Site elevation in metres")
+    agro_climatic_zone: Optional[str] = Field(None, max_length=120, description="Agro-climatic zone")
 
 
 class LandConditions(BaseModel):

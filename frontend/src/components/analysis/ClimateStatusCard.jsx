@@ -9,8 +9,8 @@ export default function ClimateStatusCard({ data }) {
   const trendConfig = {
     stable: { bg: 'bg-green-800/30', border: 'border-green-500/20', text: 'text-green-400', icon: '📊', label: t('climateTrend.stable') },
     wet: { bg: 'bg-teal-800/30', border: 'border-teal-500/20', text: 'text-teal-400', icon: '🌧️', label: t('climateTrend.wet') },
-    dry: { bg: 'bg-gold-800/30', border: 'border-gold-500/20', text: 'text-gold-400', icon: '☀️', label: t('climateTrend.dry') },
-    volatile: { bg: 'bg-terracotta-800/30', border: 'border-terracotta-500/20', text: 'text-terracotta-400', icon: '⚡', label: t('climateTrend.volatile') },
+    dry: { bg: 'bg-amber-800/30', border: 'border-amber-500/20', text: 'text-amber-400', icon: '☀️', label: t('climateTrend.dry') },
+    volatile: { bg: 'bg-red-800/30', border: 'border-red-500/20', text: 'text-red-400', icon: '⚡', label: t('climateTrend.volatile') },
   }
 
   const config = trendConfig[trend] || trendConfig.stable

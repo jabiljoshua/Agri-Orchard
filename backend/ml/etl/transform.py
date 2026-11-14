@@ -1,546 +1,458 @@
-"""Data transformation module for crop recommendation ETL pipeline."""
+#!/usr/bin/env python3
+"""
+Transform module for Tamil Nadu crop dataset.
+Handles feature engineering, encoding, scaling, and ML-ready data preparation.
+"""
 
-import os
-import sys
-import logging
-import numpy as np
 import pandas as pd
-from typing import List, Dict, Tuple, Optional, Any
+import numpy as np
+import json
+from pathlib import Path
+from typing import Dict, List, Tuple, Optional, Any
+from sklearn.preprocessing import StandardScaler, LabelEncoder, OneHotEncoder
+from sklearn.impute import SimpleImputer
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+import joblib
 
-# Import from existing ML pipeline
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
-from ml.pipelines.preprocess import (
-    clean_raw_data as ml_clean_raw_data,
-    AgriFeatureEngineer,
-    COLUMN_MAPPING as ML_COLUMN_MAPPING,
-)
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-)
-logger = logging.getLogger(__name__)
-
-# Extended column mapping for crop recommendation datasets
-COLUMN_MAPPING = {
-    **ML_COLUMN_MAPPING,
-    'crop_name': 'crop',
-    'crop_id': 'crop',
-    'target_crop': 'crop',
-    'recommended_crop': 'crop',
-    'crop_category': 'category',
-    'season_name': 'season',
-    'state_name': 'state',
-    'district_name': 'district',
-    'village_name': 'village',
-    'soil_type': 'soil_type',
-    'ph': 'soil_ph',
-    'soil_ph': 'soil_ph',
-    'n': 'nitrogen',
-    'nitrogen': 'nitrogen',
-    'n_level_mg_kg': 'nitrogen',
-    'p': 'phosphorus',
-    'phosphorus': 'phosphorus',
-    'p_level_mg_kg': 'phosphorus',
-    'k': 'potassium',
-    'potassium': 'potassium',
-    'k_level_mg_kg': 'potassium',
-    'organic_carbon': 'organic_carbon',
-    'organic_carbon_pct': 'organic_carbon',
-    'electrical_conductivity': 'electrical_conductivity',
-    'ec': 'electrical_conductivity',
-    'soil_moisture': 'soil_moisture',
-    'soil_moisture_percent': 'soil_moisture',
-    'moisture': 'soil_moisture',
-    'temperature': 'temperature',
-    'air_temperature_c': 'temperature',
-    'air_temp_c': 'temperature',
-    'humidity': 'humidity',
-    'relative_humidity_percent': 'humidity',
-    'rainfall': 'rainfall',
-    'rainfall_mm': 'rainfall',
-    'rainfall_mm_last_24h': 'rainfall',
-    'irrigation_type': 'irrigation_type',
-    'irrigation': 'irrigation_type',
-    'land_area': 'land_area',
-    'area_acres': 'land_area',
-    'previous_crop': 'previous_crop',
-    'prev_crop': 'previous_crop',
-    'sowing_month': 'sowing_month',
-    'harvest_month': 'harvest_month',
-    'expected_yield': 'expected_yield',
-    'yield': 'expected_yield',
-    'yield_t_per_acre': 'expected_yield',
-    'market_price': 'market_price',
-    'price_per_quintal': 'market_price',
-    'demand_level': 'demand_level',
-    'market_demand': 'demand_level',
-}
-
-# Crop name normalization aliases
-CROP_ALIASES = {
-    "rice": "Rice", "paddy": "Rice", "paddy rice": "Rice",
-    "wheat": "Wheat", "maize": "Maize", "corn": "Maize",
-    "sorghum": "Sorghum", "jowar": "Sorghum",
-    "pearl_millet": "Pearl Millet", "bajra": "Pearl Millet",
-    "finger_millet": "Finger Millet", "ragi": "Finger Millet",
-    "barley": "Barley", "jau": "Barley",
-    "chickpea": "Chickpea", "chana": "Chickpea", "gram": "Chickpea",
-    "pigeonpea": "Pigeonpea", "arhar": "Pigeonpea", "tur": "Pigeonpea",
-    "mung_bean": "Green Gram", "moong": "Green Gram", "green gram": "Green Gram",
-    "black_gram": "Black Gram", "urad": "Black Gram",
-    "lentil": "Lentil", "masoor": "Lentil",
-    "soybean": "Soybean",
-    "cowpea": "Cowpea", "lobia": "Cowpea",
-    "horse_gram": "Horse Gram", "kulthi": "Horse Gram",
-    "groundnut": "Groundnut", "peanut": "Groundnut",
-    "mustard": "Mustard", "sarson": "Mustard",
-    "sunflower": "Sunflower",
-    "sesame": "Sesame", "til": "Sesame",
-    "tomato": "Tomato",
-    "potato": "Potato",
-    "onion": "Onion",
-    "brinjal": "Brinjal", "eggplant": "Brinjal",
-    "okra": "Okra", "lady finger": "Okra", "ladies finger": "Okra",
-    "cabbage": "Cabbage",
-    "cauliflower": "Cauliflower",
-    "spinach": "Spinach", "palak": "Spinach",
-    "carrot": "Carrot",
-    "beans": "French Beans", "french beans": "French Beans",
-    "cucumber": "Cucumber", "kheera": "Cucumber",
-    "pumpkin": "Pumpkin", "kaddu": "Pumpkin",
-    "bitter_gourd": "Bitter Gourd", "karela": "Bitter Gourd",
-    "bottle_gourd": "Bottle Gourd", "lauki": "Bottle Gourd",
-    "radish": "Radish", "mooli": "Radish",
-    "amaranth": "Amaranth", "chaulai": "Amaranth",
-    "mango": "Mango",
-    "banana": "Banana",
-    "guava": "Guava",
-    "papaya": "Papaya",
-    "orange": "Orange", "citrus": "Orange",
-    "lemon": "Lemon",
-    "pomegranate": "Pomegranate",
-    "apple": "Apple",
-    "watermelon": "Watermelon", "tarbooz": "Watermelon",
-    "muskmelon": "Muskmelon", "kharbooja": "Muskmelon",
-    "grapes": "Grapes", "angoor": "Grapes",
-    "pineapple": "Pineapple", "ananas": "Pineapple",
-    "sapota": "Sapota", "chikoo": "Sapota",
-    "sugarcane": "Sugarcane",
-    "cotton": "Cotton",
-    "coconut": "Coconut", "nariyal": "Coconut",
-    "chilli": "Chilli", "chili": "Chilli",
-    "turmeric": "Turmeric", "haldi": "Turmeric",
-    "ginger": "Ginger", "adrak": "Ginger",
-    "coriander": "Coriander", "dhania": "Coriander",
-    "black_pepper": "Black Pepper", "pepper": "Black Pepper", "kali mirch": "Black Pepper",
-    "cardamom": "Cardamom", "elaichi": "Cardamom",
-}
-
-# Season normalization
-SEASON_NORMALIZE = {
-    "kharif": "Rainy Season", "monsoon": "Rainy Season", "rainy": "Rainy Season",
-    "rabi": "Winter", "winter": "Winter",
-    "zaid": "Summer", "summer": "Summer",
+# Season mapping for standardization
+SEASON_MAPPING = {
+    "kharif": "Rainy Season",
+    "monsoon": "Rainy Season",
+    "rainy season": "Rainy Season",
+    "rabi": "Winter",
+    "winter": "Winter",
+    "zaid": "Summer",
+    "hot season": "Summer",
+    "summer": "Summer",
     "spring": "Spring",
     "perennial": "Perennial",
 }
 
-VALID_SEASONS = ["Rainy Season", "Winter", "Summer", "Spring", "Perennial"]
-VALID_SOIL_TYPES = ["alluvial", "black", "red", "laterite", "sandy", "loamy", "clay", "sandy_loam", "clay_loam"]
-VALID_DEMAND_LEVELS = ["high", "medium", "low"]
-VALID_IRRIGATION_TYPES = ["drip", "sprinkler", "flood", "rainfed", "furrow"]
+# Official Tamil Nadu districts (38)
+TN_DISTRICTS = [
+    "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore",
+    "Dharmapuri", "Dindigul", "Erode", "Kallakurichi", "Kanchipuram",
+    "Kanniyakumari", "Karur", "Krishnagiri", "Madurai", "Mayiladuthurai",
+    "Nagapattinam", "Namakkal", "Nilgiris", "Perambalur", "Pudukkottai",
+    "Ramanathapuram", "Ranipet", "Salem", "Sivaganga", "Tenkasi",
+    "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli",
+    "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Vellore",
+    "Viluppuram", "Virudhunagar"
+]
+
+# District centroids (approximate) for lat/lon
+DISTRICT_CENTROIDS = {
+    "Coimbatore": (11.0168, 76.9558),
+    "Erode": (11.3410, 77.7172),
+    "Madurai": (9.9252, 78.1198),
+    "Salem": (11.6643, 78.1460),
+    "Tiruchirappalli": (10.7905, 78.7047),
+    # Add more as needed
+}
 
 
-def clean_raw_data(df: pd.DataFrame, drop_duplicates: bool = True) -> pd.DataFrame:
-    """
-    Clean raw dataframe using the ML pipeline's clean_raw_data.
-
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input DataFrame
-    drop_duplicates : bool, optional
-        Whether to drop duplicate rows, by default True
-
-    Returns
-    -------
-    pd.DataFrame
-        Cleaned DataFrame
-    """
-    return ml_clean_raw_data(df, drop_duplicates=drop_duplicates)
+def standardize_season(season: str) -> str:
+    """Standardize season names."""
+    if pd.isna(season):
+        return "Unknown"
+    s_lower = str(season).strip().lower()
+    return SEASON_MAPPING.get(s_lower, str(season).strip().title())
 
 
-def validate_data(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Validate data and flag invalid rows.
-
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input DataFrame
-
-    Returns
-    -------
-    pd.DataFrame
-        DataFrame with added 'data_quality_flag' column
-    """
-    df_val = df.copy()
-    flags = []
-
-    # Check numeric ranges
-    if 'soil_ph' in df_val.columns:
-        invalid_ph = (df_val['soil_ph'] < 0) | (df_val['soil_ph'] > 14)
-        if invalid_ph.any():
-            flags.append(f"Invalid pH: {invalid_ph.sum()} rows")
-
-    if 'rainfall' in df_val.columns:
-        invalid_rain = df_val['rainfall'] < 0
-        if invalid_rain.any():
-            flags.append(f"Negative rainfall: {invalid_rain.sum()} rows")
-
-    if 'nitrogen' in df_val.columns:
-        invalid_n = df_val['nitrogen'] < 0
-        if invalid_n.any():
-            flags.append(f"Negative nitrogen: {invalid_n.sum()} rows")
-
-    if 'phosphorus' in df_val.columns:
-        invalid_p = df_val['phosphorus'] < 0
-        if invalid_p.any():
-            flags.append(f"Negative phosphorus: {invalid_p.sum()} rows")
-
-    if 'potassium' in df_val.columns:
-        invalid_k = df_val['potassium'] < 0
-        if invalid_k.any():
-            flags.append(f"Negative potassium: {invalid_k.sum()} rows")
-
-    if 'soil_moisture' in df_val.columns:
-        invalid_moist = (df_val['soil_moisture'] < 0) | (df_val['soil_moisture'] > 100)
-        if invalid_moist.any():
-            flags.append(f"Invalid soil moisture: {invalid_moist.sum()} rows")
-
-    if 'temperature' in df_val.columns:
-        invalid_temp = (df_val['temperature'] < -10) | (df_val['temperature'] > 60)
-        if invalid_temp.any():
-            flags.append(f"Invalid temperature: {invalid_temp.sum()} rows")
-
-    if 'humidity' in df_val.columns:
-        invalid_hum = (df_val['humidity'] < 0) | (df_val['humidity'] > 100)
-        if invalid_hum.any():
-            flags.append(f"Invalid humidity: {invalid_hum.sum()} rows")
-
-    if 'land_area' in df_val.columns:
-        invalid_area = df_val['land_area'] <= 0
-        if invalid_area.any():
-            flags.append(f"Invalid land area: {invalid_area.sum()} rows")
-
-    # Validate categorical values
-    if 'season' in df_val.columns:
-        invalid_season = ~df_val['season'].str.lower().isin([s.lower() for s in VALID_SEASONS])
-        if invalid_season.any():
-            flags.append(f"Invalid season: {invalid_season.sum()} rows")
-
-    if 'soil_type' in df_val.columns:
-        invalid_soil = ~df_val['soil_type'].str.lower().isin(VALID_SOIL_TYPES)
-        if invalid_soil.any():
-            flags.append(f"Invalid soil type: {invalid_soil.sum()} rows")
-
-    if 'demand_level' in df_val.columns:
-        invalid_demand = ~df_val['demand_level'].str.lower().isin(VALID_DEMAND_LEVELS)
-        if invalid_demand.any():
-            flags.append(f"Invalid demand level: {invalid_demand.sum()} rows")
-
-    if 'irrigation_type' in df_val.columns:
-        invalid_irrig = ~df_val['irrigation_type'].str.lower().isin(VALID_IRRIGATION_TYPES)
-        if invalid_irrig.any():
-            flags.append(f"Invalid irrigation type: {invalid_irrig.sum()} rows")
-
-    # Create flag column
-    df_val['data_quality_flag'] = ''
-    if flags:
-        df_val['data_quality_flag'] = '; '.join(flags)
-        logger.warning(f"Data quality issues found: {flags}")
-    else:
-        logger.info("Data validation passed - no issues found")
-
-    return df_val
+def standardize_text(val: str) -> str:
+    """Standardize text: strip, title case."""
+    if pd.isna(val):
+        return "Unknown"
+    return str(val).strip().title()
 
 
-def normalize_crop_names(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Normalize crop names using aliases mapping.
-
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input DataFrame
-
-    Returns
-    -------
-    pd.DataFrame
-        DataFrame with normalized crop names
-    """
-    df_norm = df.copy()
-
-    if 'crop' not in df_norm.columns:
-        logger.warning("No 'crop' column found, skipping crop name normalization")
-        return df_norm
-
-    original_crops = df_norm['crop'].nunique()
-    df_norm['crop'] = df_norm['crop'].astype(str).str.strip().str.lower()
-    df_norm['crop'] = df_norm['crop'].map(CROP_ALIASES).fillna(df_norm['crop'].str.title())
-    normalized_crops = df_norm['crop'].nunique()
-
-    logger.info(f"Crop names normalized: {original_crops} -> {normalized_crops} unique crops")
-    return df_norm
+def add_latitude_longitude(df: pd.DataFrame) -> pd.DataFrame:
+    """Add latitude and longitude based on district centroids."""
+    df = df.copy()
+    df["latitude"] = df["district"].map(lambda d: DISTRICT_CENTROIDS.get(d, (np.nan, np.nan))[0])
+    df["longitude"] = df["district"].map(lambda d: DISTRICT_CENTROIDS.get(d, (np.nan, np.nan))[1])
+    return df
 
 
-def normalize_seasons(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Normalize season names to standard values.
+def create_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Create engineered features."""
+    df = df.copy()
 
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input DataFrame
+    # Total NPK
+    df["total_npk"] = df["nitrogen"] + df["phosphorus"] + df["potassium"]
 
-    Returns
-    -------
-    pd.DataFrame
-        DataFrame with normalized season names
-    """
-    df_norm = df.copy()
+    # NPK ratios
+    eps = 1e-6
+    df["npk_ratio_n"] = df["nitrogen"] / (df["total_npk"] + eps)
+    df["npk_ratio_p"] = df["phosphorus"] / (df["total_npk"] + eps)
+    df["npk_ratio_k"] = df["potassium"] / (df["total_npk"] + eps)
 
-    if 'season' not in df_norm.columns:
-        logger.warning("No 'season' column found, skipping season normalization")
-        return df_norm
+    # Nutrient balance score (1 - CV of NPK)
+    npk_mean = df[["nitrogen", "phosphorus", "potassium"]].mean(axis=1)
+    npk_std = df[["nitrogen", "phosphorus", "potassium"]].std(axis=1)
+    df["nutrient_balance_score"] = 1 - (npk_std / (npk_mean + eps))
+    df["nutrient_balance_score"] = df["nutrient_balance_score"].clip(0, 1)
 
-    df_norm['season'] = df_norm['season'].astype(str).str.strip().str.lower()
-    df_norm['season'] = df_norm['season'].map(SEASON_NORMALIZE).fillna(
-        df_norm['season'].str.title()
+    # Rainfall category
+    df["rainfall_category"] = pd.cut(
+        df["rainfall"],
+        bins=[-np.inf, 50, 150, 300, np.inf],
+        labels=["Low", "Medium", "High", "Very_High"]
     )
-
-    # Ensure only valid seasons
-    df_norm['season'] = df_norm['season'].apply(
-        lambda x: x if x in VALID_SEASONS else "Rainy Season"
-    )
-
-    logger.info(f"Seasons normalized: {df_norm['season'].value_counts().to_dict()}")
-    return df_norm
-
-
-def feature_engineering(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Apply feature engineering using the ML pipeline's AgriFeatureEngineer
-    plus additional derived features.
-
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input DataFrame
-
-    Returns
-    -------
-    pd.DataFrame
-        DataFrame with engineered features
-    """
-    df_eng = df.copy()
-
-    # Use existing AgriFeatureEngineer for NPK ratios, THI, rainfall bins
-    engineer = AgriFeatureEngineer(
-        add_npk_ratios=True,
-        add_thi=True,
-        add_rainfall_bins=True
-    )
-    df_eng = engineer.transform(df_eng)
-
-    # Additional derived features
-    eps = 1e-5
-
-    # Nutrient balance score (normalized NPK sum)
-    if all(c in df_eng.columns for c in ['nitrogen', 'phosphorus', 'potassium']):
-        n = pd.to_numeric(df_eng['nitrogen'], errors='coerce').fillna(0)
-        p = pd.to_numeric(df_eng['phosphorus'], errors='coerce').fillna(0)
-        k = pd.to_numeric(df_eng['potassium'], errors='coerce').fillna(0)
-        npk_total = n + p + k
-        df_eng['nutrient_balance_score'] = np.clip(npk_total / 300.0, 0, 1)
 
     # Temperature category
-    if 'temperature' in df_eng.columns:
-        temp = pd.to_numeric(df_eng['temperature'], errors='coerce').fillna(25)
-        df_eng['temperature_category'] = pd.cut(
-            temp,
-            bins=[-np.inf, 15, 25, 35, np.inf],
-            labels=['Cool', 'Mild', 'Warm', 'Hot']
-        ).astype(str)
+    df["temperature_category"] = pd.cut(
+        df["temperature"],
+        bins=[-np.inf, 15, 25, 35, np.inf],
+        labels=["Cool", "Mild", "Warm", "Hot"]
+    )
 
     # Land size category
-    if 'land_area' in df_eng.columns:
-        area = pd.to_numeric(df_eng['land_area'], errors='coerce').fillna(1)
-        df_eng['land_size_category'] = pd.cut(
-            area,
-            bins=[-np.inf, 2, 5, 20, np.inf],
-            labels=['Small', 'Medium', 'Large', 'Very_Large']
-        ).astype(str)
+    df["land_size_category"] = pd.cut(
+        df["land_area"],
+        bins=[-np.inf, 2, 5, 20, np.inf],
+        labels=["Small", "Medium", "Large", "Very_Large"]
+    )
 
-    # Season suitability score
-    if 'season' in df_eng.columns and 'crop' in df_eng.columns:
-        # Load crop seasons from config
-        try:
-            from shared.config.crop_data import CROPS
-            crop_seasons = {v['name']: v['season'] for v in CROPS.values()}
-            df_eng['season_suitability_score'] = df_eng.apply(
-                lambda row: 1.0 if crop_seasons.get(row['crop'], '') == row['season'] else 0.3,
-                axis=1
-            )
-        except ImportError:
-            logger.warning("Could not load crop seasons for suitability scoring")
+    # Soil moisture category
+    df["soil_moisture_category"] = pd.cut(
+        df["soil_moisture"],
+        bins=[-np.inf, 30, 70, np.inf],
+        labels=["Dry", "Optimal", "Wet"]
+    )
+
+    # Season encoding (ordinal)
+    season_order = {"Spring": 1, "Summer": 2, "Rainy Season": 3, "Winter": 4, "Perennial": 5}
+    df["season_encoded"] = df["season"].map(season_order).fillna(0).astype(int)
+
+    # THI (Temperature-Humidity Index)
+    df["thi_index"] = df["temperature"] - (0.55 - 0.55 * df["humidity"] / 100) * (df["temperature"] - 14.5)
 
     # Market profitability score
-    if all(c in df_eng.columns for c in ['expected_yield', 'market_price']):
-        yield_val = pd.to_numeric(df_eng['expected_yield'], errors='coerce').fillna(1)
-        price = pd.to_numeric(df_eng['market_price'], errors='coerce').fillna(1000)
-        # Revenue per acre = yield (t/acre) * price (per quintal) * 10
-        revenue = yield_val * price * 10
-        df_eng['market_profitability_score'] = np.clip(revenue / 100000.0, 0, 1)
+    df["market_profitability_score"] = np.clip(
+        (df["expected_yield"] * df["market_price"] * 10) / 100000, 0, 1
+    )
 
-    logger.info(f"Feature engineering completed. New columns: {[c for c in df_eng.columns if c not in df.columns]}")
-    return df_eng
+    return df
 
 
-def prepare_features(
-    df: pd.DataFrame,
-    target_col: str = 'crop',
-    drop_cols: Optional[List[str]] = None
-) -> Tuple[pd.DataFrame, pd.Series]:
-    """
-    Separate features (X) and target (y).
+def encode_categorical_features(df: pd.DataFrame, encoders: Optional[Dict] = None) -> Tuple[pd.DataFrame, Dict]:
+    """Encode categorical features. If encoders provided, use them; else fit new ones."""
+    df = df.copy()
 
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input DataFrame
-    target_col : str, optional
-        Target column name, by default 'crop'
-    drop_cols : List[str], optional
-        Additional columns to drop
+    # Identify categorical columns (original + engineered)
+    cat_cols = [
+        "crop_category", "season", "district", "soil_type",
+        "irrigation_type", "demand_level", "previous_crop",
+        "rainfall_category", "temperature_category", "land_size_category", "soil_moisture_category"
+    ]
+    cat_cols = [c for c in cat_cols if c in df.columns]
 
-    Returns
-    -------
-    Tuple[pd.DataFrame, pd.Series]
-        Features X and target y
-    """
+    if encoders is None:
+        encoders = {}
+        for col in cat_cols:
+            le = LabelEncoder()
+            # Handle unseen values by adding "Unknown" class
+            values = df[col].fillna("Unknown").astype(str).unique().tolist()
+            if "Unknown" not in values:
+                values.append("Unknown")
+            le.fit(values)
+            df[col] = le.transform(df[col].fillna("Unknown").astype(str))
+            encoders[col] = le
+    else:
+        for col in cat_cols:
+            if col in encoders:
+                le = encoders[col]
+                # Transform with handling for unseen values
+                df[col] = df[col].fillna("Unknown").astype(str).apply(
+                    lambda x: le.transform([x])[0] if x in le.classes_ else le.transform(["Unknown"])[0]
+                )
+
+    return df, encoders
+
+
+def scale_numeric_features(df: pd.DataFrame, scaler: Optional[StandardScaler] = None,
+                          exclude_cols: Optional[List[str]] = None) -> Tuple[pd.DataFrame, StandardScaler]:
+    """Scale numeric features using StandardScaler."""
+    df = df.copy()
+
+    if exclude_cols is None:
+        exclude_cols = []
+
+    # Identify numeric columns (excluding target and already encoded)
+    numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+    numeric_cols = [c for c in numeric_cols if c not in exclude_cols]
+
+    if scaler is None:
+        scaler = StandardScaler()
+        df[numeric_cols] = scaler.fit_transform(df[numeric_cols])
+    else:
+        df[numeric_cols] = scaler.transform(df[numeric_cols])
+
+    return df, scaler
+
+
+def prepare_target(df: pd.DataFrame, target_col: str = "crop") -> Tuple[pd.DataFrame, LabelEncoder, np.ndarray]:
+    """Prepare target variable with LabelEncoder."""
+    df = df.copy()
+
     if target_col not in df.columns:
-        raise KeyError(f"Target column '{target_col}' not found. Available: {list(df.columns)}")
+        raise ValueError(f"Target column '{target_col}' not found")
 
-    if drop_cols is None:
-        drop_cols = [
-            'farm_id', 'timestamp', 'recommendation_score', 'suitability_score',
-            'yield_prediction_t_per_acre', 'soil_health_index', 'water_stress_index',
-            'disease_risk_index', 'data_quality_flag'
-        ]
+    le = LabelEncoder()
+    y = le.fit_transform(df[target_col].astype(str))
+    df["target_encoded"] = y
 
-    y = df[target_col].astype(str)
-    cols_to_drop = [target_col] + [c for c in drop_cols if c in df.columns]
-    X = df.drop(columns=cols_to_drop)
-
-    logger.info(f"Prepared features: X shape={X.shape}, y shape={y.shape}")
-    return X, y
+    return df, le, y
 
 
-def stratified_split(
-    X: Union[pd.DataFrame, np.ndarray],
-    y: Union[pd.Series, np.ndarray],
-    test_size: float = 0.15,
-    val_size: float = 0.15,
-    random_state: int = 42
-) -> Tuple:
+def drop_unused_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Drop columns not needed for ML."""
+    drop_cols = [
+        "crop_name", "recommended_crop", "recommendation_label",  # Target aliases
+        "crop",  # Original target column (string labels)
+        "village",  # Too many unique values, not useful
+        "state",    # Constant (Tamil Nadu)
+    ]
+    drop_cols = [c for c in drop_cols if c in df.columns]
+    return df.drop(columns=drop_cols)
+
+
+def full_transform_pipeline(df: pd.DataFrame,
+                           encoders: Optional[Dict] = None,
+                           scaler: Optional[StandardScaler] = None,
+                           target_col: str = "crop") -> Tuple[pd.DataFrame, Dict, StandardScaler, LabelEncoder, np.ndarray]:
     """
-    Perform stratified Train/Validation/Test split.
+    Complete transformation pipeline:
+    1. Standardize column names and values
+    2. Add lat/lon
+    3. Create features
+    4. Encode categorical
+    5. Prepare target
+    6. Scale numeric
+    """
+    df = df.copy()
 
-    Parameters
-    ----------
-    X : Features
-    y : Target
-    test_size : Proportion for test split
-    val_size : Proportion for validation split
-    random_state : Random seed
+    # 1. Standardize column names to lowercase snake_case
+    df.columns = [c.lower().strip().replace(" ", "_") for c in df.columns]
 
-    Returns
-    -------
-    Tuple: (X_train, X_val, X_test, y_train, y_val, y_test)
+    # 2. Ensure target column exists
+    if target_col not in df.columns and "crop_name" in df.columns:
+        df[target_col] = df["crop_name"]
+    if "recommendation_label" not in df.columns and "recommended_crop" in df.columns:
+        df["recommendation_label"] = df["recommended_crop"]
+
+    # 3. Standardize text columns
+    text_cols = ["crop_name", "crop_category", "season", "district",
+                 "soil_type", "irrigation_type", "demand_level", "previous_crop"]
+    for col in text_cols:
+        if col in df.columns:
+            df[col] = df[col].apply(standardize_text)
+
+    # 4. Standardize season
+    if "season" in df.columns:
+        df["season"] = df["season"].apply(standardize_season)
+
+    # 5. Add latitude/longitude
+    df = add_latitude_longitude(df)
+
+    # 6. Create engineered features
+    df = create_features(df)
+
+    # 7. Encode categorical features
+    df, encoders = encode_categorical_features(df, encoders)
+
+    # 8. Prepare target BEFORE scaling (to get label encoder)
+    df, label_encoder, y = prepare_target(df, target_col)
+
+    # 9. Drop unused columns (including original target column)
+    df = drop_unused_columns(df)
+
+    # 10. Scale numeric features (exclude target_encoded)
+    exclude_from_scaling = ["target_encoded"] + [c for c in df.columns if "encoded" in c.lower()]
+    df, scaler = scale_numeric_features(df, scaler, exclude_cols=exclude_from_scaling)
+
+    return df, encoders, scaler, label_encoder, y
+
+
+def split_data(df: pd.DataFrame, target_col: str = "target_encoded",
+               test_size: float = 0.15, val_size: float = 0.15,
+               random_state: int = 42) -> Tuple:
+    """Split data into train/val/test with stratification.
+
+    Handles classes with very few samples by using a custom approach:
+    - Classes with 1 sample: training only
+    - Classes with 2 samples: 1 train, 1 test (or train+val)
+    - Classes with >=3 samples: normal stratified split
+
+    Uses iterative stratification to ensure each split has minimum samples per class.
     """
     from sklearn.model_selection import train_test_split
+    import warnings
 
-    # First split out Test set
-    X_temp, X_test, y_temp, y_test = train_test_split(
-        X, y, test_size=test_size, random_state=random_state, stratify=y
-    )
+    X = df.drop(columns=[target_col])
+    y = df[target_col]
 
-    # Adjust val_size relative to remaining
-    relative_val_size = val_size / (1.0 - test_size)
+    # Get class counts
+    class_counts = y.value_counts()
+    n_classes = len(class_counts)
 
-    X_train, X_val, y_train, y_val = train_test_split(
-        X_temp, y_temp, test_size=relative_val_size,
-        random_state=random_state, stratify=y_temp
-    )
+    # Identify classes with too few samples for full stratification
+    # Need at least 3 samples per class for train/val/test (1 each)
+    min_for_full_stratify = 3
+    small_classes = class_counts[class_counts < min_for_full_stratify].index.tolist()
 
-    logger.info(f"Data split: Train={len(X_train)}, Val={len(X_val)}, Test={len(X_test)}")
+    if small_classes:
+        warnings.warn(
+            f"Classes with < {min_for_full_stratify} samples cannot be fully stratified: "
+            f"{small_classes}. These will be placed in training set only."
+        )
+
+    # Separate small classes (put all in training)
+    if small_classes:
+        small_mask = y.isin(small_classes)
+        X_small = X[small_mask]
+        y_small = y[small_mask]
+        X_main = X[~small_mask]
+        y_main = y[~small_mask]
+    else:
+        X_small = pd.DataFrame(columns=X.columns)
+        y_small = pd.Series(dtype=y.dtype)
+        X_main = X
+        y_main = y
+
+    # Split main data with stratification
+    if len(y_main) > 0:
+        main_class_counts = y_main.value_counts()
+        n_main_classes = len(main_class_counts)
+
+        # Ensure test_size provides at least 1 sample per class in test
+        min_test_samples = max(int(len(X_main) * test_size), n_main_classes)
+        actual_test_size = min(min_test_samples / len(X_main), 0.5)  # Cap at 50%
+
+        if actual_test_size > test_size:
+            warnings.warn(
+                f"test_size adjusted from {test_size:.2f} to {actual_test_size:.2f} "
+                f"for stratification ({n_main_classes} classes in main split)."
+            )
+
+        # First split: train+val vs test
+        X_temp, X_test, y_temp, y_test = train_test_split(
+            X_main, y_main, test_size=actual_test_size,
+            random_state=random_state, stratify=y_main
+        )
+
+        # For val split, ensure we have enough samples per class
+        val_class_counts = y_temp.value_counts()
+        min_val_samples = max(int(len(X_temp) * val_size), len(val_class_counts))
+        actual_val_size = min(min_val_samples / len(X_temp), 0.5)
+
+        if actual_val_size > val_size:
+            warnings.warn(
+                f"val_size adjusted from {val_size:.2f} to {actual_val_size:.2f} "
+                f"for stratification."
+            )
+
+        # Second split: train vs val
+        X_train, X_val, y_train, y_val = train_test_split(
+            X_temp, y_temp, test_size=actual_val_size,
+            random_state=random_state, stratify=y_temp
+        )
+    else:
+        # No main data to split
+        X_train = X_main.iloc[:0]
+        y_train = y_main.iloc[:0]
+        X_val = X_main.iloc[:0]
+        y_val = y_main.iloc[:0]
+        X_test = X_main.iloc[:0]
+        y_test = y_main.iloc[:0]
+
+    # Add small class samples to training set
+    if len(X_small) > 0:
+        X_train = pd.concat([X_train, X_small], ignore_index=True)
+        y_train = pd.concat([y_train, y_small], ignore_index=True)
+
     return X_train, X_val, X_test, y_train, y_val, y_test
 
 
-def get_preprocessing_pipeline(
-    X: pd.DataFrame,
-    scaler_type: str = 'standard'
-):
-    """
-    Build and return a fitted preprocessing pipeline.
+def save_preprocessor(encoders: Dict, scaler: StandardScaler, label_encoder: LabelEncoder,
+                     feature_names: List[str], output_dir: Path) -> None:
+    """Save fitted preprocessor components."""
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-    Parameters
-    ----------
-    X : pd.DataFrame
-        Training features
-    scaler_type : str
-        'standard' or 'minmax'
+    joblib.dump(encoders, output_dir / "encoders.joblib")
+    joblib.dump(scaler, output_dir / "scaler.joblib")
+    joblib.dump(label_encoder, output_dir / "label_encoder.joblib")
 
-    Returns
-    -------
-    tuple: (fitted_pipeline, label_encoder, numeric_features, categorical_features, feature_names_out)
-    """
-    from sklearn.compose import ColumnTransformer
-    from sklearn.impute import SimpleImputer
-    from sklearn.preprocessing import StandardScaler, MinMaxScaler, OneHotEncoder, LabelEncoder
-    from sklearn.pipeline import Pipeline
+    # Save feature names and metadata
+    metadata = {
+        "feature_names": feature_names,
+        "target_classes": label_encoder.classes_.tolist(),
+        "n_features": len(feature_names),
+        "n_classes": len(label_encoder.classes_),
+    }
+    with open(output_dir / "preprocessor_metadata.json", "w") as f:
+        json.dump(metadata, f, indent=2)
 
-    # Identify feature types
-    numeric_features = list(X.select_dtypes(include=['int64', 'float64', 'int32', 'float32']).columns)
-    categorical_features = list(X.select_dtypes(include=['object', 'string', 'category']).columns)
+    print(f"Preprocessor saved to: {output_dir}")
 
-    logger.info(f"Numeric features ({len(numeric_features)}): {numeric_features}")
-    logger.info(f"Categorical features ({len(categorical_features)}): {categorical_features}")
 
-    # Select scaler
-    scaler = StandardScaler() if scaler_type == 'standard' else MinMaxScaler()
+def load_preprocessor(input_dir: Path) -> Tuple[Dict, StandardScaler, LabelEncoder, List[str]]:
+    """Load fitted preprocessor components."""
+    encoders = joblib.load(input_dir / "encoders.joblib")
+    scaler = joblib.load(input_dir / "scaler.joblib")
+    label_encoder = joblib.load(input_dir / "label_encoder.joblib")
 
-    # Numeric pipeline
-    numeric_transformer = Pipeline([
-        ('imputer', SimpleImputer(strategy='median')),
-        ('scaler', scaler)
-    ])
+    with open(input_dir / "preprocessor_metadata.json") as f:
+        metadata = json.load(f)
 
-    # Categorical pipeline
-    categorical_transformer = Pipeline([
-        ('imputer', SimpleImputer(strategy='most_frequent')),
-        ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False))
-    ])
+    return encoders, scaler, label_encoder, metadata["feature_names"]
 
-    # ColumnTransformer
-    preprocessor = ColumnTransformer(
-        transformers=[
-            ('num', numeric_transformer, numeric_features),
-            ('cat', categorical_transformer, categorical_features)
-        ],
-        remainder='drop'
-    )
 
-    return preprocessor, numeric_features, categorical_features
+def save_feature_mapping(encoders: Dict, label_encoder: LabelEncoder,
+                        feature_names: List[str], output_path: Path) -> None:
+    """Save feature mapping documentation."""
+    mapping = {
+        "target_encoding": {str(cls): int(idx) for idx, cls in enumerate(label_encoder.classes_)},
+        "categorical_encodings": {
+            col: {str(cls): int(idx) for idx, cls in enumerate(le.classes_)}
+            for col, le in encoders.items()
+        },
+        "feature_names": feature_names,
+        "numeric_features": [f for f in feature_names if f not in encoders],
+        "categorical_features": list(encoders.keys()),
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w") as f:
+        json.dump(mapping, f, indent=2, default=str)
+    print(f"Feature mapping saved: {output_path}")
+
+
+if __name__ == "__main__":
+    # Test with current dataset
+    df = pd.read_csv("backend/ml/data/processed/tamil_nadu_filtered_dataset.csv")
+    df = df.rename(columns={"crop_name": "crop", "recommended_crop": "recommendation_label"})
+
+    print("Running full transform pipeline...")
+    df_transformed, encoders, scaler, label_encoder, y = full_transform_pipeline(df)
+
+    print(f"\nTransformed shape: {df_transformed.shape}")
+    print(f"Features: {list(df_transformed.columns)}")
+    print(f"Target classes: {label_encoder.classes_}")
+    print(f"Encoded target shape: {y.shape}")
+
+    # Split data
+    X_train, X_val, X_test, y_train, y_val, y_test = split_data(df_transformed)
+    print(f"\nTrain: {X_train.shape}, Val: {X_val.shape}, Test: {X_test.shape}")
+
+    # Save preprocessor
+    save_preprocessor(encoders, scaler, label_encoder,
+                     [c for c in df_transformed.columns if c != "target_encoded"],
+                     Path("backend/ml/data/models"))
+
+    # Save feature mapping
+    save_feature_mapping(encoders, label_encoder,
+                        [c for c in df_transformed.columns if c != "target_encoded"],
+                        Path("backend/ml/data/reports/feature_mapping.json"))

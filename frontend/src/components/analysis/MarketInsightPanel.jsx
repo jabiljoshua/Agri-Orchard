@@ -21,13 +21,13 @@ export default function MarketInsightPanel({ data }) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-xs">
+        <table className="w-full min-w-[480px] text-xs" aria-label={t('market.title')}>
           <thead>
             <tr className="text-left text-primary/60 border-b border-white/5">
-              <th className="pb-2 pr-2 font-semibold">{t('market.crop')}</th>
-              <th className="pb-2 px-2 font-semibold">{t('market.demand')}</th>
-              <th className="pb-2 px-2 font-semibold">{t('market.priceRange')}</th>
-              <th className="pb-2 pl-2 font-semibold">{t('market.trend')}</th>
+              <th scope="col" className="pb-2 pr-2 font-semibold">{t('market.crop')}</th>
+              <th scope="col" className="pb-2 px-2 font-semibold">{t('market.demand')}</th>
+              <th scope="col" className="pb-2 px-2 font-semibold">{t('market.priceRange')}</th>
+              <th scope="col" className="pb-2 pl-2 font-semibold">{t('market.trend')}</th>
             </tr>
           </thead>
           <tbody>

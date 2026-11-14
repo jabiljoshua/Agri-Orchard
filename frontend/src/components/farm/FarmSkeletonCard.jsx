@@ -1,6 +1,6 @@
 export default function FarmSkeletonCard() {
   return (
-    <div className="glass-card p-5">
+    <div className="glass-card p-4">
       <div className="skeleton h-5 w-2/3 rounded mb-3" />
       <div className="skeleton h-3 w-1/2 rounded mb-2" />
       <div className="skeleton h-3 w-1/3 rounded mb-2" />

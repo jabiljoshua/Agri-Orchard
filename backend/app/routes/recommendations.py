@@ -44,11 +44,14 @@ async def get_recommendations(req: RecommendationRequest, current_user: dict = D
             status_code=404,
             detail=f"Farm profile '{req.farm_id}' not found. Create it first via POST /farm-profile.",
         )
-    if not is_owner(current_user, doc.get("owner_id")):
+    if not is_owner(current_user, doc.get("owner_id"), doc.get("user_id")):
         raise HTTPException(status_code=403, detail="You do not have access to this farm profile")
     farm = get_farm(req.farm_id)
 
-    result = orchestrator.process(farm, season=req.season)
+    try:
+        result = orchestrator.process(farm, season=req.season)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     return result
 
 
@@ -65,5 +68,8 @@ async def get_recommendations_inline(req: InlineRecommendationRequest):
         notes=req.farm.notes,
         created_at=datetime.now(timezone.utc).isoformat(),
     )
-    result = orchestrator.process(farm, season=req.season)
+    try:
+        result = orchestrator.process(farm, season=req.season)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     return result

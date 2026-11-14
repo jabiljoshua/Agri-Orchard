@@ -7,11 +7,29 @@ from typing import List, Optional, Any, Dict
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
+from shared.config.tamil_nadu import (
+    canonical_district,
+    is_tamil_nadu_district,
+    is_tamil_nadu_state,
+    validate_tamil_nadu_location,
+)
+
 from ..database import farm_profiles_collection
 from ..deps import get_current_user
 from ..schemas.farm_profile import FarmProfile, FarmProfileCreate, FarmProfileUpdate, LocationInput, SoilProfile, IrrigationInfo, CropHistory
 
 router = APIRouter()
+
+
+def _is_tamil_nadu_doc(doc: dict) -> bool:
+    location = doc.get("location") if isinstance(doc.get("location"), dict) else {}
+    state = doc.get("state") or location.get("state")
+    if state and not is_tamil_nadu_state(state):
+        return False
+    district = doc.get("district") or location.get("district")
+    if district and not is_tamil_nadu_district(canonical_district(district)):
+        return False
+    return True
 
 
 def _now() -> str:
@@ -38,6 +56,8 @@ class LegacyLocationInput(BaseModel):
     latitude: Optional[str] = None
     longitude: Optional[str] = None
     pincode: Optional[str] = None
+    elevation_m: Optional[float] = Field(None, ge=0, le=9000)
+    agro_climatic_zone: Optional[str] = Field(None, max_length=120)
 
 
 class LegacySoilProfile(BaseModel):
@@ -85,6 +105,13 @@ class LegacyFarmProfileUpdate(BaseModel):
     notes: Optional[str] = None
 
 
+def _validate_legacy_location(location: LegacyLocationInput) -> None:
+    try:
+        validate_tamil_nadu_location(location.state, location.district)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 def _legacy_to_new(legacy: LegacyFarmProfileCreate, user_id: str) -> FarmProfile:
     """Convert legacy nested format to new flat FarmProfile."""
     loc = legacy.location
@@ -110,11 +137,13 @@ def _legacy_to_new(legacy: LegacyFarmProfileCreate, user_id: str) -> FarmProfile
         user_id=user_id,
         farm_name=legacy.farmer_name,
         village=loc.village,
-        district=loc.district,
-        state=loc.state,
+        district=canonical_district(loc.district),
+        state="Tamil Nadu",
         pincode=loc.pincode,
         latitude=lat,
         longitude=lon,
+        elevation_m=loc.elevation_m,
+        agro_climatic_zone=loc.agro_climatic_zone,
         area_acres=legacy.area_acres,
         soil_type=soil.soil_type,
         irrigation_type=irr.type,
@@ -155,11 +184,13 @@ def _legacy_update_to_dict(legacy: LegacyFarmProfileUpdate) -> dict:
                 pass
         update_data.update({
             "village": loc.village,
-            "district": loc.district,
-            "state": loc.state,
+            "district": canonical_district(loc.district),
+            "state": "Tamil Nadu",
             "pincode": loc.pincode,
             "latitude": lat,
             "longitude": lon,
+            "elevation_m": loc.elevation_m,
+            "agro_climatic_zone": loc.agro_climatic_zone,
             "location": LocationInput(**loc.model_dump()),
         })
     if legacy.soil is not None:
@@ -195,11 +226,16 @@ def get_farm(farm_id: str) -> Optional[FarmProfile]:
     return _doc_to_farm(doc)
 
 
-def is_owner(current_user: dict, owner_id: Optional[str]) -> bool:
-    """True if the current user owns the farm or is an admin."""
-    if not owner_id:
+def is_owner(current_user: dict, owner_id: Optional[str], user_id: Optional[str] = None) -> bool:
+    """True if the current user owns the farm or is an admin.
+
+    Farm documents created through the legacy route store ``owner_id`` while
+    the newer ``/farms`` route stores ``user_id``. Check both for compatibility.
+    """
+    owner_ids = {str(value) for value in (owner_id, user_id) if value}
+    if not owner_ids:
         return False
-    return str(current_user["_id"]) == str(owner_id) or current_user.get("role") == "Admin"
+    return str(current_user["_id"]) in owner_ids or current_user.get("role") == "Admin"
 
 
 def _can_access_or_404(current_user: dict, farm_id: str) -> dict:
@@ -207,7 +243,7 @@ def _can_access_or_404(current_user: dict, farm_id: str) -> dict:
     doc = get_farm_doc(farm_id)
     if not doc:
         raise HTTPException(status_code=404, detail=f"Farm profile '{farm_id}' not found")
-    if not is_owner(current_user, doc.get("owner_id")):
+    if not is_owner(current_user, doc.get("owner_id"), doc.get("user_id")):
         raise HTTPException(status_code=403, detail="You do not have access to this farm profile")
     return doc
 
@@ -216,12 +252,17 @@ def _can_access_or_404(current_user: dict, farm_id: str) -> dict:
 async def create_farm_profile(profile: LegacyFarmProfileCreate, current_user: dict = Depends(get_current_user)):
     """Create a new farm profile owned by the current user (legacy format)."""
     timestamp = _now()
-    farm = _legacy_to_new(profile, str(current_user["_id"]))
+    user_id = str(current_user["_id"])
+    _validate_legacy_location(profile.location)
+    col = farm_profiles_collection()
+    is_first_farm = col.count_documents({"$or": [{"user_id": user_id}, {"owner_id": user_id}]}) == 0
+    farm = _legacy_to_new(profile, user_id)
+    farm.is_active = is_first_farm
     farm.created_at = timestamp
     farm.updated_at = timestamp
     doc = farm.model_dump()
-    doc["owner_id"] = str(current_user["_id"])
-    farm_profiles_collection().insert_one(doc)
+    doc["owner_id"] = user_id
+    col.insert_one(doc)
     return farm
 
 
@@ -242,6 +283,9 @@ async def update_farm_profile(
     _can_access_or_404(current_user, farm_id)
     existing = get_farm(farm_id)
 
+    if update.location is not None:
+        _validate_legacy_location(update.location)
+
     update_data = _legacy_update_to_dict(update)
     update_data["updated_at"] = _now()
     
@@ -259,7 +303,7 @@ async def list_farm_profiles(current_user: dict = Depends(get_current_user)):
         docs = col.find().sort("created_at", 1)
     else:
         docs = col.find({"owner_id": str(current_user["_id"])}).sort("created_at", 1)
-    farms: List[FarmProfile] = [_doc_to_farm(d) for d in docs]
+    farms: List[FarmProfile] = [_doc_to_farm(d) for d in docs if _is_tamil_nadu_doc(d)]
     return {"count": len(farms), "profiles": farms}
 
 

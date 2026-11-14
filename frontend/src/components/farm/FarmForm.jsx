@@ -1,45 +1,17 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import DistrictSelect from '../location/DistrictSelect'
 import VillageSelect from '../location/VillageSelect'
 import SeasonSelect from '../common/SeasonSelect'
-import { getPincodeForLocation, getCoordinatesForLocation } from '../../services/locationService'
+import {
+  SUPPORTED_STATES,
+  TAMIL_NADU_STATE,
+  getPincodeForLocation,
+  getCoordinatesForLocation,
+} from '../../services/locationService'
 import { useLanguage } from '../../context/LanguageContext'
 import FarmMapSelector from './FarmMapSelector'
-
-const STATE_KEYS = [
-  { key: 'andhraPradesh', en: 'Andhra Pradesh' },
-  { key: 'arunachalPradesh', en: 'Arunachal Pradesh' },
-  { key: 'assam', en: 'Assam' },
-  { key: 'bihar', en: 'Bihar' },
-  { key: 'chhattisgarh', en: 'Chhattisgarh' },
-  { key: 'goa', en: 'Goa' },
-  { key: 'gujarat', en: 'Gujarat' },
-  { key: 'haryana', en: 'Haryana' },
-  { key: 'himachalPradesh', en: 'Himachal Pradesh' },
-  { key: 'jharkhand', en: 'Jharkhand' },
-  { key: 'karnataka', en: 'Karnataka' },
-  { key: 'kerala', en: 'Kerala' },
-  { key: 'madhyaPradesh', en: 'Madhya Pradesh' },
-  { key: 'maharashtra', en: 'Maharashtra' },
-  { key: 'manipur', en: 'Manipur' },
-  { key: 'meghalaya', en: 'Meghalaya' },
-  { key: 'mizoram', en: 'Mizoram' },
-  { key: 'nagaland', en: 'Nagaland' },
-  { key: 'odisha', en: 'Odisha' },
-  { key: 'punjab', en: 'Punjab' },
-  { key: 'rajasthan', en: 'Rajasthan' },
-  { key: 'sikkim', en: 'Sikkim' },
-  { key: 'tamilNadu', en: 'Tamil Nadu' },
-  { key: 'telangana', en: 'Telangana' },
-  { key: 'tripura', en: 'Tripura' },
-  { key: 'uttarPradesh', en: 'Uttar Pradesh' },
-  { key: 'uttarakhand', en: 'Uttarakhand' },
-  { key: 'westBengal', en: 'West Bengal' },
-  { key: 'delhi', en: 'Delhi' },
-  { key: 'jammuKashmir', en: 'Jammu & Kashmir' },
-  { key: 'ladakh', en: 'Ladakh' },
-]
+import { validatePolygon, convertAreaUnits } from '../../utils/measurementUtils'
 
 const SOIL_TYPES = ['alluvial', 'black', 'red', 'laterite', 'sandy', 'loamy', 'clay', 'sandy_loam', 'clay_loam']
 const IRRIGATION_TYPES = ['drip', 'sprinkler', 'flood', 'rainfed', 'furrow']
@@ -54,12 +26,17 @@ const INITIAL = {
   farm_name: '',
   village: '',
   district: '',
-  state: '',
+  state: TAMIL_NADU_STATE,
   pincode: '',
   latitude: '',
   longitude: '',
   land_area: '',
   area_unit: 'acres',
+  area_square_meters: null,
+  area_acres: null,
+  area_hectares: null,
+  perimeter_meters: null,
+  perimeter: null,
   soil_type: '',
   irrigation_type: '',
   water_source: '',
@@ -67,7 +44,6 @@ const INITIAL = {
   preferred_season: '',
   notes: '',
   polygon_coordinates: null,
-  perimeter: null,
 }
 
 export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
@@ -75,6 +51,11 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
   const [form, setForm] = useState(INITIAL)
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
+  const formRef = useRef(null)
+
+  const fieldId = (field) => `farm-${field}`
+  const errorId = (field) => `farm-${field}-error`
+  const fieldError = (field) => (errors[field] && touched[field] ? errors[field] : '')
 
   useEffect(() => {
     if (initialData) {
@@ -82,12 +63,22 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
         farm_name: initialData.farm_name || initialData.name || '',
         village: initialData.village || '',
         district: initialData.district || '',
-        state: initialData.state || '',
+        state: TAMIL_NADU_STATE,
         pincode: initialData.pincode || '',
-        latitude: initialData.latitude || '',
-        longitude: initialData.longitude || '',
-        land_area: initialData.land_area || '',
+        latitude: initialData.latitude != null ? String(initialData.latitude) : '',
+        longitude: initialData.longitude != null ? String(initialData.longitude) : '',
+        land_area:
+          initialData.land_area != null
+            ? String(initialData.land_area)
+            : initialData.area_acres != null
+            ? String(initialData.area_acres)
+            : '',
         area_unit: initialData.area_unit || 'acres',
+        area_square_meters: initialData.area_square_meters || null,
+        area_acres: initialData.area_acres || null,
+        area_hectares: initialData.area_hectares || null,
+        perimeter_meters: initialData.perimeter_meters || initialData.perimeter || null,
+        perimeter: initialData.perimeter_meters || initialData.perimeter || null,
         soil_type: initialData.soil_type || '',
         irrigation_type: initialData.irrigation_type || '',
         water_source: initialData.water_source || '',
@@ -95,7 +86,6 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
         preferred_season: initialData.preferred_season || '',
         notes: initialData.notes || '',
         polygon_coordinates: initialData.polygon_coordinates || null,
-        perimeter: initialData.perimeter || null,
       })
     } else {
       setForm(INITIAL)
@@ -212,6 +202,15 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       }
     })
 
+    // Validate polygon coordinates if provided: must have at least 3 points
+    if (form.polygon_coordinates && form.polygon_coordinates.length > 0) {
+      const polyValidation = validatePolygon(form.polygon_coordinates)
+      if (!polyValidation.isValid) {
+        valid = false
+        newErrors.polygon = polyValidation.error
+      }
+    }
+
     setErrors(newErrors)
     setTouched(fields.reduce((acc, f) => ({ ...acc, [f]: true }), {}))
     return valid
@@ -219,7 +218,25 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!validate()) return
+    if (!validate()) {
+      requestAnimationFrame(() => {
+        formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
+      })
+      return
+    }
+
+    // Convert land_area to backend fields based on area_unit and convertAreaUnits
+    const landArea = parseFloat(form.land_area)
+    const converted = convertAreaUnits(landArea, form.area_unit)
+
+    const area_acres = form.area_acres != null ? parseFloat(form.area_acres) : converted.acres
+    const area_hectares = form.area_hectares != null ? parseFloat(form.area_hectares) : converted.hectares
+    const area_square_meters = form.area_square_meters != null ? parseFloat(form.area_square_meters) : converted.sq_m
+    const perimeter_meters = form.perimeter_meters != null
+      ? parseFloat(form.perimeter_meters)
+      : form.perimeter != null
+      ? parseFloat(form.perimeter)
+      : null
 
     const payload = {
       farm_name: form.farm_name.trim() || null,
@@ -229,8 +246,10 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       pincode: form.pincode || null,
       latitude: form.latitude ? parseFloat(form.latitude) : null,
       longitude: form.longitude ? parseFloat(form.longitude) : null,
-      land_area: parseFloat(form.land_area),
-      area_unit: form.area_unit,
+      area_acres,
+      area_hectares,
+      area_square_meters,
+      perimeter_meters,
       soil_type: form.soil_type,
       irrigation_type: form.irrigation_type,
       water_source: form.water_source || null,
@@ -238,7 +257,6 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       preferred_season: form.preferred_season,
       notes: form.notes?.trim() || null,
       polygon_coordinates: form.polygon_coordinates,
-      perimeter: form.perimeter ? parseFloat(form.perimeter) : null,
     }
 
     onSubmit(payload)
@@ -272,32 +290,36 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      <Section title={t('farmProfile.farmName')}>
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6" noValidate>
+      <Section title={t('farmProfile.farmName')} htmlFor={fieldId('farm_name')}>
         <input
+          id={fieldId('farm_name')}
           type="text"
           placeholder="e.g., Green Valley Farm"
           value={form.farm_name}
           onChange={(e) => update('farm_name', e.target.value)}
           onBlur={() => blur('farm_name')}
-          className={`input-field ${errors.farm_name && touched.farm_name ? 'border-rose-500/80' : ''}`}
+          aria-invalid={fieldError('farm_name') ? 'true' : undefined}
+          aria-describedby={fieldError('farm_name') ? errorId('farm_name') : undefined}
+          className={`input-field ${fieldError('farm_name') ? 'border-rose-500/80' : ''}`}
         />
-        {errors.farm_name && touched.farm_name && <Err msg={errors.farm_name} />}
+        {fieldError('farm_name') && <Err id={errorId('farm_name')} msg={fieldError('farm_name')} />}
       </Section>
 
       <Section title={t('farmForm.location')}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+            <label htmlFor={fieldId('country')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
               {t('farmForm.country')}
             </label>
-            <input type="text" value="India" disabled className="input-field opacity-50" />
+            <input id={fieldId('country')} type="text" value="India" disabled className="input-field opacity-50" />
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+            <label htmlFor={fieldId('state')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
               {t('farmForm.state')} <span className="text-rose-400">*</span>
             </label>
             <select
+              id={fieldId('state')}
               value={form.state}
               onChange={(e) => {
                 update('state', e.target.value)
@@ -305,73 +327,86 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
                 update('village', '')
               }}
               onBlur={() => blur('state')}
-              className={`input-field ${errors.state && touched.state ? 'border-rose-500/80' : ''}`}
+              aria-invalid={fieldError('state') ? 'true' : undefined}
+              aria-describedby={fieldError('state') ? errorId('state') : undefined}
+              className={`input-field ${fieldError('state') ? 'border-rose-500/80' : ''}`}
             >
               <option value="">{t('farmForm.selectState')}</option>
-              {STATE_KEYS.map((s) => (
-                <option key={s.key} value={s.en}>{t(`stateNames.${s.key}`)}</option>
+              {SUPPORTED_STATES.map((stateName) => (
+                <option key={stateName} value={stateName}>{stateName}</option>
               ))}
             </select>
-            {errors.state && touched.state && <Err msg={errors.state} />}
+            {fieldError('state') && <Err id={errorId('state')} msg={fieldError('state')} />}
           </div>
           <DistrictSelect
+            id={fieldId('district')}
             state={form.state}
             value={form.district}
             onChange={handleDistrictChange}
-            error={errors.district && touched.district ? errors.district : ''}
+            error={fieldError('district')}
             required={true}
           />
           <VillageSelect
+            id={fieldId('village')}
             district={form.district}
             state={form.state}
             value={form.village}
             onChange={handleVillageChange}
-            error={errors.village && touched.village ? errors.village : ''}
+            error={fieldError('village')}
             required={false}
           />
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+            <label htmlFor={fieldId('pincode')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
               {t('farmForm.pincode')} <span className="text-rose-400">*</span>
             </label>
             <input
+              id={fieldId('pincode')}
               type="text"
               placeholder="e.g., 411001"
               value={form.pincode}
               onChange={(e) => update('pincode', e.target.value)}
               onBlur={() => blur('pincode')}
-              className={`input-field ${errors.pincode && touched.pincode ? 'border-rose-500/80' : ''}`}
+              aria-invalid={fieldError('pincode') ? 'true' : undefined}
+              aria-describedby={fieldError('pincode') ? errorId('pincode') : undefined}
+              className={`input-field ${fieldError('pincode') ? 'border-rose-500/80' : ''}`}
               maxLength={6}
             />
-            {errors.pincode && touched.pincode && <Err msg={errors.pincode} />}
+            {fieldError('pincode') && <Err id={errorId('pincode')} msg={fieldError('pincode')} />}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+              <label htmlFor={fieldId('latitude')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
                 {t('farmForm.latitude')} <span className="text-muted/50">({t('farmForm.optional')})</span>
               </label>
               <input
+                id={fieldId('latitude')}
                 type="text"
                 placeholder="e.g., 12.9716"
                 value={form.latitude}
                 onChange={(e) => update('latitude', e.target.value)}
                 onBlur={() => blur('latitude')}
-                className={`input-field ${errors.latitude && touched.latitude ? 'border-rose-500/80' : ''}`}
+                aria-invalid={fieldError('latitude') ? 'true' : undefined}
+                aria-describedby={fieldError('latitude') ? errorId('latitude') : undefined}
+                className={`input-field ${fieldError('latitude') ? 'border-rose-500/80' : ''}`}
               />
-              {errors.latitude && touched.latitude && <Err msg={errors.latitude} />}
+              {fieldError('latitude') && <Err id={errorId('latitude')} msg={fieldError('latitude')} />}
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+              <label htmlFor={fieldId('longitude')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
                 {t('farmForm.longitude')} <span className="text-muted/50">({t('farmForm.optional')})</span>
               </label>
               <input
+                id={fieldId('longitude')}
                 type="text"
                 placeholder="e.g., 77.5946"
                 value={form.longitude}
                 onChange={(e) => update('longitude', e.target.value)}
                 onBlur={() => blur('longitude')}
-                className={`input-field ${errors.longitude && touched.longitude ? 'border-rose-500/80' : ''}`}
+                aria-invalid={fieldError('longitude') ? 'true' : undefined}
+                aria-describedby={fieldError('longitude') ? errorId('longitude') : undefined}
+                className={`input-field ${fieldError('longitude') ? 'border-rose-500/80' : ''}`}
               />
-              {errors.longitude && touched.longitude && <Err msg={errors.longitude} />}
+              {fieldError('longitude') && <Err id={errorId('longitude')} msg={fieldError('longitude')} />}
             </div>
           </div>
         </div>
@@ -382,21 +417,37 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
           land_area={form.land_area}
           area_unit={form.area_unit}
           polygon_coordinates={form.polygon_coordinates}
+          area_square_meters={form.area_square_meters}
+          area_acres={form.area_acres}
+          area_hectares={form.area_hectares}
+          perimeter_meters={form.perimeter_meters}
           perimeter={form.perimeter}
           onMapDataChange={(data) => {
-            Object.keys(data).forEach(key => update(key, data[key]))
+            setForm((prev) => ({
+              ...prev,
+              ...data,
+            }))
+            setErrors((prev) => ({
+              ...prev,
+              latitude: '',
+              longitude: '',
+              land_area: '',
+              polygon: '',
+            }))
           }}
           disabled={loading}
         />
+        {errors.polygon && <Err msg={errors.polygon} />}
       </Section>
 
       <Section title={t('farmForm.farmDetails')}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+            <label htmlFor={fieldId('land_area')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
               {t('farmProfile.landArea')} <span className="text-rose-400">*</span>
             </label>
             <input
+              id={fieldId('land_area')}
               type="number"
               step="0.01"
               min="0.01"
@@ -404,15 +455,18 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
               value={form.land_area}
               onChange={(e) => update('land_area', e.target.value)}
               onBlur={() => blur('land_area')}
-              className={`input-field ${errors.land_area && touched.land_area ? 'border-rose-500/80' : ''}`}
+              aria-invalid={fieldError('land_area') ? 'true' : undefined}
+              aria-describedby={fieldError('land_area') ? errorId('land_area') : undefined}
+              className={`input-field ${fieldError('land_area') ? 'border-rose-500/80' : ''}`}
             />
-            {errors.land_area && touched.land_area && <Err msg={errors.land_area} />}
+            {fieldError('land_area') && <Err id={errorId('land_area')} msg={fieldError('land_area')} />}
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+            <label htmlFor={fieldId('area_unit')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
               {t('farmProfile.areaUnit')} <span className="text-rose-400">*</span>
             </label>
             <select
+              id={fieldId('area_unit')}
               value={form.area_unit}
               onChange={(e) => update('area_unit', e.target.value)}
               className="input-field"
@@ -428,21 +482,24 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       <Section title={t('farmForm.soilParams')}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+            <label htmlFor={fieldId('soil_type')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
               {t('farmForm.soilType')} <span className="text-rose-400">*</span>
             </label>
             <select
+              id={fieldId('soil_type')}
               value={form.soil_type}
               onChange={(e) => update('soil_type', e.target.value)}
               onBlur={() => blur('soil_type')}
-              className={`input-field ${errors.soil_type && touched.soil_type ? 'border-rose-500/80' : ''}`}
+              aria-invalid={fieldError('soil_type') ? 'true' : undefined}
+              aria-describedby={fieldError('soil_type') ? errorId('soil_type') : undefined}
+              className={`input-field ${fieldError('soil_type') ? 'border-rose-500/80' : ''}`}
             >
               <option value="">{t('farmForm.selectType')}</option>
               {SOIL_TYPES.map((ty) => (
                 <option key={ty} value={ty}>{t(`soilType.${ty}`)}</option>
               ))}
             </select>
-            {errors.soil_type && touched.soil_type && <Err msg={errors.soil_type} />}
+            {fieldError('soil_type') && <Err id={errorId('soil_type')} msg={fieldError('soil_type')} />}
           </div>
         </div>
       </Section>
@@ -450,27 +507,31 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       <Section title={t('farmForm.irrigation')}>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+            <label htmlFor={fieldId('irrigation_type')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
               {t('farmForm.type')} <span className="text-rose-400">*</span>
             </label>
             <select
+              id={fieldId('irrigation_type')}
               value={form.irrigation_type}
               onChange={(e) => update('irrigation_type', e.target.value)}
               onBlur={() => blur('irrigation_type')}
-              className={`input-field ${errors.irrigation_type && touched.irrigation_type ? 'border-rose-500/80' : ''}`}
+              aria-invalid={fieldError('irrigation_type') ? 'true' : undefined}
+              aria-describedby={fieldError('irrigation_type') ? errorId('irrigation_type') : undefined}
+              className={`input-field ${fieldError('irrigation_type') ? 'border-rose-500/80' : ''}`}
             >
               <option value="">{t('farmForm.selectType')}</option>
               {IRRIGATION_TYPES.map((ty) => (
                 <option key={ty} value={ty}>{t(`irrigationType.${ty}`)}</option>
               ))}
             </select>
-            {errors.irrigation_type && touched.irrigation_type && <Err msg={errors.irrigation_type} />}
+            {fieldError('irrigation_type') && <Err id={errorId('irrigation_type')} msg={fieldError('irrigation_type')} />}
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+            <label htmlFor={fieldId('water_source')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
               {t('farmForm.waterSource')}
             </label>
             <select
+              id={fieldId('water_source')}
               value={form.water_source}
               onChange={(e) => update('water_source', e.target.value)}
               className="input-field"
@@ -484,8 +545,9 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
         </div>
       </Section>
 
-      <Section title={t('farmProfile.previousCrop')}>
+      <Section title={t('farmProfile.previousCrop')} htmlFor={fieldId('previous_crop')}>
         <input
+          id={fieldId('previous_crop')}
           type="text"
           placeholder="e.g., Paddy, Sugarcane"
           value={form.previous_crop}
@@ -496,17 +558,18 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
 
       <Section title={t('farmProfile.preferredSeason')}>
         <SeasonSelect
+          id={fieldId('preferred_season')}
           value={form.preferred_season}
           onChange={(val) => update('preferred_season', val)}
-          error={errors.preferred_season && touched.preferred_season ? errors.preferred_season : ''}
+          error={fieldError('preferred_season')}
           required={true}
-          selectClass={`input-field ${errors.preferred_season && touched.preferred_season ? 'border-rose-500/80' : ''}`}
+          selectClass={`input-field ${fieldError('preferred_season') ? 'border-rose-500/80' : ''}`}
         />
-        {errors.preferred_season && touched.preferred_season && <Err msg={errors.preferred_season} />}
       </Section>
 
-      <Section title={t('farmProfile.notes')}>
+      <Section title={t('farmProfile.notes')} htmlFor={fieldId('notes')}>
         <textarea
+          id={fieldId('notes')}
           rows={3}
           placeholder="Any additional notes about your farm..."
           value={form.notes}
@@ -516,7 +579,7 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       </Section>
 
       {Object.keys(errors).some((k) => errors[k] && touched[k]) && (
-        <div className="p-3 rounded-xl bg-terracotta-500/10 border border-terracotta-500/20 text-xs text-terracotta-400">
+        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400" role="alert">
           {t('farmForm.fixFields')}
         </div>
       )}
@@ -537,7 +600,7 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
             onClick={onCancel}
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.98 }}
-            className="flex-1 px-6 py-3 rounded-xl font-semibold text-sm text-muted/80 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+            className="app-inset app-hover flex-1 px-6 py-3 rounded-xl font-semibold text-sm text-muted/80 transition-colors"
           >
             {t('landForm.cancel')}
           </motion.button>
@@ -547,15 +610,17 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
   )
 }
 
-function Section({ title, children }) {
+function Section({ title, htmlFor, children }) {
+  const Title = htmlFor ? 'label' : 'div'
+  const titleProps = htmlFor ? { htmlFor } : {}
   return (
     <div>
-      <div className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-2">{title}</div>
+      <Title {...titleProps} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-2 block">{title}</Title>
       {children}
     </div>
   )
 }
 
-function Err({ msg }) {
-  return <div className="text-[10px] text-terracotta-400 mt-0.5">{msg}</div>
+function Err({ id, msg }) {
+  return <div id={id} role="alert" className="text-[10px] text-red-400 mt-0.5">{msg}</div>
 }

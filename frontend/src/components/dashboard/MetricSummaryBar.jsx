@@ -22,9 +22,9 @@ export default function MetricSummaryBar({ recommendations, climateData, marketD
   const humidity = climateData?.current?.humidity ?? '—'
   const topDemand = marketData?.top_recommended?.length ? marketData.top_recommended[0] : null
 
-  const suitColor = avgSuitability >= 75 ? 'from-green-600/30 to-green-800/20' : avgSuitability >= 50 ? 'from-gold-600/30 to-gold-800/20' : 'from-terracotta-600/30 to-terracotta-800/20'
-  const suitText = avgSuitability >= 75 ? 'text-green-400' : avgSuitability >= 50 ? 'text-gold-400' : 'text-terracotta-400'
-  const suitGlow = avgSuitability >= 75 ? '0 0 20px rgba(82, 183, 136, 0.2)' : avgSuitability >= 50 ? '0 0 20px rgba(201, 154, 20, 0.2)' : '0 0 20px rgba(212, 80, 31, 0.2)'
+  const suitColor = avgSuitability >= 75 ? 'from-green-600/30 to-green-800/20' : avgSuitability >= 50 ? 'from-amber-600/30 to-amber-800/20' : 'from-red-600/30 to-red-800/20'
+  const suitText = avgSuitability >= 75 ? 'text-green-400' : avgSuitability >= 50 ? 'text-amber-400' : 'text-red-400'
+  const suitGlow = avgSuitability >= 75 ? '0 0 20px rgba(82, 183, 136, 0.2)' : avgSuitability >= 50 ? '0 0 20px rgba(245, 158, 11, 0.2)' : '0 0 20px rgba(239, 68, 68, 0.2)'
 
   const metrics = [
     {

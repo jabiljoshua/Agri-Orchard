@@ -1,43 +1,64 @@
-import { area, length, centroid, polygon } from '@turf/turf'
+import {
+  normalizePoints,
+  pointsToCoordinates,
+  coordinatesToPoints,
+  validatePolygon,
+  calculateArea,
+  calculatePerimeter,
+  calculateCenter,
+  convertAreaUnits,
+  convertDistanceUnits,
+  getPolygonMeasurements,
+} from './measurementUtils'
 
+export {
+  normalizePoints,
+  pointsToCoordinates,
+  coordinatesToPoints,
+  validatePolygon,
+  calculateArea,
+  calculatePerimeter,
+  calculateCenter,
+  convertAreaUnits,
+  convertDistanceUnits,
+  getPolygonMeasurements,
+}
+
+// Backward-compatible wrappers for existing code
 export function polygonAreaM2(coords) {
-  if (!coords || coords.length < 3) return 0
-  const poly = polygon([coords.map(([lat, lng]) => [lng, lat])])
-  return area(poly)
+  return calculateArea(coords)
 }
 
 export function polygonPerimeterM(coords) {
-  if (!coords || coords.length < 3) return 0
-  const poly = polygon([coords.map(([lat, lng]) => [lng, lat])])
-  return length(poly, { units: 'meters' }) * 1000
+  return calculatePerimeter(coords)
 }
 
 export function polygonCentroid(coords) {
-  if (!coords || coords.length < 3) return [0, 0]
-  const poly = polygon([coords.map(([lat, lng]) => [lng, lat])])
-  const cent = centroid(poly)
-  return [cent.geometry.coordinates[1], cent.geometry.coordinates[0]]
+  const center = calculateCenter(coords)
+  return center ? [center.lat, center.lng] : [0, 0]
 }
 
 export function formatArea(areaM2) {
+  const conv = convertAreaUnits(areaM2, 'sq_m')
   return {
-    sqm: Math.round(areaM2),
-    acres: Number((areaM2 / 4046.86).toFixed(4)),
-    hectares: Number((areaM2 / 10000).toFixed(4)),
+    sqm: Math.round(conv.sq_m),
+    acres: conv.acres,
+    hectares: conv.hectares,
   }
 }
 
 export function formatPerimeter(perimeterM) {
+  const conv = convertDistanceUnits(perimeterM)
   return {
-    meters: Math.round(perimeterM),
-    kilometers: Number((perimeterM / 1000).toFixed(3)),
+    meters: Math.round(conv.meters),
+    kilometers: conv.kilometers,
   }
 }
 
 export function coordsToLatLngs(coords) {
-  return coords.map(([lat, lng]) => ({ lat, lng }))
+  return coordinatesToPoints(coords)
 }
 
 export function latLngsToCoords(points) {
-  return points.map(p => [p.lat, p.lng])
+  return pointsToCoordinates(points)
 }

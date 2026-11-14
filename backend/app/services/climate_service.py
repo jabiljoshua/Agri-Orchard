@@ -8,6 +8,8 @@ import math
 from datetime import datetime, timedelta
 from typing import Optional
 
+from shared.config.tamil_nadu import TAMIL_NADU_STATE
+
 
 def _seed_from_coords(lat: float, lon: float) -> float:
     """Deterministic seed from coordinates for consistent mock data."""
@@ -121,7 +123,14 @@ def get_climate_summary(lat: float, lon: float) -> dict:
     alert_text = " | ".join(alerts) if alerts else "No extreme weather expected"
 
     return {
-        "location": {"lat": lat, "lon": lon, "village": None, "district": None, "state": None, "pincode": None},
+        "location": {
+            "lat": lat,
+            "lon": lon,
+            "village": None,
+            "district": None,
+            "state": TAMIL_NADU_STATE,
+            "pincode": None,
+        },
         "current": current,
         "forecast_7day": forecast,
         "trend": trend,

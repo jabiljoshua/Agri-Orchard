@@ -17,6 +17,7 @@ os.environ["MONGODB_DB"] = "agriorchard_test"
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.config import settings  # noqa: E402
 from app.database import close_connection, get_database  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -57,3 +58,24 @@ def register_user(client, email, name="Test Farmer"):
 
 def auth_headers(token):
     return {"Authorization": f"Bearer {token}"}
+
+
+def login_user(client, email, password):
+    """Helper — log in an existing user and return the token + user payload."""
+    resp = client.post(
+        "/api/auth/login",
+        json={"email": email, "password": password},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    return body["access_token"], body["user"]
+
+
+def admin_auth_headers(client):
+    """Helper — authenticate as the seeded demo admin."""
+    token, _ = login_user(
+        client,
+        settings.DEMO_ADMIN_EMAIL,
+        settings.DEMO_ADMIN_PASSWORD,
+    )
+    return auth_headers(token)

@@ -53,7 +53,7 @@ export default function Profile() {
           </button>
           <button
             onClick={() => { logout(); navigate('/') }}
-            className="flex-1 justify-center px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest bg-terracotta-500/10 text-terracotta-400 border border-terracotta-500/20 hover:bg-terracotta-500/20 transition-all duration-200"
+            className="flex-1 justify-center px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all duration-200"
           >
             {t('profile.logOut')}
           </button>

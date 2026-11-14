@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useId, useState, useEffect } from 'react'
 import { fetchVillages } from '../../services/locationService'
 import { useLanguage } from '../../context/LanguageContext'
 
@@ -13,8 +13,12 @@ export default function VillageSelect({
   className = '',
   labelClass = 'text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block',
   selectClass = 'input-field',
+  id,
 }) {
   const { t } = useLanguage()
+  const generatedId = useId()
+  const selectId = id || `village-${generatedId}`
+  const errorId = `${selectId}-error`
   const [villages, setVillages] = useState([])
   const [loading, setLoading] = useState(false)
 
@@ -45,18 +49,21 @@ export default function VillageSelect({
 
   return (
     <div className={className}>
-      <label className={labelClass}>
+      <label htmlFor={selectId} className={labelClass}>
         {t('loc.village')} {required && '*'}
       </label>
       <select
+        id={selectId}
         value={value}
         disabled={isDisabled}
         onChange={(e) => onChange(e.target.value)}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error ? errorId : undefined}
         className={`${selectClass} ${error ? 'border-rose-500/80' : ''} ${
           isDisabled ? 'opacity-50 cursor-not-allowed' : ''
         }`}
       >
-        <option value="" className="bg-slate-900 text-slate-400">
+        <option value="" className="bg-[color:var(--surface-inset)] text-muted">
           {!district
             ? t('loc.selectDistrictFirst')
             : loading
@@ -64,12 +71,12 @@ export default function VillageSelect({
             : t('loc.selectVillage')}
         </option>
         {villages.map((v) => (
-          <option key={v} value={v} className="bg-slate-900 text-slate-100">
+          <option key={v} value={v} className="bg-[color:var(--surface-inset)] text-primary">
             {v}
           </option>
         ))}
       </select>
-      {error && <p className="mt-1 text-[10px] text-rose-400 font-medium">{error}</p>}
+      {error && <p id={errorId} role="alert" className="mt-1 text-[10px] text-rose-400 font-medium">{error}</p>}
     </div>
   )
 }

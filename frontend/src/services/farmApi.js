@@ -24,3 +24,13 @@ export async function deleteFarm(farmId) {
   const { data: res } = await api.delete(`/farms/${farmId}`)
   return res
 }
+
+export async function activateFarm(farmId) {
+  const { data: res } = await api.post(`/farms/${farmId}/activate`)
+  return res
+}
+
+export async function getDashboardState() {
+  const { data: res } = await api.get('/dashboard')
+  return res
+}

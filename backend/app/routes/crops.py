@@ -2,9 +2,14 @@
 
 from datetime import timedelta
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 
-from shared.config.crop_data import CROPS, CATEGORY_META, INDIAN_STATES, SOIL_TYPES
+from shared.config.crop_data import CROPS, CATEGORY_META, SOIL_TYPES
+from shared.config.tamil_nadu import (
+    TAMIL_NADU_STATE,
+    is_in_tamil_nadu_bounds,
+    validate_tamil_nadu_location,
+)
 from shared.schemas.crop_recommendation import (
     RecommendRequest,
     RecommendResponse,
@@ -24,9 +29,18 @@ from ..services.explanation_service import generate_advice
 router = APIRouter()
 
 
+def _validated_location(location):
+    try:
+        return validate_tamil_nadu_location(location.state, location.district)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 @router.post("/crops/recommend")
 async def get_crop_recommendations(req: RecommendRequest):
     """Get top-N crop recommendations based on land location and conditions."""
+    state, district = _validated_location(req.location)
+
     land = {}
     if req.land:
         if req.land.soil_type:
@@ -45,8 +59,10 @@ async def get_crop_recommendations(req: RecommendRequest):
         if req.climate.rainfall_mm is not None:
             climate["rainfall_mm"] = req.climate.rainfall_mm
 
-    _lat = req.location.lat if req.location.lat is not None else 20.5937
-    _lon = req.location.lon if req.location.lon is not None else 78.9629
+    _lat = req.location.lat if req.location.lat is not None else 11.1271
+    _lon = req.location.lon if req.location.lon is not None else 78.6569
+    if not is_in_tamil_nadu_bounds(_lat, _lon):
+        raise HTTPException(status_code=400, detail="Coordinates must be within Tamil Nadu")
 
     result = recommend_crops(
         lat=_lat,
@@ -55,6 +71,8 @@ async def get_crop_recommendations(req: RecommendRequest):
         land_conditions=land,
         climate_info=climate,
         top_n=req.top_n,
+        elevation_m=req.location.elevation_m,
+        agro_climatic_zone=req.location.agro_climatic_zone,
     )
 
     if "meta" not in result or not isinstance(result["meta"], dict):
@@ -65,8 +83,8 @@ async def get_crop_recommendations(req: RecommendRequest):
         "lat": _lat,
         "lon": _lon,
         "village": req.location.village,
-        "district": req.location.district,
-        "state": req.location.state,
+        "district": district,
+        "state": state,
         "pincode": req.location.pincode,
     }
 
@@ -76,6 +94,8 @@ async def get_crop_recommendations(req: RecommendRequest):
 @router.post("/crops/suitability")
 async def get_crop_suitability(req: SuitabilityRequest):
     """Get suitability score for a specific crop at a location."""
+    _validated_location(req.location)
+
     land = {}
     if req.land:
         if req.land.soil_type:
@@ -94,8 +114,10 @@ async def get_crop_suitability(req: SuitabilityRequest):
         if req.climate.rainfall_mm is not None:
             climate["rainfall_mm"] = req.climate.rainfall_mm
 
-    _lat = req.location.lat if req.location.lat is not None else 20.5937
-    _lon = req.location.lon if req.location.lon is not None else 78.9629
+    _lat = req.location.lat if req.location.lat is not None else 11.1271
+    _lon = req.location.lon if req.location.lon is not None else 78.6569
+    if not is_in_tamil_nadu_bounds(_lat, _lon):
+        raise HTTPException(status_code=400, detail="Coordinates must be within Tamil Nadu")
 
     result = get_single_crop_suitability(
         crop_id=req.crop_id,
@@ -103,6 +125,8 @@ async def get_crop_suitability(req: SuitabilityRequest):
         lon=_lon,
         land_conditions=land,
         climate_info=climate,
+        elevation_m=req.location.elevation_m,
+        agro_climatic_zone=req.location.agro_climatic_zone,
     )
 
     if result is None:
@@ -116,7 +140,9 @@ async def get_climate(
     lat: float = Query(..., ge=-90, le=90, description="Latitude"),
     lon: float = Query(..., ge=-180, le=180, description="Longitude"),
 ):
-    """Get climate and weather summary for a location."""
+    """Get climate and weather summary for a Tamil Nadu location."""
+    if not is_in_tamil_nadu_bounds(lat, lon):
+        raise HTTPException(status_code=400, detail="Coordinates must be within Tamil Nadu")
     return get_climate_summary(lat, lon)
 
 
@@ -126,7 +152,9 @@ async def get_market(
     lon: float = Query(..., ge=-180, le=180),
     crop_ids: str = Query(None, description="Comma-separated crop IDs"),
 ):
-    """Get market intelligence for crops at a location."""
+    """Get market intelligence for crops at a Tamil Nadu location."""
+    if not is_in_tamil_nadu_bounds(lat, lon):
+        raise HTTPException(status_code=400, detail="Coordinates must be within Tamil Nadu")
     ids = [c.strip() for c in crop_ids.split(",")] if crop_ids else None
     return get_market_summary(lat, lon, crop_ids=ids)
 
@@ -193,7 +221,7 @@ async def list_categories():
 async def get_reference_data():
     """Return reference data for form dropdowns (states, soil types, seasons)."""
     return {
-        "states": INDIAN_STATES,
+        "states": [TAMIL_NADU_STATE],
         "soil_types": SOIL_TYPES,
         "seasons": [
             {"value": "Summer", "label": "Summer (Hot/Dry)", "months": "Mar-May"},

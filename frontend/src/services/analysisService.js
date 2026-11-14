@@ -1,5 +1,11 @@
 import api from './api'
 
+function parseOptionalNumber(value) {
+  if (value === undefined || value === null || value === '') return null
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
 /**
  * Sends complete measured land data (coordinates, geometry, polygon, area, climate, soil) to backend for AI analysis
  */
@@ -26,8 +32,8 @@ export async function getRecommendations({
 }) {
   const payload = {
     location: {
-      lat: parseFloat(lat),
-      lon: parseFloat(lon),
+      lat: parseOptionalNumber(lat),
+      lon: parseOptionalNumber(lon),
       village: village || null,
       district: district || null,
       state: state || null,
@@ -36,22 +42,22 @@ export async function getRecommendations({
     geometry: {
       polygon: polygon && polygon.length >= 3 ? polygon : null,
       line_coords: lineCoords && lineCoords.length >= 2 ? lineCoords : null,
-      area_m2: polygonArea ? parseFloat(polygonArea) : null,
-      perimeter_m: polygonPerimeter ? parseFloat(polygonPerimeter) : null,
-      center_point: { lat: parseFloat(lat), lon: parseFloat(lon) },
+      area_m2: parseOptionalNumber(polygonArea),
+      perimeter_m: parseOptionalNumber(polygonPerimeter),
+      center_point: { lat: parseOptionalNumber(lat), lon: parseOptionalNumber(lon) },
       map_layer: mapLayer || 'satellite',
     },
     land: {
       soil_type: soilType || null,
-      soil_ph: soilPh ? parseFloat(soilPh) : null,
-      moisture: moisture ? parseFloat(moisture) : null,
+      soil_ph: parseOptionalNumber(soilPh),
+      moisture: parseOptionalNumber(moisture),
       polygon: polygon && polygon.length >= 3 ? polygon : null,
-      polygon_area_m2: polygonArea ? parseFloat(polygonArea) : null,
+      polygon_area_m2: parseOptionalNumber(polygonArea),
     },
     climate: {
-      temperature: temperature ? parseFloat(temperature) : null,
-      humidity: humidity ? parseFloat(humidity) : null,
-      rainfall_mm: rainfallMm ? parseFloat(rainfallMm) : null,
+      temperature: parseOptionalNumber(temperature),
+      humidity: parseOptionalNumber(humidity),
+      rainfall_mm: parseOptionalNumber(rainfallMm),
     },
     season: season || null,
     top_n: topN,
@@ -59,38 +65,6 @@ export async function getRecommendations({
 
   const { data } = await api.post('/crops/recommend', payload)
   return data
-}
-
-/**
- * Separate service method dedicated to sending raw geometry land measurement data to backend endpoints
- */
-export async function sendLandGeometryData({
-  lat,
-  lon,
-  polygon,
-  lineCoords,
-  areaM2,
-  perimeterM,
-  mapLayer = 'satellite',
-  metadata = {},
-}) {
-  const payload = {
-    center: { lat, lon },
-    polygon_coordinates: polygon || [],
-    line_coordinates: lineCoords || [],
-    area_m2: areaM2 || 0,
-    perimeter_m: perimeterM || 0,
-    map_layer: mapLayer,
-    metadata,
-  }
-
-  try {
-    const { data } = await api.post('/land/geometry', payload)
-    return data
-  } catch (err) {
-    console.warn('Geometry endpoint notice (using client calculation fallback):', err.message)
-    return payload
-  }
 }
 
 export async function getCropSuitability({
@@ -105,16 +79,16 @@ export async function getCropSuitability({
   rainfallMm,
 }) {
   const payload = {
-    location: { lat, lon },
+    location: { lat: parseOptionalNumber(lat), lon: parseOptionalNumber(lon) },
     land: {
       soil_type: soilType || null,
-      soil_ph: soilPh ? parseFloat(soilPh) : null,
-      moisture: moisture ? parseFloat(moisture) : null,
+      soil_ph: parseOptionalNumber(soilPh),
+      moisture: parseOptionalNumber(moisture),
     },
     climate: {
-      temperature: temperature ? parseFloat(temperature) : null,
-      humidity: humidity ? parseFloat(humidity) : null,
-      rainfall_mm: rainfallMm ? parseFloat(rainfallMm) : null,
+      temperature: parseOptionalNumber(temperature),
+      humidity: parseOptionalNumber(humidity),
+      rainfall_mm: parseOptionalNumber(rainfallMm),
     },
     crop_id: cropId,
   }

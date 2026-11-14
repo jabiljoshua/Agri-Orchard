@@ -4,7 +4,7 @@ echo   AgriOrchard AI - Starting All Services
 echo ==========================================
 echo.
 
-set PROJECT=D:\FY PROJECT\Project
+set PROJECT=E:\FY PROJECT\Project
 set BACKEND_PY=%PROJECT%\backend\venv\Scripts\python.exe
 
 echo [1/3] Starting Backend API (port 8000)...

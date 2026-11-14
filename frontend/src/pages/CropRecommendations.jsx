@@ -1,9 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import CropCard from '../components/CropCard'
 import CropDetailModal from '../components/CropDetailModal'
 import SeasonSelect from '../components/common/SeasonSelect'
+import PageHeader from '../components/common/PageHeader'
+import PageSkeleton from '../components/common/PageSkeleton'
+import EmptyState from '../components/common/EmptyState'
+import ErrorBanner from '../components/common/ErrorBanner'
 import { getRecommendations } from '../services/api'
 import { useLanguage } from '../context/LanguageContext'
 import { seasonLabel } from '../i18n/translations'
@@ -14,7 +18,9 @@ export default function CropRecommendations({ farmId }) {
   const [recs, setRecs] = useState(null)
   const [season, setSeason] = useState('Rainy Season')
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [selectedCrop, setSelectedCrop] = useState(null)
+  const requestIdRef = useRef(0)
 
   useEffect(() => {
     if (farmId) {
@@ -22,22 +28,31 @@ export default function CropRecommendations({ farmId }) {
     } else {
       setLoading(false)
     }
-  }, [farmId])
+  }, [farmId, season])
+
+  useEffect(() => () => {
+    requestIdRef.current += 1
+  }, [])
 
   const fetchRecs = async (id, s) => {
+    const requestId = ++requestIdRef.current
     setLoading(true)
+    setError(null)
     try {
       const result = await getRecommendations(id, s || 'Rainy Season')
-      setRecs(result)
+      if (requestId === requestIdRef.current) setRecs(result)
     } catch (e) {
+      if (requestId !== requestIdRef.current) return
       console.error(e)
+      setRecs(null)
+      setError(e.message || t('common.errorTitle'))
+    } finally {
+      if (requestId === requestIdRef.current) setLoading(false)
     }
-    setLoading(false)
   }
 
   const handleSeasonChange = (s) => {
     setSeason(s)
-    if (farmId && s) fetchRecs(farmId, s)
   }
 
   if (!farmId) {
@@ -53,31 +68,29 @@ export default function CropRecommendations({ farmId }) {
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-extrabold text-primary">{t('recs.title')}</h1>
-          <p className="text-xs text-muted/70">
-            {recs ? t('recs.evaluated', { n: recs.total_crops_evaluated, season: seasonLabel(t, season) }) : t('recs.loading')}
-          </p>
-        </div>
-        <div className="flex items-end gap-2">
-          <SeasonSelect
-            value={season}
-            onChange={handleSeasonChange}
-            required={true}
-            labelClass="hidden"
-            selectClass="input-field text-xs py-1.5 px-3 w-40"
-          />
-          <button onClick={() => fetchRecs(farmId, season)} className="btn-primary text-xs py-2 px-4 !rounded-xl" disabled={loading || !season}>
-            {loading ? t('recs.evaluating') : t('recs.get')}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title={t('recs.title')}
+        subtitle={recs ? t('recs.evaluated', { n: recs.total_crops_evaluated, season: seasonLabel(t, season) }) : t('recs.loading')}
+        actions={
+          <>
+            <SeasonSelect
+              value={season}
+              onChange={handleSeasonChange}
+              required={true}
+              labelClass="hidden"
+              selectClass="input-field text-xs py-1.5 px-3 w-40"
+            />
+            <button onClick={() => fetchRecs(farmId, season)} className="btn-primary text-xs py-2 px-4 !rounded-xl" disabled={loading || !season}>
+              {loading ? t('recs.evaluating') : t('recs.get')}
+            </button>
+          </>
+        }
+      />
 
       {loading ? (
-        <div className="flex items-center justify-center h-32">
-          <div className="w-6 h-6 border-2 border-gold-400 border-t-transparent rounded-full animate-spin" />
-        </div>
+        <PageSkeleton cards={3} rows={3} showHeader={false} />
+      ) : error ? (
+        <ErrorBanner message={error} onRetry={() => fetchRecs(farmId, season)} />
       ) : recs?.recommendations?.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {recs.recommendations.map((crop, i) => (
@@ -85,7 +98,7 @@ export default function CropRecommendations({ farmId }) {
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 text-sm text-muted/60">{t('recs.none')}</div>
+        <EmptyState icon="🌟" title={t('recs.none')} description={t('recs.noneDesc')} />
       )}
 
       <CropDetailModal crop={selectedCrop} onClose={() => setSelectedCrop(null)} />

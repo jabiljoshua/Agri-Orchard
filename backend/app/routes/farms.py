@@ -6,11 +6,28 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from shared.config.tamil_nadu import (
+    canonical_district,
+    is_tamil_nadu_district,
+    is_tamil_nadu_state,
+)
+
 from ..database import farm_profiles_collection
 from ..deps import get_current_user
 from ..schemas.farm_profile import FarmProfile, FarmProfileCreate, FarmProfileUpdate, LocationInput, SoilProfile, IrrigationInfo
 
 router = APIRouter()
+
+
+def _is_tamil_nadu_doc(doc: dict) -> bool:
+    location = doc.get("location") if isinstance(doc.get("location"), dict) else {}
+    state = doc.get("state") or location.get("state")
+    if state and not is_tamil_nadu_state(state):
+        return False
+    district = doc.get("district") or location.get("district")
+    if district and not is_tamil_nadu_district(canonical_district(district)):
+        return False
+    return True
 
 
 def _now() -> str:
@@ -33,7 +50,7 @@ def _migrate_doc(doc: dict) -> dict:
     # Handle user_id / owner_id
     if "user_id" not in doc and "owner_id" in doc:
         doc["user_id"] = doc["owner_id"]
-    
+
     # Migrate location nested object to flat fields
     if "location" in doc and isinstance(doc["location"], dict):
         loc = doc["location"]
@@ -41,6 +58,8 @@ def _migrate_doc(doc: dict) -> dict:
         doc.setdefault("district", loc.get("district"))
         doc.setdefault("state", loc.get("state"))
         doc.setdefault("pincode", loc.get("pincode"))
+        doc.setdefault("elevation_m", loc.get("elevation_m"))
+        doc.setdefault("agro_climatic_zone", loc.get("agro_climatic_zone"))
         # Convert latitude/longitude strings to float
         if loc.get("latitude"):
             try:
@@ -52,21 +71,23 @@ def _migrate_doc(doc: dict) -> dict:
                 doc.setdefault("longitude", float(loc["longitude"]))
             except (ValueError, TypeError):
                 pass
-    
+
     # Migrate soil nested object to flat fields
     if "soil" in doc and isinstance(doc["soil"], dict):
         soil = doc["soil"]
         doc.setdefault("soil_type", soil.get("soil_type"))
-    
+
     # Migrate irrigation nested object to flat fields
     if "irrigation" in doc and isinstance(doc["irrigation"], dict):
         irr = doc["irrigation"]
         doc.setdefault("irrigation_type", irr.get("type"))
         doc.setdefault("water_source", irr.get("source"))
-    
+
     # Set defaults for new fields if missing
     doc.setdefault("farm_name", doc.get("farmer_name"))
     doc.setdefault("area_acres", doc.get("area_acres", 0))
+    doc.setdefault("elevation_m", None)
+    doc.setdefault("agro_climatic_zone", None)
     doc.setdefault("area_hectares", None)
     doc.setdefault("area_square_meters", None)
     doc.setdefault("perimeter_meters", None)
@@ -76,7 +97,7 @@ def _migrate_doc(doc: dict) -> dict:
     doc.setdefault("notes", doc.get("notes"))
     doc.setdefault("created_at", doc.get("created_at"))
     doc.setdefault("updated_at", doc.get("updated_at"))
-    
+
     return doc
 
 
@@ -127,9 +148,16 @@ async def create_farm(
 ):
     """Create a new farm profile owned by the current user."""
     timestamp = _now()
+
+    # Check if user has any existing farms
+    col = farm_profiles_collection()
+    user_id = str(current_user["_id"])
+    existing_count = col.count_documents({"$or": [{"user_id": user_id}, {"owner_id": user_id}]})
+    is_first_farm = existing_count == 0
+
     farm = FarmProfile(
         farm_id=_next_id(),
-        user_id=str(current_user["_id"]),
+        user_id=user_id,
         farm_name=farm_data.farm_name,
         village=farm_data.village,
         district=farm_data.district,
@@ -137,6 +165,8 @@ async def create_farm(
         pincode=farm_data.pincode,
         latitude=farm_data.latitude,
         longitude=farm_data.longitude,
+        elevation_m=farm_data.elevation_m,
+        agro_climatic_zone=farm_data.agro_climatic_zone,
         polygon_coordinates=farm_data.polygon_coordinates,
         area_square_meters=farm_data.area_square_meters,
         area_acres=farm_data.area_acres,
@@ -148,11 +178,12 @@ async def create_farm(
         previous_crop=farm_data.previous_crop,
         preferred_season=farm_data.preferred_season,
         notes=farm_data.notes,
+        is_active=is_first_farm,
         created_at=timestamp,
         updated_at=timestamp,
     )
     doc = farm.model_dump()
-    farm_profiles_collection().insert_one(doc)
+    col.insert_one(doc)
     return farm
 
 
@@ -162,7 +193,7 @@ async def list_farms(current_user: dict = Depends(get_current_user)):
     col = farm_profiles_collection()
     query = _get_user_farms_query(current_user)
     docs = col.find(query).sort("created_at", 1)
-    farms: List[FarmProfile] = [_doc_to_farm(d) for d in docs]
+    farms: List[FarmProfile] = [_doc_to_farm(d) for d in docs if _is_tamil_nadu_doc(d)]
     return {"count": len(farms), "farms": farms}
 
 
@@ -199,3 +230,27 @@ async def delete_farm(farm_id: str, current_user: dict = Depends(get_current_use
     _can_access_or_404(current_user, farm_id)
     farm_profiles_collection().delete_one({"farm_id": farm_id})
     return {"status": "deleted", "farm_id": farm_id}
+
+
+@router.post("/farms/{farm_id}/activate", response_model=FarmProfile)
+async def activate_farm(farm_id: str, current_user: dict = Depends(get_current_user)):
+    """Set a farm as the active farm for the current user (deactivates all others)."""
+    _can_access_or_404(current_user, farm_id)
+
+    col = farm_profiles_collection()
+    user_id = str(current_user["_id"])
+
+    # Deactivate all user's farms
+    col.update_many(
+        {"$or": [{"user_id": user_id}, {"owner_id": user_id}]},
+        {"$set": {"is_active": False, "updated_at": _now()}}
+    )
+
+    # Activate the target farm
+    col.update_one(
+        {"farm_id": farm_id},
+        {"$set": {"is_active": True, "updated_at": _now()}}
+    )
+
+    # Return updated farm
+    return get_farm(farm_id)

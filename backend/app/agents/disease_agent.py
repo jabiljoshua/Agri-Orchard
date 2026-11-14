@@ -3,6 +3,7 @@
 from typing import List
 
 from ..schemas.agent_models import AgentContext, DiseaseRisk, CropSuitabilityScore, LocationEnrichment
+from ..services.disease_model_service import predict_disease_risk
 
 from shared.config.crop_data import CROPS
 from ..services.dataset_service import get_crop_priors
@@ -109,6 +110,14 @@ def process(
         if priors and priors["record_count"] > 0:
             prior_disease = priors["prior_disease_risk"] * 95
             risk_score = round(risk_score * 0.7 + prior_disease * 0.3, 1)
+
+        # Cross-reference with ML model prediction (NEW)
+        try:
+            ml_risk = predict_disease_risk(context, location, crop_id)
+            ml_risk_score = ml_risk["risk_score"]
+            risk_score = round(risk_score * 0.6 + ml_risk_score * 0.4, 1)
+        except Exception as e:
+            print(f"[WARN] ML disease prediction failed for {crop_id}: {e}")
 
         risk_level = _risk_level(risk_score)
 

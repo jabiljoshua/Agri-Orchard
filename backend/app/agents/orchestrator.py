@@ -2,6 +2,12 @@
 
 from typing import Optional
 
+from shared.config.tamil_nadu import (
+    TAMIL_NADU_STATE,
+    canonical_district,
+    normalize_state,
+)
+
 from ..schemas.farm_profile import FarmProfile
 from ..schemas.agent_models import AgentContext, OrchestratorResponse
 
@@ -12,27 +18,60 @@ from . import disease_agent
 from . import recommendation_agent
 
 
-def process(farm: FarmProfile, season: Optional[str] = None) -> OrchestratorResponse:
-    context = AgentContext(
+def build_context(farm: FarmProfile, season: Optional[str] = None) -> AgentContext:
+    """Build agent context from either legacy nested or new flat farm fields."""
+    location = farm.location
+    soil = farm.soil
+    irrigation = farm.irrigation
+    crop_history = farm.crop_history
+
+    if crop_history and crop_history.previous_crops:
+        previous_crops = crop_history.previous_crops
+    elif farm.previous_crop:
+        previous_crops = [farm.previous_crop]
+    else:
+        previous_crops = None
+
+    state = normalize_state((location.state if location else farm.state) or TAMIL_NADU_STATE)
+    if state != TAMIL_NADU_STATE:
+        raise ValueError("Only Tamil Nadu farm locations are supported")
+
+    district = canonical_district(location.district if location else farm.district) or "Unknown"
+
+    return AgentContext(
         farm_id=farm.farm_id,
-        state=farm.location.state,
-        district=farm.location.district,
-        village=farm.location.village,
-        soil_type=farm.soil.soil_type,
-        soil_ph=farm.soil.soil_ph,
-        nitrogen=farm.soil.nitrogen_mg_kg,
-        phosphorus=farm.soil.phosphorus_mg_kg,
-        potassium=farm.soil.potassium_mg_kg,
-        organic_carbon=farm.soil.organic_carbon_pct,
-        moisture=farm.soil.moisture_pct,
-        drainage=farm.soil.drainage,
+        state=state,
+        district=district,
+        village=location.village if location else farm.village,
+        elevation_m=(
+            location.elevation_m
+            if location and location.elevation_m is not None
+            else farm.elevation_m
+        ),
+        agro_climatic_zone=(
+            location.agro_climatic_zone
+            if location and location.agro_climatic_zone
+            else farm.agro_climatic_zone
+        ),
+        soil_type=(soil.soil_type if soil else farm.soil_type) or "loamy",
+        soil_ph=soil.soil_ph if soil and soil.soil_ph is not None else 6.5,
+        nitrogen=soil.nitrogen_mg_kg if soil else None,
+        phosphorus=soil.phosphorus_mg_kg if soil else None,
+        potassium=soil.potassium_mg_kg if soil else None,
+        organic_carbon=soil.organic_carbon_pct if soil else None,
+        moisture=soil.moisture_pct if soil else None,
+        drainage=soil.drainage if soil else None,
         area_acres=farm.area_acres,
-        irrigation_type=farm.irrigation.type,
-        irrigation_source=farm.irrigation.source,
-        water_availability=farm.irrigation.availability,
-        previous_crops=farm.crop_history.previous_crops if farm.crop_history else None,
+        irrigation_type=(irrigation.type if irrigation else farm.irrigation_type) or "rainfed",
+        irrigation_source=irrigation.source if irrigation else farm.water_source,
+        water_availability=(irrigation.availability if irrigation else None) or "moderate",
+        previous_crops=previous_crops,
         season=season,
     )
+
+
+def process(farm: FarmProfile, season: Optional[str] = None) -> OrchestratorResponse:
+    context = build_context(farm, season=season)
 
     location = location_agent.process(context)
 

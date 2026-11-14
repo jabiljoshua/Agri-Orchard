@@ -2,42 +2,13 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import DistrictSelect from './location/DistrictSelect'
 import VillageSelect from './location/VillageSelect'
-import { getPincodeForLocation, getCoordinatesForLocation } from '../services/locationService'
+import {
+  SUPPORTED_STATES,
+  TAMIL_NADU_STATE,
+  getPincodeForLocation,
+  getCoordinatesForLocation,
+} from '../services/locationService'
 import { useLanguage } from '../context/LanguageContext'
-
-const STATE_KEYS = [
-  { key: 'andhraPradesh', en: 'Andhra Pradesh' },
-  { key: 'arunachalPradesh', en: 'Arunachal Pradesh' },
-  { key: 'assam', en: 'Assam' },
-  { key: 'bihar', en: 'Bihar' },
-  { key: 'chhattisgarh', en: 'Chhattisgarh' },
-  { key: 'goa', en: 'Goa' },
-  { key: 'gujarat', en: 'Gujarat' },
-  { key: 'haryana', en: 'Haryana' },
-  { key: 'himachalPradesh', en: 'Himachal Pradesh' },
-  { key: 'jharkhand', en: 'Jharkhand' },
-  { key: 'karnataka', en: 'Karnataka' },
-  { key: 'kerala', en: 'Kerala' },
-  { key: 'madhyaPradesh', en: 'Madhya Pradesh' },
-  { key: 'maharashtra', en: 'Maharashtra' },
-  { key: 'manipur', en: 'Manipur' },
-  { key: 'meghalaya', en: 'Meghalaya' },
-  { key: 'mizoram', en: 'Mizoram' },
-  { key: 'nagaland', en: 'Nagaland' },
-  { key: 'odisha', en: 'Odisha' },
-  { key: 'punjab', en: 'Punjab' },
-  { key: 'rajasthan', en: 'Rajasthan' },
-  { key: 'sikkim', en: 'Sikkim' },
-  { key: 'tamilNadu', en: 'Tamil Nadu' },
-  { key: 'telangana', en: 'Telangana' },
-  { key: 'tripura', en: 'Tripura' },
-  { key: 'uttarPradesh', en: 'Uttar Pradesh' },
-  { key: 'uttarakhand', en: 'Uttarakhand' },
-  { key: 'westBengal', en: 'West Bengal' },
-  { key: 'delhi', en: 'Delhi' },
-  { key: 'jammuKashmir', en: 'Jammu & Kashmir' },
-  { key: 'ladakh', en: 'Ladakh' },
-]
 
 const SOIL_TYPES = ['alluvial', 'black', 'red', 'laterite', 'sandy', 'loamy', 'clay', 'sandy_loam', 'clay_loam']
 const IRRIGATION_TYPES = ['drip', 'sprinkler', 'flood', 'rainfed', 'furrow']
@@ -47,7 +18,7 @@ const DRAINAGE_TYPES = ['well-drained', 'moderate', 'poor']
 
 const INITIAL = {
   farmer_name: '',
-  location: { country: 'India', state: '', district: '', village: '', latitude: '', longitude: '', pincode: '' },
+  location: { country: 'India', state: TAMIL_NADU_STATE, district: '', village: '', latitude: '', longitude: '', pincode: '' },
   soil: { soil_type: '', soil_ph: '', drainage: '' },
   area_acres: '',
   irrigation: { type: '', source: '', availability: '' },
@@ -62,7 +33,7 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
     if (initialData) {
       setForm({
         farmer_name: initialData.farmer_name || '',
-        location: { ...INITIAL.location, ...initialData.location },
+        location: { ...INITIAL.location, ...initialData.location, state: TAMIL_NADU_STATE },
         soil: { ...INITIAL.soil, ...initialData.soil },
         area_acres: initialData.area_acres || '',
         irrigation: { ...INITIAL.irrigation, ...initialData.irrigation },
@@ -142,7 +113,7 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
             <label className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">{t('farmForm.state')} *</label>
             <select value={form.location.state} onChange={(e) => update('location', 'state', e.target.value)} className="input-field">
               <option value="">{t('farmForm.selectState')}</option>
-              {STATE_KEYS.map((s) => <option key={s.key} value={s.en}>{t(`stateNames.${s.key}`)}</option>)}
+              {SUPPORTED_STATES.map((stateName) => <option key={stateName} value={stateName}>{stateName}</option>)}
             </select>
             {errors['location.state'] && <Err msg={errors['location.state']} />}
           </div>
@@ -271,7 +242,7 @@ export default function FarmProfileForm({ initialData, onSubmit, loading }) {
       </Section>
 
       {Object.keys(errors).length > 0 && (
-        <div className="p-3 rounded-xl bg-terracotta-500/10 border border-terracotta-500/20 text-xs text-terracotta-400">
+        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400" role="alert">
           {t('farmForm.fixFields')}
         </div>
       )}
@@ -299,5 +270,5 @@ function Section({ title, children }) {
 }
 
 function Err({ msg }) {
-  return <div className="text-[10px] text-terracotta-400 mt-0.5">{msg}</div>
+  return <div className="text-[10px] text-red-400 mt-0.5">{msg}</div>
 }

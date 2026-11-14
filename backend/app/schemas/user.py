@@ -5,6 +5,13 @@ from typing import Optional, List, Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from shared.config.tamil_nadu import (
+    TAMIL_NADU_STATE,
+    canonical_district,
+    is_tamil_nadu_district,
+    normalize_state,
+)
+
 
 class UserCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
@@ -13,7 +20,7 @@ class UserCreate(BaseModel):
     phone: Optional[str] = None
     village: Optional[str] = None
     district: Optional[str] = None
-    state: Optional[str] = None
+    state: Optional[str] = TAMIL_NADU_STATE
     role: str = Field(default="Farmer", pattern="^(Farmer|Admin)$")
 
     @field_validator("name")
@@ -33,6 +40,26 @@ class UserCreate(BaseModel):
         if not digits.isdigit() or not (10 <= len(digits) <= 15):
             raise ValueError("Phone must contain 10-15 digits")
         return digits
+
+    @field_validator("state")
+    @classmethod
+    def validate_state(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or str(v).strip() == "":
+            return TAMIL_NADU_STATE
+        normalized = normalize_state(v)
+        if normalized != TAMIL_NADU_STATE:
+            raise ValueError("Only Tamil Nadu locations are supported")
+        return normalized
+
+    @field_validator("district")
+    @classmethod
+    def validate_district(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or str(v).strip() == "":
+            return None
+        district = canonical_district(v)
+        if not is_tamil_nadu_district(district):
+            raise ValueError(f"'{v}' is not a recognised Tamil Nadu district")
+        return district
 
 
 class UserOut(BaseModel):

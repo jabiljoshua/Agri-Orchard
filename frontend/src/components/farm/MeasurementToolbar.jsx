@@ -9,82 +9,164 @@ const MAP_LAYERS = [
 ]
 
 export default function MeasurementToolbar({
-  mode,
+  mode = 'draw',
   setMode,
-  pointCount,
+  pointCount = 0,
   onUndo,
-  onReset,
+  onClear,
+  onComplete,
   onConfirm,
-  canConfirm,
-  activeLayer,
+  onClose,
+  canConfirm = false,
+  canComplete = false,
+  activeLayer = 'osm',
   setActiveLayer,
+  isCompleted = false,
 }) {
   const { t } = useLanguage()
 
   return (
-    <div className="glass-card p-3 flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-1 bg-white/5 rounded-lg p-1 mr-4">
-        {MAP_LAYERS.map(layer => (
+    <div className="glass-card p-3 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 select-none">
+      {/* Left: Map Layer Switcher */}
+      <div className="flex items-center gap-1.5 bg-white/5 rounded-lg p-1">
+        {MAP_LAYERS.map((layer) => (
           <button
             key={layer.id}
+            type="button"
             onClick={() => setActiveLayer(layer.id)}
-            className={`px-3 py-1.5 rounded text-[10px] font-medium transition-all ${
+            className={`px-2.5 py-1 rounded text-[11px] font-medium transition-all flex items-center gap-1 ${
               activeLayer === layer.id
-                ? 'bg-green-600/30 text-green-300'
-                : 'text-muted/70 hover:text-primary'
+                ? 'bg-emerald-600/40 text-emerald-300 shadow-sm border border-emerald-500/40'
+                : 'text-muted/70 hover:text-primary hover:bg-white/5'
             }`}
-            title={layer.label}
+            title={`Switch to ${layer.label}`}
           >
-            {layer.icon}
+            <span>{layer.icon}</span>
+            <span className="hidden sm:inline">{layer.label}</span>
           </button>
         ))}
       </div>
 
-      <div className="flex items-center gap-2 mr-4">
-        <span className="text-[10px] text-muted/60">{t('farmMap.mode')}: </span>
-        <select
-          value={mode}
-          onChange={(e) => setMode(e.target.value)}
-          className="input-field text-xs py-1 px-2 w-auto"
-        >
-          <option value="draw">{t('farmMap.drawMode')}</option>
-          <option value="edit">{t('farmMap.editMode')}</option>
-          <option value="view">{t('farmMap.viewMode')}</option>
-        </select>
-      </div>
-
-      <div className="flex items-center gap-1 border-l border-white/10 pl-4 mr-4">
+      {/* Middle: Action Buttons (Draw, Edit, Undo, Clear, Complete) */}
+      <div className="flex items-center flex-wrap gap-1.5">
+        {/* Draw Mode Button */}
         <motion.button
+          type="button"
+          onClick={() => setMode('draw')}
+          whileTap={{ scale: 0.95 }}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            mode === 'draw'
+              ? 'bg-emerald-500 text-white shadow-md shadow-emerald-900/40 ring-1 ring-white/30'
+              : 'text-muted/80 bg-white/5 hover:bg-white/10 hover:text-white'
+          }`}
+          title="Click on the map to add boundary points"
+        >
+          <span>✏️</span>
+          <span>Draw</span>
+          {mode === 'draw' && (
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+          )}
+        </motion.button>
+
+        {/* Edit / Drag Mode Button */}
+        <motion.button
+          type="button"
+          onClick={() => setMode('edit')}
+          disabled={pointCount === 0}
+          whileTap={{ scale: 0.95 }}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+            mode === 'edit'
+              ? 'bg-sky-500 text-white shadow-md shadow-sky-900/40 ring-1 ring-white/30'
+              : 'text-muted/80 bg-white/5 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:pointer-events-none'
+          }`}
+          title="Drag vertices on the map to adjust boundaries"
+        >
+          <span>✋</span>
+          <span>Edit / Drag</span>
+          {mode === 'edit' && (
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+          )}
+        </motion.button>
+
+        {/* Undo Button */}
+        <motion.button
+          type="button"
           onClick={onUndo}
           disabled={pointCount === 0}
           whileTap={{ scale: 0.95 }}
-          className="px-3 py-1.5 rounded-lg text-[10px] font-semibold text-muted/80 bg-white/5 hover:bg-white/10 disabled:opacity-30 transition-colors"
-          title={t('farmMap.undo')}
+          className="px-3 py-1.5 rounded-lg text-xs font-semibold text-muted/80 bg-white/5 hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-colors flex items-center gap-1"
+          title="Remove last placed point"
         >
-          ↶ {t('farmMap.undo')}
+          <span>↶</span>
+          <span>Undo</span>
         </motion.button>
+
+        {/* Clear Button */}
         <motion.button
-          onClick={onReset}
+          type="button"
+          onClick={onClear}
           disabled={pointCount === 0}
           whileTap={{ scale: 0.95 }}
-          className="px-3 py-1.5 rounded-lg text-[10px] font-semibold text-terracotta-400 bg-terracotta-500/10 hover:bg-terracotta-500/20 disabled:opacity-30 transition-colors"
-          title={t('farmMap.reset')}
+          className="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 disabled:opacity-30 disabled:pointer-events-none transition-colors flex items-center gap-1"
+          title="Clear all points"
         >
-          {t('farmMap.reset')}
+          <span>🗑️</span>
+          <span>Clear</span>
         </motion.button>
+
+        {/* Complete Button */}
+        <motion.button
+          type="button"
+          onClick={onComplete}
+          disabled={!canComplete}
+          whileTap={{ scale: 0.95 }}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
+            isCompleted
+              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+              : canComplete
+              ? 'bg-amber-500 text-white shadow-md shadow-amber-900/40 hover:bg-amber-400'
+              : 'text-muted/40 bg-white/5 opacity-40 cursor-not-allowed'
+          }`}
+          title={
+            pointCount < 3
+              ? 'Add at least 3 points to complete boundary'
+              : 'Finalize and close polygon boundary'
+          }
+        >
+          <span>📐</span>
+          <span>{isCompleted ? '✓ Completed' : 'Complete'}</span>
+        </motion.button>
+
+        {/* Points counter badge */}
+        <span className="badge text-[11px] font-mono bg-white/10 px-2 py-1 rounded-md text-primary ml-1">
+          {pointCount} {pointCount === 1 ? 'pt' : 'pts'}
+        </span>
       </div>
 
-      <div className="flex-1" />
+      {/* Right: Confirmation and Close */}
+      <div className="flex items-center gap-2">
+        <motion.button
+          type="button"
+          onClick={onConfirm}
+          disabled={!canConfirm}
+          whileHover={{ scale: canConfirm ? 1.02 : 1 }}
+          whileTap={{ scale: canConfirm ? 0.98 : 1 }}
+          className="btn-primary text-xs py-1.5 px-3.5 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
+          title={canConfirm ? 'Apply boundary to farm profile' : 'Need at least 3 points to confirm'}
+        >
+          ✓ Confirm Boundary
+        </motion.button>
 
-      <motion.button
-        onClick={onConfirm}
-        disabled={!canConfirm}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        className="btn-primary whitespace-nowrap"
-      >
-        ✓ {t('farmMap.confirmBoundary')}
-      </motion.button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 text-muted/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors text-sm"
+          title="Close map"
+          aria-label="Close map"
+        >
+          ✕
+        </button>
+      </div>
     </div>
   )
 }

@@ -2,18 +2,17 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import DistrictSelect from './DistrictSelect'
 import VillageSelect from './VillageSelect'
-import { STATIC_LOCATION_DATA, getPincodeForLocation, getCoordinatesForLocation } from '../../services/locationService'
+import {
+  SUPPORTED_STATES,
+  TAMIL_NADU_STATE,
+  getPincodeForLocation,
+  getCoordinatesForLocation,
+} from '../../services/locationService'
 import { useLanguage } from '../../context/LanguageContext'
-
-const INDIAN_STATES = [
-  'Tamil Nadu', 'Maharashtra', 'Karnataka', 'Uttar Pradesh', 'Andhra Pradesh',
-  'Gujarat', 'Kerala', 'Punjab', 'Madhya Pradesh', 'Himachal Pradesh',
-  'Jammu & Kashmir', 'West Bengal', 'Bihar', 'Telangana', 'Rajasthan', 'Odisha',
-]
 
 const INITIAL_FORM = {
   farmer_name: '',
-  state_name: 'Tamil Nadu',
+  state_name: TAMIL_NADU_STATE,
   district_name: '',
   village_name: '',
   pincode: '',
@@ -31,7 +30,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
     if (initialValues) {
       setForm({
         farmer_name: initialValues.farmer_name || initialValues.farmerName || '',
-        state_name: initialValues.state_name || initialValues.state || 'Tamil Nadu',
+        state_name: TAMIL_NADU_STATE,
         district_name: initialValues.district_name || initialValues.district || '',
         village_name: initialValues.village_name || initialValues.village || '',
         pincode: initialValues.pincode || '',
@@ -113,15 +112,15 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit}
-      className="bg-slate-900/90 border border-emerald-800/40 backdrop-blur-xl p-6 rounded-2xl shadow-xl space-y-6"
+      className="bg-[color:var(--surface-light)] border border-[color:var(--border-default)] backdrop-blur-xl p-6 rounded-2xl shadow-xl space-y-6"
     >
-      <div className="border-b border-emerald-800/30 pb-3 flex items-center justify-between">
+      <div className="border-b border-[color:var(--border-subtle)] pb-3 flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-bold text-emerald-100 flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <h3 className="text-lg font-bold text-primary flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span>
             {t('landForm.title')}
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-muted/70 mt-0.5">
             {t('landForm.desc')}
           </p>
         </div>
@@ -130,7 +129,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
       {/* Farmer Name & Land Area */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-green-300/80 mb-1 block">
             {t('landForm.farmerName')}
           </label>
           <input
@@ -138,12 +137,12 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
             placeholder="e.g. Rajesh Kumar"
             value={form.farmer_name}
             onChange={(e) => handleChange('farmer_name', e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl border border-emerald-800/40 bg-slate-900/80 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 text-sm"
+            className="w-full px-3 py-2.5 rounded-xl border border-[color:var(--border-default)] bg-[color:var(--surface-inset)] text-primary placeholder:text-muted/50 focus:outline-none focus:border-[color:var(--border-strong)] text-sm"
           />
         </div>
 
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-green-300/80 mb-1 block">
             {t('landForm.totalArea')} <span className="text-rose-400">*</span>
           </label>
           <input
@@ -156,7 +155,7 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
             className={`w-full px-3 py-2.5 rounded-xl border text-sm transition-all ${
               errors.area_acres
                 ? 'border-rose-500 bg-rose-950/20 text-rose-200'
-                : 'border-emerald-800/40 bg-slate-900/80 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500'
+                : 'border-[color:var(--border-default)] bg-[color:var(--surface-inset)] text-primary placeholder:text-muted/50 focus:outline-none focus:border-[color:var(--border-strong)]'
             }`}
           />
           {errors.area_acres && <p className="mt-1 text-[11px] text-rose-400 font-medium">{errors.area_acres}</p>}
@@ -167,16 +166,16 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* State Dropdown */}
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-green-300/80 mb-1 block">
             {t('landForm.state')} <span className="text-rose-400">*</span>
           </label>
           <select
             value={form.state_name}
             onChange={(e) => handleChange('state_name', e.target.value)}
-            className="w-full px-3 py-2.5 rounded-xl border border-emerald-800/40 bg-slate-900/80 text-slate-100 text-sm focus:outline-none focus:border-emerald-500 cursor-pointer"
+            className="w-full px-3 py-2.5 rounded-xl border border-[color:var(--border-default)] bg-[color:var(--surface-inset)] text-primary text-sm focus:outline-none focus:border-[color:var(--border-strong)] cursor-pointer"
           >
-            {INDIAN_STATES.map((st) => (
-              <option key={st} value={st} className="bg-slate-900 text-slate-100">
+            {SUPPORTED_STATES.map((st) => (
+              <option key={st} value={st} className="bg-[color:var(--surface-inset)] text-primary">
                 {st}
               </option>
             ))}
@@ -191,8 +190,8 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
           onChange={(val) => handleChange('district_name', val)}
           error={errors.district_name}
           required={true}
-          labelClass="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block"
-          selectClass="w-full px-3 py-2.5 rounded-xl border border-emerald-800/40 bg-slate-900/80 text-slate-100 text-sm focus:outline-none focus:border-emerald-500 cursor-pointer"
+          labelClass="text-[11px] font-bold uppercase tracking-wider text-green-300/80 mb-1 block"
+          selectClass="w-full px-3 py-2.5 rounded-xl border border-[color:var(--border-default)] bg-[color:var(--surface-inset)] text-primary text-sm focus:outline-none focus:border-[color:var(--border-strong)] cursor-pointer"
         />
 
         {/* Village Dependent Dropdown */}
@@ -203,15 +202,15 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
           onChange={(val) => handleChange('village_name', val)}
           error={errors.village_name}
           required={true}
-          labelClass="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block"
-          selectClass="w-full px-3 py-2.5 rounded-xl border border-emerald-800/40 bg-slate-900/80 text-slate-100 text-sm focus:outline-none focus:border-emerald-500 cursor-pointer"
+          labelClass="text-[11px] font-bold uppercase tracking-wider text-green-300/80 mb-1 block"
+          selectClass="w-full px-3 py-2.5 rounded-xl border border-[color:var(--border-default)] bg-[color:var(--surface-inset)] text-primary text-sm focus:outline-none focus:border-[color:var(--border-strong)] cursor-pointer"
         />
       </div>
 
       {/* Auxiliary Coordinates & Pincode */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-emerald-800/20">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[color:var(--border-subtle)]">
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-green-300/80 mb-1 block">
             {t('landForm.pincode')}
           </label>
           <input
@@ -219,13 +218,13 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
             placeholder="e.g. 411001"
             value={form.pincode}
             onChange={(e) => handleChange('pincode', e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-emerald-800/40 bg-slate-900/80 text-slate-100 text-xs placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+            className="w-full px-3 py-2 rounded-xl border border-[color:var(--border-default)] bg-[color:var(--surface-inset)] text-primary text-xs placeholder:text-muted/50 focus:outline-none focus:border-[color:var(--border-strong)]"
           />
           {errors.pincode && <p className="mt-1 text-[11px] text-rose-400 font-medium">{errors.pincode}</p>}
         </div>
 
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-green-300/80 mb-1 block">
             {t('landForm.latitude')}
           </label>
           <input
@@ -233,12 +232,12 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
             placeholder="e.g. 19.9975"
             value={form.latitude}
             onChange={(e) => handleChange('latitude', e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-emerald-800/40 bg-slate-900/80 text-slate-100 text-xs placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+            className="w-full px-3 py-2 rounded-xl border border-[color:var(--border-default)] bg-[color:var(--surface-inset)] text-primary text-xs placeholder:text-muted/50 focus:outline-none focus:border-[color:var(--border-strong)]"
           />
         </div>
 
         <div>
-          <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-400/90 mb-1 block">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-green-300/80 mb-1 block">
             {t('landForm.longitude')}
           </label>
           <input
@@ -246,18 +245,18 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
             placeholder="e.g. 73.7898"
             value={form.longitude}
             onChange={(e) => handleChange('longitude', e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-emerald-800/40 bg-slate-900/80 text-slate-100 text-xs placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+            className="w-full px-3 py-2 rounded-xl border border-[color:var(--border-default)] bg-[color:var(--surface-inset)] text-primary text-xs placeholder:text-muted/50 focus:outline-none focus:border-[color:var(--border-strong)]"
           />
         </div>
       </div>
 
       {/* Form Action Buttons */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-emerald-800/30">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-[color:var(--border-subtle)]">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors"
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-muted/70 hover:text-primary transition-colors"
           >
             {t('landForm.cancel')}
           </button>
@@ -265,11 +264,11 @@ export default function LandDetailsForm({ initialValues, onSubmit, onCancel, loa
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 transition-all shadow-lg shadow-emerald-950/50 flex items-center gap-2 cursor-pointer disabled:opacity-50"
+          className="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-green-700 to-green-600 hover:from-green-600 hover:to-green-500 text-white transition-all shadow-lg shadow-green-950/50 flex items-center gap-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? (
             <>
-              <svg className="animate-spin w-4 h-4 text-slate-950" fill="none" viewBox="0 0 24 24">
+              <svg className="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>

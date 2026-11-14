@@ -5,6 +5,7 @@ import os
 from typing import List
 
 from ..schemas.agent_models import AgentContext, YieldPrediction, CropSuitabilityScore, LocationEnrichment
+from ..services.yield_model_service import predict_yield
 
 _possible_yield_paths = [
     os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "yield_prediction", "yield_data.csv"),
@@ -13,6 +14,7 @@ _possible_yield_paths = [
 YIELD_DATA_PATH = next((p for p in _possible_yield_paths if os.path.exists(p)), _possible_yield_paths[0])
 
 from shared.config.crop_data import CROPS
+from shared.config.tamil_nadu import TAMIL_NADU_STATE, is_tamil_nadu_state
 from ..services.dataset_service import get_crop_priors
 
 
@@ -21,11 +23,12 @@ def _load_yield_data() -> dict:
     with open(YIELD_DATA_PATH, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
+            if not is_tamil_nadu_state(row.get("state")):
+                continue
             crop = row["crop_id"]
-            state = row["state"]
             if crop not in data:
                 data[crop] = {}
-            data[crop][state] = {
+            data[crop][TAMIL_NADU_STATE] = {
                 "avg_yield": float(row["avg_yield_tons_per_acre"]),
                 "min_yield": float(row["min_yield"]),
                 "max_yield": float(row["max_yield"]),
@@ -47,22 +50,32 @@ def process(
         if not crop:
             continue
 
+        # Get ML-based yield prediction
+        try:
+            ml_yield = predict_yield(context, location, crop_id)
+        except Exception as e:
+            print(f"[WARN] ML yield prediction failed for {crop_id}: {e}")
+            ml_yield = None
+
         state_yields = yield_data.get(crop_id, {})
-        state_data = state_yields.get(context.state)
+        state_data = state_yields.get(TAMIL_NADU_STATE)
 
         if state_data:
             base_yield = state_data["avg_yield"]
             min_yield = state_data["min_yield"]
             max_yield = state_data["max_yield"]
         else:
-            national_data = yield_data.get(crop_id, {})
-            all_yields = [d["avg_yield"] for d in national_data.values()]
-            base_yield = sum(all_yields) / len(all_yields) if all_yields else crop.get("yield_per_acre_tons", 5.0)
-            min_yield = crop.get("yield_per_acre_tons", 5.0) * 0.6
-            max_yield = crop.get("yield_per_acre_tons", 5.0) * 1.4
+            base_yield = crop.get("yield_per_acre_tons", 5.0)
+            min_yield = base_yield * 0.6
+            max_yield = base_yield * 1.4
 
         suitability_modifier = 0.5 + (score.overall_score / 100.0) * 0.5
-        predicted = round(base_yield * suitability_modifier, 2)
+
+        # Use ML prediction as primary, blend with rule-based
+        if ml_yield is not None:
+            predicted = round(ml_yield * 0.7 + base_yield * suitability_modifier * 0.3, 2)
+        else:
+            predicted = round(base_yield * suitability_modifier, 2)
 
         # Cross-reference with dataset yield priors
         priors = get_crop_priors(state=context.state, crop_id=crop_id)

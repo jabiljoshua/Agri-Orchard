@@ -11,9 +11,40 @@ from ..schemas.agent_models import (
     DiseaseRisk,
     RankedRecommendation,
     OrchestratorResponse,
+    IllustrativeFactors,
 )
 
 from shared.config.crop_data import CROPS
+
+
+def _build_illustrative_factors(yield_pred: YieldPrediction, disease_risk: DiseaseRisk) -> IllustrativeFactors:
+    """Build illustrative factors from yield prediction and disease risk data."""
+    # Map yield confidence to score
+    confidence_scores = {"high": 85.0, "medium": 65.0, "low": 45.0}
+    yield_score = confidence_scores.get(yield_pred.confidence.lower() if yield_pred.confidence else "low", 50.0)
+
+    # Map revenue to economics score
+    revenue = yield_pred.revenue_estimate_per_acre or 0
+    if revenue > 150000:
+        economics_score = 85.0
+    elif revenue > 100000:
+        economics_score = 70.0
+    elif revenue > 50000:
+        economics_score = 55.0
+    else:
+        economics_score = 50.0
+
+    # Use disease risk score directly
+    disease_risk_score = disease_risk.risk_score or 50.0
+
+    return IllustrativeFactors(
+        yield_score=round(yield_score, 2),
+        yield_weight=0.10,
+        economics_score=round(economics_score, 2),
+        economics_weight=0.10,
+        disease_risk_score=round(disease_risk_score, 2),
+        disease_risk_weight=0.15,
+    )
 
 
 def process(
@@ -27,7 +58,11 @@ def process(
     risk_map = {r.crop_id: r for r in disease_risks}
 
     recommendations = []
-    for idx, score in enumerate(suitability_scores):
+    excluded_crops = []
+    for score in suitability_scores:
+        if score.eligibility is not None and not score.eligibility.eligible:
+            excluded_crops.append(score.eligibility)
+            continue
         if score.overall_score < 5:
             continue
 
@@ -40,8 +75,15 @@ def process(
         key_reasons = _generate_reasons(score, yield_pred, disease_risk, location)
         explanation = _generate_explanation(score, yield_pred, disease_risk, location, context)
 
+        # Attach illustrative factors to score_formula if present
+        score_formula = score.score_formula
+        if score_formula is not None:
+            score_formula = score_formula.model_copy(
+                update={"illustrative_factors": _build_illustrative_factors(yield_pred, disease_risk)}
+            )
+
         recommendations.append(RankedRecommendation(
-            rank=idx + 1,
+            rank=len(recommendations) + 1,
             crop_id=score.crop_id,
             crop_name=score.crop_name,
             suitability_pct=score.overall_score,
@@ -50,6 +92,8 @@ def process(
                 "soil": score.soil_score,
                 "water": score.water_score,
             },
+            score_formula=score_formula,
+            eligibility=score.eligibility,
             yield_prediction=yield_pred,
             disease_risk=disease_risk,
             key_reasons=key_reasons,
@@ -60,6 +104,7 @@ def process(
         farm_id=context.farm_id,
         location=location,
         recommendations=recommendations,
+        excluded_crops=excluded_crops,
         total_crops_evaluated=len(suitability_scores),
         generated_at=datetime.now(timezone.utc).isoformat(),
     )

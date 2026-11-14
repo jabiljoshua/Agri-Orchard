@@ -7,11 +7,13 @@ import FarmSkeletonCard from '../components/farm/FarmSkeletonCard'
 import EmptyState from '../components/common/EmptyState'
 import ErrorBanner from '../components/common/ErrorBanner'
 import LoadingSpinner from '../components/common/LoadingSpinner'
+import ConfirmDialog from '../components/common/ConfirmDialog'
 import {
   createFarm,
   getMyFarms,
   updateFarm,
   deleteFarm,
+  activateFarm,
 } from '../services/farmApi'
 import { useLanguage } from '../context/LanguageContext'
 
@@ -26,6 +28,8 @@ export default function FarmProfile({ onFarmUpdate }) {
   const [editingFarm, setEditingFarm] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState(null)
+  const [activatingId, setActivatingId] = useState(null)
+  const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, farm: null })
 
   const loadFarms = useCallback(async () => {
     setLoading(true)
@@ -64,11 +68,29 @@ export default function FarmProfile({ onFarmUpdate }) {
     navigate('/recommendations', { state: { farmId: farm.farm_id || farm.id, farmData: farm } })
   }
 
-  const handleDelete = async (farm) => {
+  const handleActivate = async (farm) => {
     const farmId = farm.farm_id || farm.id
-    const farmName = farm.farm_name || farm.name || farmId
-    if (!window.confirm(t('farmProfile.confirmDeleteFarm', { name: farmName }))) return
+    setActivatingId(farmId)
+    setError(null)
+    try {
+      await activateFarm(farmId)
+      await loadFarms()
+      onFarmUpdate?.()
+    } catch (e) {
+      setError(e.message || t('farmProfile.errorActivate') || 'Failed to activate farm')
+    }
+    setActivatingId(null)
+  }
 
+  const handleDelete = (farm) => {
+    setDeleteDialog({ isOpen: true, farm })
+  }
+
+  const handleDeleteConfirm = async () => {
+    const { farm } = deleteDialog
+    if (!farm) return
+    const farmId = farm.farm_id || farm.id
+    setDeleteDialog({ isOpen: false, farm: null })
     setDeletingId(farmId)
     setError(null)
     try {
@@ -79,6 +101,10 @@ export default function FarmProfile({ onFarmUpdate }) {
       setError(e.message || t('farmProfile.errorDelete'))
     }
     setDeletingId(null)
+  }
+
+  const handleDeleteCancel = () => {
+    setDeleteDialog({ isOpen: false, farm: null })
   }
 
   const handleFormSubmit = async (data) => {
@@ -114,7 +140,7 @@ export default function FarmProfile({ onFarmUpdate }) {
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-extrabold text-primary">{t('farmProfile.dashboardTitle')}</h1>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3, 4].map((i) => (
             <FarmSkeletonCard key={i} />
           ))}
@@ -154,7 +180,7 @@ export default function FarmProfile({ onFarmUpdate }) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
-          className="glass-card-gold p-5"
+          className="glass-card-green p-5"
         >
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-base font-extrabold text-primary">
@@ -168,7 +194,7 @@ export default function FarmProfile({ onFarmUpdate }) {
             </button>
           </div>
           {formError && (
-            <div className="mb-4 p-3 rounded-xl bg-terracotta-500/10 border border-terracotta-500/20 text-xs text-terracotta-400">
+            <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400" role="alert">
               {formError}
             </div>
           )}
@@ -196,20 +222,40 @@ export default function FarmProfile({ onFarmUpdate }) {
           </motion.button>
         </motion.div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {farms.map((farm) => (
-            <FarmCard
-              key={farm.farm_id || farm.id}
-              farm={farm}
-              onView={handleView}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-              onUseForRecommendation={handleUseForRecommendation}
-              isDeleting={deletingId === (farm.farm_id || farm.id)}
-            />
-          ))}
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {farms.map((farm) => {
+            const farmId = farm.farm_id || farm.id
+            const isActive = farm.is_active === true
+            return (
+              <FarmCard
+                key={farmId}
+                farm={farm}
+                onView={handleView}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                onUseForRecommendation={handleUseForRecommendation}
+                onActivate={handleActivate}
+                isDeleting={deletingId === farmId}
+                isActivating={activatingId === farmId}
+                isActive={isActive}
+              />
+            )
+          })}
         </div>
       )}
+      <ConfirmDialog
+        isOpen={deleteDialog.isOpen}
+        onClose={handleDeleteCancel}
+        onConfirm={handleDeleteConfirm}
+        title={t('farmProfile.deleteFarmBtn') || 'Delete Farm'}
+        message={deleteDialog.farm
+          ? t('farmProfile.confirmDeleteFarm', { name: deleteDialog.farm.farm_name || deleteDialog.farm.name || deleteDialog.farm.farm_id || deleteDialog.farm.id })
+          : t('farmProfile.confirmDeleteFarm', { name: 'this farm' })}
+        confirmText={t('farmProfile.deleteFarm') || 'Delete'}
+        cancelText={t('common.cancel') || 'Cancel'}
+        variant="danger"
+        loading={deletingId === (deleteDialog.farm?.farm_id || deleteDialog.farm?.id)}
+      />
     </motion.div>
   )
 }

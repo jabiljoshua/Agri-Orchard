@@ -3,6 +3,12 @@
 import os
 import pandas as pd
 
+from shared.config.tamil_nadu import (
+    TAMIL_NADU_STATE,
+    filter_tamil_nadu_rows,
+    is_tamil_nadu_state,
+)
+
 _possible_paths = [
     os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "crop_recommendation", "ai_iot_agri_dataset.csv"),
     os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "ai_iot_agri_dataset.csv"),
@@ -10,12 +16,25 @@ _possible_paths = [
 DATA_PATH = next((p for p in _possible_paths if os.path.exists(p)), _possible_paths[0])
 
 _df = None
+_load_summary = None
 
 
 def _load():
-    global _df
+    global _df, _load_summary
     if _df is None:
-        _df = pd.read_csv(DATA_PATH, parse_dates=["timestamp"])
+        raw = pd.read_csv(DATA_PATH, parse_dates=["timestamp"])
+        _df = filter_tamil_nadu_rows(raw, district_col="district")
+        _load_summary = {
+            "source_rows": len(raw),
+            "tamil_nadu_rows": len(_df),
+            "excluded_rows": len(raw) - len(_df),
+        }
+
+
+def get_dataset_filter_summary() -> dict:
+    """Return row counts from the Tamil Nadu dataset filter."""
+    _load()
+    return dict(_load_summary or {})
 
 
 def _serialize(records: list) -> list:
@@ -68,16 +87,17 @@ def list_farms() -> list:
 
 
 def get_crop_summary(crop: str, state: str = None) -> dict:
-    """Crop-level averages across all farms, optionally filtered by state."""
+    """Crop-level averages across Tamil Nadu farms."""
     _load()
+    if state and not is_tamil_nadu_state(state):
+        return None
+
     q = _df[_df["crop"] == crop]
-    if state:
-        q = q[q["state"] == state]
     if q.empty:
         return None
     return {
         "crop": crop,
-        "state": state,
+        "state": TAMIL_NADU_STATE,
         "record_count": len(q),
         "avg_recommendation_score": round(q["recommendation_score"].mean(), 2),
         "avg_soil_health": round(q["soil_health_index"].mean(), 2),
@@ -142,10 +162,11 @@ def get_crop_priors(state: str = None, district: str = None, crop_id: str = None
         and record_count.
     """
     _load()
+    if state and not is_tamil_nadu_state(state):
+        return None
+
     q = _df.copy()
 
-    if state:
-        q = q[q["state"] == state]
     if district:
         q = q[q["district"] == district]
 

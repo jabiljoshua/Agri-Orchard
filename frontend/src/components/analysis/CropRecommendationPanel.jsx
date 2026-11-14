@@ -21,9 +21,10 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
           const categoryLabel = getCategoryLabel(t, rec.category)
 
           return (
-            <div
+            <button
               key={rec.crop_id}
-              className={`rounded-xl p-4 transition-all cursor-pointer hover:scale-[1.01] border-l-4 border-r border-t border-b border-white/5 hover:border-white/15 ${
+              type="button"
+              className={`w-full text-left rounded-xl p-4 transition-all cursor-pointer hover:scale-[1.01] border-l-4 border-r border-t border-b border-white/5 hover:border-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60 ${
                 i === 0 ? 'bg-green-900/20 border-l-green-500' : 'bg-white/3'
               }`}
               style={{ borderLeftColor: i === 0 ? '#52B788' : 'rgba(255,255,255,0.1)' }}
@@ -57,7 +58,7 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
                   { label: t('recPanel.water'), value: rec.score_breakdown.water },
                   { label: t('recPanel.market'), value: rec.score_breakdown.market },
                 ].map((s, j) => {
-                  const c = s.value >= 75 ? 'text-green-400' : s.value >= 50 ? 'text-gold-400' : 'text-terracotta-400'
+                  const c = s.value >= 75 ? 'text-green-400' : s.value >= 50 ? 'text-amber-400' : 'text-red-400'
                   return (
                     <div key={j} className="bg-white/5 rounded-lg py-1.5 border border-white/5">
                       <p className="text-[9px] text-primary/60 font-medium">{s.label}</p>
@@ -73,7 +74,7 @@ export default function CropRecommendationPanel({ recommendations, onSelectCrop 
                 <span>{t('recPanel.pricePerQ', { n: rec.market_price_per_quintal })}</span>
                 <span className="capitalize">{t('recPanel.waterReq', { type: rec.water_requirement })}</span>
               </div>
-            </div>
+            </button>
           )
         })}
       </div>

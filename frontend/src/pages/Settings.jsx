@@ -2,10 +2,12 @@ import { useState, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useLanguage, SUPPORTED_LANGS } from '../context/LanguageContext'
 import { useAuth } from '../context/AuthContext'
+import { isAdmin } from '../config/access'
+import PageHeader from '../components/common/PageHeader'
 
 export default function Settings() {
   const { lang, setLang, t } = useLanguage()
-  const { updateUserLanguage } = useAuth()
+  const { user, updateUserLanguage } = useAuth()
   const [draft, setDraft] = useState(lang)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState(null)
@@ -30,7 +32,7 @@ export default function Settings() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl space-y-5">
-      <h1 className="text-lg font-extrabold text-primary">{t('settings.title')}</h1>
+      <PageHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
 
       <div className="glass-card p-5 space-y-4">
         <div>
@@ -64,7 +66,7 @@ export default function Settings() {
           <p
             aria-live="polite"
             className={`text-xs font-medium ${
-              notice?.type === 'error' ? 'text-terracotta-400' : 'text-green-400'
+              notice?.type === 'error' ? 'text-red-400' : 'text-green-400'
             }`}
           >
             {notice ? t(notice.key) : ''}
@@ -83,23 +85,25 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="glass-card p-5 space-y-3">
-        <div className="text-xs font-bold uppercase tracking-widest text-muted/60 mb-1">{t('settings.pipeline')}</div>
-        <div className="space-y-1.5">
-          {[
-            'settings.agents.location',
-            'settings.agents.cropSuitability',
-            'settings.agents.yieldEconomics',
-            'settings.agents.diseaseRisk',
-            'settings.agents.recommendation',
-          ].map((key) => (
-            <div key={key} className="flex items-center gap-2 text-xs text-muted/70">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500/50" />
-              {t(key)}
-            </div>
-          ))}
+      {isAdmin(user) && (
+        <div className="glass-card p-5 space-y-3">
+          <div className="text-xs font-bold uppercase tracking-widest text-muted/60 mb-1">{t('settings.pipeline')}</div>
+          <div className="space-y-1.5">
+            {[
+              'settings.agents.location',
+              'settings.agents.cropSuitability',
+              'settings.agents.yieldEconomics',
+              'settings.agents.diseaseRisk',
+              'settings.agents.recommendation',
+            ].map((key) => (
+              <div key={key} className="flex items-center gap-2 text-xs text-muted/70">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-500/50" />
+                {t(key)}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </motion.div>
   )
 }

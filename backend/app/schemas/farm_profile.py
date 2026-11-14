@@ -1,7 +1,31 @@
 """Pydantic schemas for farm profile and manual location input."""
 
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from shared.config.tamil_nadu import (
+    canonical_district,
+    is_tamil_nadu_district,
+    normalize_state,
+)
+
+
+def _validate_tamil_nadu_state(value):
+    if value is None or str(value).strip() == "":
+        return None
+    normalized = normalize_state(value)
+    if normalized != "Tamil Nadu":
+        raise ValueError("Only Tamil Nadu locations are supported")
+    return normalized
+
+
+def _validate_tamil_nadu_district(value):
+    if value is None or str(value).strip() == "":
+        return None
+    district = canonical_district(value)
+    if not is_tamil_nadu_district(district):
+        raise ValueError(f"'{value}' is not a recognised Tamil Nadu district")
+    return district
 
 
 class LocationInput(BaseModel):
@@ -12,6 +36,8 @@ class LocationInput(BaseModel):
     latitude: Optional[str] = Field(None, description="Latitude as text (optional)")
     longitude: Optional[str] = Field(None, description="Longitude as text (optional)")
     pincode: Optional[str] = Field(None, description="Pincode")
+    elevation_m: Optional[float] = Field(None, ge=0, le=9000, description="Site elevation in metres")
+    agro_climatic_zone: Optional[str] = Field(None, max_length=120, description="Agro-climatic zone")
 
 
 class SoilProfile(BaseModel):
@@ -48,6 +74,8 @@ class FarmProfile(BaseModel):
     pincode: Optional[str] = Field(None, description="Pincode")
     latitude: Optional[float] = Field(None, description="Latitude")
     longitude: Optional[float] = Field(None, description="Longitude")
+    elevation_m: Optional[float] = Field(None, ge=0, le=9000, description="Site elevation in metres")
+    agro_climatic_zone: Optional[str] = Field(None, max_length=120, description="Agro-climatic zone")
     polygon_coordinates: Optional[List[List[float]]] = Field(None, description="Polygon coordinates as [[lat, lng], ...]")
     area_square_meters: Optional[float] = Field(None, ge=0, description="Area in square meters")
     area_acres: float = Field(..., gt=0, description="Farm area in acres")
@@ -61,6 +89,7 @@ class FarmProfile(BaseModel):
     notes: Optional[str] = Field(None, description="Additional notes")
     created_at: Optional[str] = Field(None, description="ISO timestamp of creation")
     updated_at: Optional[str] = Field(None, description="ISO timestamp of last update")
+    is_active: bool = Field(default=False, description="Whether this is the active farm for the user")
     
     # Legacy nested fields (for backwards compatibility)
     location: Optional[LocationInput] = None
@@ -77,17 +106,56 @@ class FarmProfileCreate(BaseModel):
     pincode: Optional[str] = Field(None, max_length=10, description="Pincode")
     latitude: Optional[float] = Field(None, ge=-90, le=90, description="Latitude")
     longitude: Optional[float] = Field(None, ge=-180, le=180, description="Longitude")
+    elevation_m: Optional[float] = Field(None, ge=0, le=9000, description="Site elevation in metres")
+    agro_climatic_zone: Optional[str] = Field(None, max_length=120, description="Agro-climatic zone")
     polygon_coordinates: Optional[List[List[float]]] = Field(None, description="Polygon coordinates as [[lat, lng], ...]")
-    area_square_meters: Optional[float] = Field(None, ge=0, description="Area in square meters")
-    area_acres: float = Field(..., gt=0, description="Farm area in acres (required)")
-    area_hectares: Optional[float] = Field(None, ge=0, description="Area in hectares")
-    perimeter_meters: Optional[float] = Field(None, ge=0, description="Perimeter in meters")
+    area_square_meters: Optional[float] = Field(None, ge=0, le=1e9, description="Area in square meters")
+    area_acres: float = Field(..., gt=0, le=1e6, description="Farm area in acres (required)")
+    area_hectares: Optional[float] = Field(None, ge=0, le=1e6, description="Area in hectares")
+    perimeter_meters: Optional[float] = Field(None, ge=0, le=1e7, description="Perimeter in meters")
     soil_type: Optional[str] = Field(None, description="Soil type")
     irrigation_type: Optional[str] = Field(None, description="Irrigation type")
     water_source: Optional[str] = Field(None, description="Water source")
     previous_crop: Optional[str] = Field(None, description="Previous crop")
     preferred_season: Optional[str] = Field(None, description="Preferred season")
     notes: Optional[str] = Field(None, description="Additional notes")
+
+    @field_validator("polygon_coordinates", mode="before")
+    @classmethod
+    def validate_polygon_coordinates(cls, v):
+        if v is not None:
+            if not isinstance(v, list):
+                raise ValueError("polygon_coordinates must be a list of [lat, lng] pairs")
+            if len(v) < 3:
+                raise ValueError("Polygon must have at least 3 points")
+            for i, pt in enumerate(v):
+                if not isinstance(pt, (list, tuple)) or len(pt) != 2:
+                    raise ValueError(f"Point {i} must be a [lat, lng] pair")
+                lat, lng = pt
+                if not isinstance(lat, (int, float)) or not isinstance(lng, (int, float)):
+                    raise ValueError(f"Point {i} coordinates must be numbers")
+                if not (-90 <= lat <= 90):
+                    raise ValueError(f"Point {i} latitude {lat} out of range (-90 to 90)")
+                if not (-180 <= lng <= 180):
+                    raise ValueError(f"Point {i} longitude {lng} out of range (-180 to 180)")
+        return v
+
+    @field_validator("area_square_meters", "area_acres", "area_hectares", "perimeter_meters", mode="before")
+    @classmethod
+    def validate_non_negative(cls, v):
+        if v is not None and v < 0:
+            raise ValueError("Measurement values must be non-negative")
+        return v
+
+    @field_validator("state")
+    @classmethod
+    def validate_state(cls, v):
+        return _validate_tamil_nadu_state(v)
+
+    @field_validator("district")
+    @classmethod
+    def validate_district(cls, v):
+        return _validate_tamil_nadu_district(v)
 
 
 class FarmProfileUpdate(BaseModel):
@@ -98,14 +166,54 @@ class FarmProfileUpdate(BaseModel):
     pincode: Optional[str] = Field(None, max_length=10)
     latitude: Optional[float] = Field(None, ge=-90, le=90)
     longitude: Optional[float] = Field(None, ge=-180, le=180)
+    elevation_m: Optional[float] = Field(None, ge=0, le=9000)
+    agro_climatic_zone: Optional[str] = Field(None, max_length=120)
     polygon_coordinates: Optional[List[List[float]]] = None
-    area_square_meters: Optional[float] = Field(None, ge=0)
-    area_acres: Optional[float] = Field(None, gt=0)
-    area_hectares: Optional[float] = Field(None, ge=0)
-    perimeter_meters: Optional[float] = Field(None, ge=0)
+    area_square_meters: Optional[float] = Field(None, ge=0, le=1e9)
+    area_acres: Optional[float] = Field(None, gt=0, le=1e6)
+    area_hectares: Optional[float] = Field(None, ge=0, le=1e6)
+    perimeter_meters: Optional[float] = Field(None, ge=0, le=1e7)
     soil_type: Optional[str] = None
     irrigation_type: Optional[str] = None
     water_source: Optional[str] = None
     previous_crop: Optional[str] = None
     preferred_season: Optional[str] = None
     notes: Optional[str] = None
+    is_active: Optional[bool] = None
+
+    @field_validator("polygon_coordinates", mode="before")
+    @classmethod
+    def validate_polygon_coordinates(cls, v):
+        if v is not None:
+            if not isinstance(v, list):
+                raise ValueError("polygon_coordinates must be a list of [lat, lng] pairs")
+            if len(v) < 3:
+                raise ValueError("Polygon must have at least 3 points")
+            for i, pt in enumerate(v):
+                if not isinstance(pt, (list, tuple)) or len(pt) != 2:
+                    raise ValueError(f"Point {i} must be a [lat, lng] pair")
+                lat, lng = pt
+                if not isinstance(lat, (int, float)) or not isinstance(lng, (int, float)):
+                    raise ValueError(f"Point {i} coordinates must be numbers")
+                if not (-90 <= lat <= 90):
+                    raise ValueError(f"Point {i} latitude {lat} out of range (-90 to 90)")
+                if not (-180 <= lng <= 180):
+                    raise ValueError(f"Point {i} longitude {lng} out of range (-180 to 180)")
+        return v
+
+    @field_validator("area_square_meters", "area_acres", "area_hectares", "perimeter_meters", mode="before")
+    @classmethod
+    def validate_non_negative(cls, v):
+        if v is not None and v < 0:
+            raise ValueError("Measurement values must be non-negative")
+        return v
+
+    @field_validator("state")
+    @classmethod
+    def validate_state(cls, v):
+        return _validate_tamil_nadu_state(v)
+
+    @field_validator("district")
+    @classmethod
+    def validate_district(cls, v):
+        return _validate_tamil_nadu_district(v)

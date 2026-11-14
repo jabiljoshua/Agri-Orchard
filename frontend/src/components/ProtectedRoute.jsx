@@ -1,14 +1,16 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { canAccessPath } from '../config/access'
+import LoadingSpinner from './common/LoadingSpinner'
 
-export default function ProtectedRoute({ children, adminOnly = false }) {
+export default function ProtectedRoute({ children }) {
   const { isAuthenticated, user, loading } = useAuth()
   const location = useLocation()
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="w-6 h-6 border-2 border-gold-400 border-t-transparent rounded-full animate-spin" />
+        <LoadingSpinner size="md" />
       </div>
     )
   }
@@ -17,8 +19,8 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
   }
 
-  if (adminOnly && user?.role !== 'Admin') {
-    return <Navigate to="/" replace />
+  if (!canAccessPath(location.pathname, user)) {
+    return <Navigate to="/" replace state={{ accessDenied: true }} />
   }
 
   return children

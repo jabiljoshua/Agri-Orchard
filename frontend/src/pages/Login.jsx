@@ -12,6 +12,7 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [showForgot, setShowForgot] = useState(false)
 
@@ -19,9 +20,20 @@ export default function Login() {
 
   const from = location.state?.from || '/'
 
+  const validate = () => {
+    const errs = {}
+    if (!email.trim()) errs.email = t('login.errEmailRequired')
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = t('login.errEmailInvalid')
+    if (!password) errs.password = t('login.errPasswordRequired')
+    return errs
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    const errs = validate()
+    setFieldErrors(errs)
+    if (Object.keys(errs).length > 0) return
     setSubmitting(true)
     try {
       await login(email, password)
@@ -54,20 +66,26 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-muted/60 block mb-1.5">{t('login.email')}</label>
+            <label htmlFor="login-email" className="text-xs font-bold uppercase tracking-widest text-muted/60 block mb-1.5">{t('login.email')}</label>
             <input
+              id="login-email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' })) }}
               placeholder="you@example.com"
-              className="input-field"
+              className={`input-field ${fieldErrors.email ? 'border-red-500/50' : ''}`}
               required
               autoComplete="email"
+              aria-invalid={!!fieldErrors.email}
+              aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
             />
+            {fieldErrors.email && (
+              <p id="login-email-error" className="text-[11px] text-red-400 mt-1" role="alert">{fieldErrors.email}</p>
+            )}
           </div>
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold uppercase tracking-widest text-muted/60">{t('login.password')}</label>
+              <label htmlFor="login-password" className="text-xs font-bold uppercase tracking-widest text-muted/60">{t('login.password')}</label>
               <button
                 type="button"
                 onClick={() => setShowForgot((s) => !s)}
@@ -77,14 +95,20 @@ export default function Login() {
               </button>
             </div>
             <input
+              id="login-password"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: '' })) }}
               placeholder="••••••••"
-              className="input-field"
+              className={`input-field ${fieldErrors.password ? 'border-red-500/50' : ''}`}
               required
               autoComplete="current-password"
+              aria-invalid={!!fieldErrors.password}
+              aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
             />
+            {fieldErrors.password && (
+              <p id="login-password-error" className="text-[11px] text-red-400 mt-1" role="alert">{fieldErrors.password}</p>
+            )}
           </div>
 
           {showForgot && (
@@ -94,7 +118,7 @@ export default function Login() {
           )}
 
           {error && (
-            <div className="text-xs text-terracotta-400 bg-terracotta-500/10 border border-terracotta-500/20 rounded-lg px-3 py-2">
+            <div className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2" role="alert">
               {error}
             </div>
           )}

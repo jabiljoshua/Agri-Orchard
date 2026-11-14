@@ -5,6 +5,8 @@ from datetime import datetime
 from typing import Optional, Dict, Any, List
 
 from shared.config.crop_data import CROPS, CATEGORY_META
+from ..weights import CLIMATE_SUB_WEIGHTS, SOIL_SUB_WEIGHTS
+from .eligibility_service import dataset_version, evaluate_crop
 
 
 def _clamp(value: float, lo: float, hi: float) -> float:
@@ -101,13 +103,21 @@ def score_crop(crop_id: str, crop: dict, conditions: dict) -> dict:
     t_score = _range_score(temp, *crop["temp_range"]) if temp is not None else 50.0
     h_score = _range_score(humidity, *crop["humidity_range"]) if humidity is not None else 50.0
     r_score = _range_score(rainfall, *crop["rainfall_range_mm"]) if rainfall is not None else 50.0
-    climate = round(t_score * 0.5 + h_score * 0.25 + r_score * 0.25)
+    climate = round(
+        t_score * CLIMATE_SUB_WEIGHTS["temperature"]
+        + h_score * CLIMATE_SUB_WEIGHTS["humidity"]
+        + r_score * CLIMATE_SUB_WEIGHTS["rainfall"]
+    )
 
     # Soil score (pH + moisture + type)
     ph_score = _range_score(soil_ph, *crop["soil_ph_range"]) if soil_ph is not None else 50.0
     m_score = _range_score(moisture, *crop["soil_moisture_range"]) if moisture is not None else 50.0
     st_score = _soil_type_score(soil_type or "", crop.get("soil_type", []))
-    soil = round(ph_score * 0.4 + m_score * 0.3 + st_score * 0.3)
+    soil = round(
+        ph_score * SOIL_SUB_WEIGHTS["ph"]
+        + m_score * SOIL_SUB_WEIGHTS["moisture"]
+        + st_score * SOIL_SUB_WEIGHTS["soil_type"]
+    )
 
     # Water score
     water = round(_water_score(crop["water_requirement"], moisture))
@@ -153,6 +163,8 @@ def recommend_crops(
     land_conditions: Optional[dict] = None,
     climate_info: Optional[dict] = None,
     top_n: int = 5,
+    elevation_m: Optional[float] = None,
+    agro_climatic_zone: Optional[str] = None,
 ) -> dict:
     """Score all crops and return top-N recommendations."""
     conditions = {}
@@ -162,8 +174,19 @@ def recommend_crops(
         conditions.update(climate_info)
 
     results = []
+    excluded = []
     for crop_id, crop in CROPS.items():
+        eligibility = evaluate_crop(
+            crop_id,
+            elevation_m=elevation_m,
+            agro_climatic_zone=agro_climatic_zone,
+        )
+        if not eligibility.eligible:
+            excluded.append(eligibility.model_dump(mode="json"))
+            continue
+
         scored = score_crop(crop_id, crop, conditions)
+        scored["eligibility"] = eligibility.model_dump(mode="json")
         results.append(scored)
 
     results.sort(key=lambda x: x["suitability"], reverse=True)
@@ -175,6 +198,9 @@ def recommend_crops(
         "meta": {
             "model": "rule-based-v1",
             "total_crops_evaluated": len(CROPS),
+            "eligible_crops_evaluated": len(results),
+            "eligibility_dataset_version": dataset_version(),
+            "excluded_crops": excluded,
             "timestamp": datetime.utcnow().isoformat(),
         },
     }
@@ -186,6 +212,8 @@ def get_single_crop_suitability(
     lon: float,
     land_conditions: Optional[dict] = None,
     climate_info: Optional[dict] = None,
+    elevation_m: Optional[float] = None,
+    agro_climatic_zone: Optional[str] = None,
 ) -> Optional[dict]:
     """Get suitability score for a single crop."""
     if crop_id not in CROPS:
@@ -198,5 +226,11 @@ def get_single_crop_suitability(
     if climate_info:
         conditions.update(climate_info)
 
+    eligibility = evaluate_crop(
+        crop_id,
+        elevation_m=elevation_m,
+        agro_climatic_zone=agro_climatic_zone,
+    )
     scored = score_crop(crop_id, crop, conditions)
+    scored["eligibility"] = eligibility.model_dump(mode="json")
     return scored
