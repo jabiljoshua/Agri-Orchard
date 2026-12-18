@@ -9,6 +9,8 @@ import {
   getPincodeForLocation,
   getCoordinatesForLocation,
 } from '../../services/locationService'
+import { fetchSoilPh } from '../../services/api'
+import { phTone, formatPh } from '../../utils/phUtils'
 import { useLanguage } from '../../context/LanguageContext'
 import FarmMapSelector from './FarmMapSelector'
 import { validatePolygon, convertAreaUnits } from '../../utils/measurementUtils'
@@ -25,6 +27,7 @@ const AREA_UNITS = [
 const INITIAL = {
   farm_name: '',
   village: '',
+  block: '',
   district: '',
   state: TAMIL_NADU_STATE,
   pincode: '',
@@ -38,6 +41,8 @@ const INITIAL = {
   perimeter_meters: null,
   perimeter: null,
   soil_type: '',
+  soil_ph: '',
+  soil_ph_manual: false,
   irrigation_type: '',
   water_source: '',
   previous_crop: '',
@@ -51,6 +56,7 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
   const [form, setForm] = useState(INITIAL)
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
+  const [phLookup, setPhLookup] = useState({ loading: false, result: null, error: null })
   const formRef = useRef(null)
 
   const fieldId = (field) => `farm-${field}`
@@ -62,6 +68,7 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       setForm({
         farm_name: initialData.farm_name || initialData.name || '',
         village: initialData.village || '',
+        block: initialData.block || '',
         district: initialData.district || '',
         state: TAMIL_NADU_STATE,
         pincode: initialData.pincode || '',
@@ -80,6 +87,8 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
         perimeter_meters: initialData.perimeter_meters || initialData.perimeter || null,
         perimeter: initialData.perimeter_meters || initialData.perimeter || null,
         soil_type: initialData.soil_type || '',
+        soil_ph: initialData.soil_ph != null ? String(initialData.soil_ph) : (initialData.soil?.soil_ph != null ? String(initialData.soil.soil_ph) : ''),
+        soil_ph_manual: initialData.ph_source === 'manual' || (!!(initialData.soil_ph ?? initialData.soil?.soil_ph) && !initialData.ph_source),
         irrigation_type: initialData.irrigation_type || '',
         water_source: initialData.water_source || '',
         previous_crop: initialData.previous_crop || '',
@@ -92,6 +101,7 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
     }
     setErrors({})
     setTouched({})
+    setPhLookup({ loading: false, result: null, error: null })
   }, [initialData])
 
   const update = (field, value) => {
@@ -105,6 +115,27 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
     setTouched((prev) => ({ ...prev, [field]: true }))
     validateField(field)
   }
+
+  useEffect(() => {
+    if (form.soil_ph_manual) return
+    if (!form.state || !form.district) {
+      setPhLookup((prev) => ({ ...prev, result: null, loading: false }))
+      return
+    }
+    let cancelled = false
+    setPhLookup((prev) => ({ ...prev, loading: true, error: null }))
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetchSoilPh({ state: form.state, district: form.district, village: form.village || undefined, block: form.block || undefined })
+        if (cancelled) return
+        setPhLookup({ loading: false, result: res, error: null })
+      } catch (e) {
+        if (cancelled) return
+        setPhLookup({ loading: false, result: null, error: e.message || 'lookup failed' })
+      }
+    }, 350)
+    return () => { cancelled = true; clearTimeout(t) }
+  }, [form.state, form.district, form.village, form.block, form.soil_ph_manual])
 
   const validateField = (field) => {
     const value = form[field]
@@ -135,11 +166,17 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       case 'soil_type':
         if (!value) error = t('farmProfile.errSoilType')
         break
+      case 'soil_ph':
+        if (value !== '' && value !== null && value !== undefined) {
+          const n = Number(value)
+          if (Number.isNaN(n) || n < 0 || n > 14) error = 'Soil pH must be between 0 and 14'
+        }
+        break
       case 'irrigation_type':
         if (!value) error = t('farmProfile.errIrrigationType')
         break
       case 'preferred_season':
-        if (!value) error = t('farmProfile.errSeason')
+        if (!value) error = t('farmForm.errSeason')
         break
       default:
         break
@@ -238,9 +275,11 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       ? parseFloat(form.perimeter)
       : null
 
+    const manualPh = form.soil_ph_manual && form.soil_ph !== '' && form.soil_ph !== null && form.soil_ph !== undefined
     const payload = {
       farm_name: form.farm_name.trim() || null,
       village: form.village || null,
+      block: form.block?.trim() || null,
       district: form.district || null,
       state: form.state || null,
       pincode: form.pincode || null,
@@ -251,6 +290,7 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
       area_square_meters,
       perimeter_meters,
       soil_type: form.soil_type,
+      soil_ph: manualPh ? parseFloat(form.soil_ph) : null,
       irrigation_type: form.irrigation_type,
       water_source: form.water_source || null,
       previous_crop: form.previous_crop?.trim() || null,
@@ -356,6 +396,19 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
             required={false}
           />
           <div>
+            <label htmlFor={fieldId('block')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+              Block / Taluk <span className="text-muted/50">({t('farmForm.optional')})</span>
+            </label>
+            <input
+              id={fieldId('block')}
+              type="text"
+              placeholder="e.g., Melur"
+              value={form.block}
+              onChange={(e) => update('block', e.target.value)}
+              className="input-field"
+            />
+          </div>
+          <div>
             <label htmlFor={fieldId('pincode')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
               {t('farmForm.pincode')} <span className="text-rose-400">*</span>
             </label>
@@ -408,6 +461,41 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
               />
               {fieldError('longitude') && <Err id={errorId('longitude')} msg={fieldError('longitude')} />}
             </div>
+          </div>
+        </div>
+        <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-950/20 p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-muted/60">Detected soil pH</div>
+              {phLookup.loading ? (
+                <div className="text-xs text-muted/70 mt-1">Detecting soil pH...</div>
+              ) : phLookup.result && phLookup.result.ph != null ? (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <span className="text-lg font-extrabold text-primary">{formatPh(phLookup.result.ph)}</span>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${phTone(phLookup.result.ph_class, phLookup.result.ph).bg} ${phTone(phLookup.result.ph_class, phLookup.result.ph).text} ${phTone(phLookup.result.ph_class, phLookup.result.ph).border}`}>
+                    {phLookup.result.ph_class}
+                  </span>
+                  <span className="text-[10px] text-muted/70">
+                    {phLookup.result.match_level === 'village_exact' ? 'Exact village match' :
+                     phLookup.result.match_level === 'village_fuzzy' ? `Closest village match (${phLookup.result.matched_name || 'similar'})` :
+                     phLookup.result.match_level === 'block' ? 'Block average' :
+                     phLookup.result.match_level === 'district' ? 'District average' :
+                     phLookup.result.match_level === 'state' ? 'State average' : 'Match'}
+                    {phLookup.result.data_year ? ` ? ${phLookup.result.data_year}` : ''}
+                  </span>
+                </div>
+              ) : (
+                <div className="text-xs text-amber-300 mt-1">pH not available - enter manually</div>
+              )}
+              {(phLookup.result?.match_level === 'district' || phLookup.result?.match_level === 'state') && (
+                <div className="text-[10px] text-amber-300/90 mt-1">Approximate - district average</div>
+              )}
+            </div>
+            {form.soil_ph_manual && (
+              <button type="button" className="text-[10px] text-green-300 hover:text-green-200 underline" onClick={() => setForm((p) => ({ ...p, soil_ph_manual: false, soil_ph: '' }))}>
+                Use auto-detect
+              </button>
+            )}
           </div>
         </div>
         <div className="text-[10px] text-muted/70 mt-1">{t('farmForm.noMap')}</div>
@@ -500,6 +588,32 @@ export default function FarmForm({ initialData, onSubmit, onCancel, loading }) {
               ))}
             </select>
             {fieldError('soil_type') && <Err id={errorId('soil_type')} msg={fieldError('soil_type')} />}
+          </div>
+          <div>
+            <label htmlFor={fieldId('soil_ph')} className="text-[10px] font-bold uppercase tracking-widest text-muted/60 mb-1 block">
+              Soil pH <span className="text-muted/50">({t('farmForm.optional')} - manual override)</span>
+            </label>
+            <input
+              id={fieldId('soil_ph')}
+              type="number"
+              step="0.1"
+              min="0"
+              max="14"
+              placeholder={phLookup.result?.ph != null ? `Detected: ${formatPh(phLookup.result.ph)}` : 'e.g., 6.5'}
+              value={form.soil_ph}
+              onChange={(e) => {
+                const v = e.target.value
+                setForm((prev) => ({ ...prev, soil_ph: v, soil_ph_manual: v !== '' }))
+              }}
+              onBlur={() => blur('soil_ph')}
+              aria-invalid={fieldError('soil_ph') ? 'true' : undefined}
+              aria-describedby={fieldError('soil_ph') ? errorId('soil_ph') : undefined}
+              className={`input-field ${fieldError('soil_ph') ? 'border-rose-500/80' : ''}`}
+            />
+            {fieldError('soil_ph') && <Err id={errorId('soil_ph')} msg={fieldError('soil_ph')} />}
+            {!form.soil_ph_manual && phLookup.result?.ph != null && (
+              <p className="text-[10px] text-muted/60 mt-1">Leave blank to use detected pH.</p>
+            )}
           </div>
         </div>
       </Section>

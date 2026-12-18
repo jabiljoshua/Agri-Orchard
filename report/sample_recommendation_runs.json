@@ -1,0 +1,189 @@
+{
+  "mode": "inprocess-testclient",
+  "samples": 5,
+  "latency": {
+    "recommendations": {
+      "count": 5,
+      "mean_ms": 519.55,
+      "median_ms": 265.93,
+      "p95_ms": 1577.51,
+      "min_ms": 224.12,
+      "max_ms": 1577.51
+    },
+    "analytics": {
+      "count": 5,
+      "mean_ms": 251.86,
+      "median_ms": 258.27,
+      "p95_ms": 267.35,
+      "min_ms": 228.17,
+      "max_ms": 267.35
+    }
+  },
+  "runs": [
+    {
+      "input": {
+        "district": "Madurai",
+        "village": "Melur",
+        "soil_type": "loamy",
+        "soil_ph": 6.5,
+        "irrigation_type": "drip",
+        "season": "default"
+      },
+      "farm_id": "FARM-0007",
+      "create_ms": 33.61,
+      "recommendations_status": 200,
+      "recommendations_ms": 1577.51,
+      "analytics_status": 200,
+      "analytics_ms": 267.35,
+      "top_crops": [
+        {
+          "crop": "Pineapple (Ananas)",
+          "score": 66.0,
+          "yield_t_per_acre": 9.03
+        },
+        {
+          "crop": "Sapota (Chikoo)",
+          "score": 57.0,
+          "yield_t_per_acre": 7.77
+        },
+        {
+          "crop": "Papaya",
+          "score": 56.0,
+          "yield_t_per_acre": 14.93
+        }
+      ]
+    },
+    {
+      "input": {
+        "district": "Coimbatore",
+        "village": "Annur",
+        "soil_type": "red",
+        "soil_ph": 7.2,
+        "irrigation_type": "sprinkler",
+        "season": "default"
+      },
+      "farm_id": "FARM-0008",
+      "create_ms": 3.87,
+      "recommendations_status": 200,
+      "recommendations_ms": 261.36,
+      "analytics_status": 200,
+      "analytics_ms": 258.27,
+      "top_crops": [
+        {
+          "crop": "Pineapple (Ananas)",
+          "score": 65.0,
+          "yield_t_per_acre": 9.02
+        },
+        {
+          "crop": "Papaya",
+          "score": 56.0,
+          "yield_t_per_acre": 14.93
+        },
+        {
+          "crop": "Mango",
+          "score": 55.0,
+          "yield_t_per_acre": 5.33
+        }
+      ]
+    },
+    {
+      "input": {
+        "district": "Thanjavur",
+        "village": "Papanasam",
+        "soil_type": "clay_loam",
+        "soil_ph": 6.8,
+        "irrigation_type": "canal",
+        "season": "default"
+      },
+      "farm_id": "FARM-0009",
+      "create_ms": 3.92,
+      "recommendations_status": 200,
+      "recommendations_ms": 268.85,
+      "analytics_status": 200,
+      "analytics_ms": 228.17,
+      "top_crops": [
+        {
+          "crop": "Pineapple (Ananas)",
+          "score": 62.0,
+          "yield_t_per_acre": 8.99
+        },
+        {
+          "crop": "Sapota (Chikoo)",
+          "score": 54.0,
+          "yield_t_per_acre": 7.75
+        },
+        {
+          "crop": "Mango",
+          "score": 52.0,
+          "yield_t_per_acre": 5.32
+        }
+      ]
+    },
+    {
+      "input": {
+        "district": "Salem",
+        "village": "Attur",
+        "soil_type": "black",
+        "soil_ph": 7.8,
+        "irrigation_type": "drip",
+        "season": "default"
+      },
+      "farm_id": "FARM-0010",
+      "create_ms": 3.84,
+      "recommendations_status": 200,
+      "recommendations_ms": 224.12,
+      "analytics_status": 200,
+      "analytics_ms": 247.19,
+      "top_crops": [
+        {
+          "crop": "Pineapple (Ananas)",
+          "score": 63.0,
+          "yield_t_per_acre": 9.0
+        },
+        {
+          "crop": "Papaya",
+          "score": 56.0,
+          "yield_t_per_acre": 14.93
+        },
+        {
+          "crop": "Sapota (Chikoo)",
+          "score": 54.0,
+          "yield_t_per_acre": 7.75
+        }
+      ]
+    },
+    {
+      "input": {
+        "district": "Erode",
+        "village": "Perundurai",
+        "soil_type": "sandy_loam",
+        "soil_ph": 6.2,
+        "irrigation_type": "rainfed",
+        "season": "default"
+      },
+      "farm_id": "FARM-0011",
+      "create_ms": 4.26,
+      "recommendations_status": 200,
+      "recommendations_ms": 265.93,
+      "analytics_status": 200,
+      "analytics_ms": 258.32,
+      "top_crops": [
+        {
+          "crop": "Pineapple (Ananas)",
+          "score": 65.0,
+          "yield_t_per_acre": 9.02
+        },
+        {
+          "crop": "Sapota (Chikoo)",
+          "score": 57.0,
+          "yield_t_per_acre": 7.77
+        },
+        {
+          "crop": "Papaya",
+          "score": 56.0,
+          "yield_t_per_acre": 14.93
+        }
+      ]
+    }
+  ]
+}

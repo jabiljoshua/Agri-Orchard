@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { getNavigationForRole, isAdmin } from '../config/access'
 
-export default function Sidebar({ open = false, onClose = () => {} }) {
+export default function Sidebar({ open = false, onClose = () => { } }) {
   const { user } = useAuth()
   const { t } = useLanguage()
   const groups = getNavigationForRole(user)
@@ -13,9 +13,8 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
     <aside
       id="app-sidebar"
       aria-label={t('nav.primary')}
-      className={`app-sidebar w-56 backdrop-blur-xl border-r flex flex-col shrink-0 h-screen fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-out lg:sticky lg:translate-x-0 lg:z-30 ${
-        open ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-      }`}
+      className={`app-sidebar w-56 backdrop-blur-xl border-r flex flex-col shrink-0 h-screen fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-out lg:sticky lg:translate-x-0 lg:z-30 ${open ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        }`}
     >
       <div className="flex items-center justify-between gap-2.5 px-5 py-4 border-b border-white/5">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -53,10 +52,9 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
                 end={item.to === '/'}
                 onClick={onClose}
                 className={({ isActive }) =>
-                  `relative flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500/50 ${
-                    isActive
-                      ? 'bg-green-700/30 text-green-300 border border-green-600/20'
-                      : 'text-muted/70 hover:text-green-400 hover:bg-green-500/10'
+                  `relative flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500/50 ${isActive
+                    ? 'bg-green-700/30 text-green-300 border border-green-600/20'
+                    : 'text-muted/70 hover:text-green-400 hover:bg-green-500/10'
                   }`
                 }
               >

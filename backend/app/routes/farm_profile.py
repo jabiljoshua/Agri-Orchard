@@ -184,6 +184,7 @@ def _legacy_update_to_dict(legacy: LegacyFarmProfileUpdate) -> dict:
                 pass
         update_data.update({
             "village": loc.village,
+            "block": loc.block,
             "district": canonical_district(loc.district),
             "state": "Tamil Nadu",
             "pincode": loc.pincode,
@@ -194,8 +195,10 @@ def _legacy_update_to_dict(legacy: LegacyFarmProfileUpdate) -> dict:
             "location": LocationInput(**loc.model_dump()),
         })
     if legacy.soil is not None:
+        soil_payload = legacy.soil.model_dump()
         update_data["soil_type"] = legacy.soil.soil_type
-        update_data["soil"] = SoilProfile(**legacy.soil.model_dump())
+        update_data["soil_ph"] = legacy.soil.soil_ph
+        update_data["soil"] = SoilProfile(**soil_payload)
     if legacy.area_acres is not None:
         update_data["area_acres"] = legacy.area_acres
     if legacy.irrigation is not None:
@@ -210,7 +213,45 @@ def _legacy_update_to_dict(legacy: LegacyFarmProfileUpdate) -> dict:
 
 
 def _doc_to_farm(doc: dict) -> FarmProfile:
-    return FarmProfile.model_validate(doc)
+    doc = dict(doc)
+    # Migrate legacy owner/user id
+    if "user_id" not in doc and "owner_id" in doc:
+        doc["user_id"] = doc["owner_id"]
+    # Backfill flat fields from nested legacy objects
+    if isinstance(doc.get("location"), dict):
+        loc = doc["location"]
+        doc.setdefault("village", loc.get("village"))
+        doc.setdefault("block", loc.get("block"))
+        doc.setdefault("district", loc.get("district"))
+        doc.setdefault("state", loc.get("state"))
+        doc.setdefault("pincode", loc.get("pincode"))
+    if isinstance(doc.get("soil"), dict):
+        soil = doc["soil"]
+        doc.setdefault("soil_type", soil.get("soil_type"))
+        if doc.get("soil_ph") is None and soil.get("soil_ph") is not None:
+            doc["soil_ph"] = soil.get("soil_ph")
+    if isinstance(doc.get("irrigation"), dict):
+        irr = doc["irrigation"]
+        doc.setdefault("irrigation_type", irr.get("type"))
+        doc.setdefault("water_source", irr.get("source"))
+
+    # Drop malformed legacy nested objects (e.g. soil missing required soil_ph)
+    soil_doc = doc.get("soil")
+    if isinstance(soil_doc, dict) and not (soil_doc.get("soil_type") and soil_doc.get("soil_ph") is not None):
+        doc.pop("soil", None)
+    irr_doc = doc.get("irrigation")
+    if isinstance(irr_doc, dict) and not irr_doc.get("type"):
+        doc.pop("irrigation", None)
+    loc_doc = doc.get("location")
+    if isinstance(loc_doc, dict) and not (loc_doc.get("state") and loc_doc.get("district")):
+        doc.pop("location", None)
+
+    try:
+        return FarmProfile.model_validate(doc)
+    except Exception:
+        for key in ("location", "soil", "irrigation", "crop_history"):
+            doc.pop(key, None)
+        return FarmProfile.model_validate(doc)
 
 
 def get_farm_doc(farm_id: str) -> Optional[dict]:
@@ -291,6 +332,46 @@ async def update_farm_profile(
     
     new_doc = existing.model_dump()
     new_doc.update(update_data)
+
+    location_changed = any(k in update_data for k in ("state", "district", "village", "block"))
+    manual_ph_set = (update.soil is not None and update.soil.soil_ph is not None)
+    if manual_ph_set or location_changed or not new_doc.get("ph_source"):
+        from ..services.soil_ph_service import get_soil_ph, ph_class as classify_ph
+        manual_ph = new_doc.get("soil_ph") if (manual_ph_set or new_doc.get("ph_source") == "manual") else None
+        if manual_ph is not None:
+            try:
+                ph_val = round(float(manual_ph), 2)
+            except (TypeError, ValueError):
+                ph_val = None
+            if ph_val is not None and 0 <= ph_val <= 14:
+                ph_meta = {
+                    "soil_ph": ph_val,
+                    "ph_class": classify_ph(ph_val),
+                    "ph_match_level": "manual",
+                    "ph_matched_name": new_doc.get("village") or new_doc.get("district") or new_doc.get("state"),
+                    "ph_sample_count": None,
+                    "ph_data_year": None,
+                    "ph_confidence": "high",
+                    "ph_source": "manual",
+                }
+            else:
+                ph_meta = {"soil_ph": None, "ph_class": None, "ph_match_level": None, "ph_matched_name": None, "ph_sample_count": None, "ph_data_year": None, "ph_confidence": None, "ph_source": "unavailable"}
+        else:
+            result = get_soil_ph(state=new_doc.get("state"), district=new_doc.get("district"), village=new_doc.get("village"), block=new_doc.get("block"))
+            ph_meta = {
+                "soil_ph": result.get("ph"),
+                "ph_class": result.get("ph_class"),
+                "ph_match_level": result.get("match_level"),
+                "ph_matched_name": result.get("matched_name"),
+                "ph_sample_count": result.get("sample_count"),
+                "ph_data_year": result.get("data_year"),
+                "ph_confidence": result.get("confidence"),
+                "ph_source": result.get("ph_source") or "unavailable",
+            }
+        new_doc.update(ph_meta)
+        if isinstance(new_doc.get("soil"), dict) and new_doc.get("soil_ph") is not None:
+            new_doc["soil"]["soil_ph"] = new_doc["soil_ph"]
+
     farm_profiles_collection().update_one({"farm_id": farm_id}, {"$set": new_doc})
     return get_farm(farm_id)
 
@@ -303,7 +384,14 @@ async def list_farm_profiles(current_user: dict = Depends(get_current_user)):
         docs = col.find().sort("created_at", 1)
     else:
         docs = col.find({"owner_id": str(current_user["_id"])}).sort("created_at", 1)
-    farms: List[FarmProfile] = [_doc_to_farm(d) for d in docs if _is_tamil_nadu_doc(d)]
+    farms: List[FarmProfile] = []
+    for d in docs:
+        if not _is_tamil_nadu_doc(d):
+            continue
+        try:
+            farms.append(_doc_to_farm(d))
+        except Exception as exc:
+            print(f"[WARN] Skipping invalid farm profile document {d.get('farm_id')}: {exc}")
     return {"count": len(farms), "profiles": farms}
 
 

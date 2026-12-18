@@ -26,6 +26,8 @@ from .routes import locations
 from .routes import auth as auth_route
 from .routes import users as users_route
 from .routes import transparency as transparency_route
+from .routes import soil as soil_route
+from .services import soil_ph_service
 
 
 def seed_default_data() -> None:
@@ -105,6 +107,10 @@ async def lifespan(app: FastAPI):
         seed_default_data()
     except Exception as exc:  # noqa: BLE001
         print(f"[WARN] Could not connect to MongoDB / seed data: {exc}")
+    try:
+        soil_ph_service.load_soil_data()
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] Could not load soil pH dataset: {exc}")
     yield
     close_connection()
     print("AgriOrchard AI shutting down...")
@@ -141,6 +147,7 @@ app.include_router(analytics.router, prefix="/api", tags=["analytics"])
 app.include_router(actions.router, prefix="/api", tags=["actions"])
 app.include_router(dataset.router, prefix="/api", tags=["dataset"])
 app.include_router(locations.router, prefix="/api", tags=["locations"])
+app.include_router(soil_route.router, prefix="/api", tags=["soil"])
 app.include_router(transparency_route.router, prefix="/api", tags=["transparency"])
 
 

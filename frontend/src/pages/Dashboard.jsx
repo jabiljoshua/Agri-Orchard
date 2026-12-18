@@ -234,18 +234,91 @@ export default function Dashboard({ farmId, isAuthenticated }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {isWidgetVisible('top_crop') && (
-          <KPICard icon="🌟" label={t('dashboard.topCrop')} value={topCrop?.crop_name || '-'} subtext={topCrop ? t('dashboard.suitabilitySub', { pct: topCrop.suitability_pct }) : t('dashboard.noData')} variant="green" />
+          <KPICard icon="dYOY" label={t('dashboard.topCrop')} value={topCrop?.crop_name || '-'} subtext={topCrop ? t('dashboard.suitabilitySub', { pct: topCrop.suitability_pct }) : t('dashboard.noData')} variant="green" />
         )}
-        {isWidgetVisible('soil_ph') && (
-          <KPICard icon="🧪" label={t('dashboard.soilPh')} value={activeFarm.soil?.soil_ph || '-'} subtext={t('dashboard.soilSub', { type: activeFarm.soil?.soil_type || '-' })} variant="green" />
-        )}
+        {isWidgetVisible('soil_ph') && (() => {
+          const phVal = activeFarm.soil?.soil_ph ?? activeFarm.soil_ph
+          const phMatch = activeFarm.ph_match_level
+          const phYear = activeFarm.ph_data_year
+          const approx = phMatch === 'district' || phMatch === 'state'
+          const sub = phVal == null
+            ? 'pH not available - enter manually'
+            : [activeFarm.ph_class, phMatch ? `Match: ${String(phMatch).replace('_', ' ')}` : null, phYear ? `Year: ${phYear}` : null].filter(Boolean).join(' ? ') || t('dashboard.soilSub', { type: activeFarm.soil?.soil_type ?? activeFarm.soil_type ?? '-' })
+          return (
+            <div>
+              <KPICard icon="??" label={t('dashboard.soilPh')} value={phVal != null ? formatPh(phVal) : '-'} subtext={sub} variant="green" />
+              {approx && <div className="text-[10px] text-amber-300/90 mt-1 px-1">Approximate - district average</div>}
+            </div>
+          )
+        })()}
         {isWidgetVisible('irrigation') && (
-          <KPICard icon="💧" label={t('dashboard.irrigation')} value={activeFarm.irrigation?.type || '-'} subtext={t('dashboard.availabilitySub', { type: activeFarm.irrigation?.availability || '-' })} variant="green" />
+          <KPICard icon="💧" label={t('dashboard.irrigation')} value={activeFarm.irrigation?.type ?? activeFarm.irrigation_type ?? '-'} subtext={t('dashboard.availabilitySub', { type: activeFarm.irrigation?.availability ?? activeFarm.irrigation_availability ?? activeFarm.water_source ?? '-' })} variant="green" />
         )}
         {isWidgetVisible('avg_suitability') && (
           <KPICard icon="📊" label={t('dashboard.avgSuitability')} value={avgScore ? `${avgScore}%` : '-'} subtext={t('dashboard.acrossCrops', { n: analytics?.crop_scores?.length || 0 })} variant="green" />
         )}
       </div>
+
+      <ChartCard title="Soil pH - All Farm Profiles" subtitle="Village/district matched soil pH for saved farms">
+        {phSummary.loading ? (
+          <div className="text-xs text-muted/70 py-6 text-center">Loading soil pH summary...</div>
+        ) : phSummary.error ? (
+          <div className="text-xs text-amber-300 py-4">{phSummary.error}</div>
+        ) : phSummary.items.length === 0 ? (
+          <div className="text-xs text-muted/60 py-6 text-center">No farm profiles yet.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-muted/60 border-b border-white/10">
+                  <th className="text-left py-2 pr-2 font-semibold">Farm</th>
+                  <th className="text-left py-2 pr-2 font-semibold">Village / District</th>
+                  <th className="text-left py-2 pr-2 font-semibold">pH</th>
+                  <th className="text-left py-2 pr-2 font-semibold">Class</th>
+                  <th className="text-left py-2 pr-2 font-semibold">Match</th>
+                  <th className="text-left py-2 pr-2 font-semibold">Confidence</th>
+                  <th className="text-left py-2 font-semibold">pH scale (4-9)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {phSummary.items.map((row) => {
+                  const tone = phTone(row.ph_class, row.soil_ph)
+                  const pos = phScalePosition(row.soil_ph)
+                  const approx = row.ph_match_level === 'district' || row.ph_match_level === 'state'
+                  return (
+                    <tr key={row.farm_id} className="border-b border-white/5 align-middle">
+                      <td className="py-2 pr-2 text-primary font-medium">{row.farm_name || row.farm_id}</td>
+                      <td className="py-2 pr-2 text-muted/80">{row.village ? `${row.village}, ` : ''}{row.district || '-'}</td>
+                      <td className="py-2 pr-2 font-semibold text-primary">{row.soil_ph != null ? formatPh(row.soil_ph) : <span className="text-amber-300">N/A</span>}</td>
+                      <td className="py-2 pr-2">
+                        {row.ph_class ? (
+                          <span className={`inline-flex px-2 py-0.5 rounded-full border text-[10px] font-bold ${tone.bg} ${tone.text} ${tone.border}`}>{row.ph_class}</span>
+                        ) : <span className="text-muted/50">-</span>}
+                      </td>
+                      <td className="py-2 pr-2 text-muted/80">
+                        {row.ph_match_level ? String(row.ph_match_level).replace('_', ' ') : '-'}
+                        {approx && <div className="text-[10px] text-amber-300/90">Approximate - district average</div>}
+                        {row.ph_data_year ? <div className="text-[10px] text-muted/50">Year: {row.ph_data_year}</div> : null}
+                      </td>
+                      <td className="py-2 pr-2 capitalize text-muted/80">{row.ph_confidence || '-'}</td>
+                      <td className="py-2 min-w-[140px]">
+                        <div className="relative h-2 rounded-full bg-white/10 overflow-visible">
+                          <div className="absolute inset-y-0 left-0 w-1/3 bg-orange-500/30 rounded-l-full" />
+                          <div className="absolute inset-y-0 left-1/3 w-1/3 bg-emerald-500/30" />
+                          <div className="absolute inset-y-0 left-2/3 w-1/3 bg-sky-500/30 rounded-r-full" />
+                          {pos != null && <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white border border-black/30 shadow" style={{ left: `calc(${pos}% - 5px)` }} />}
+                        </div>
+                        <div className="flex justify-between text-[9px] text-muted/50 mt-1"><span>4</span><span>5.5</span><span>7</span><span>8.5</span><span>9</span></div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            <div className="mt-2 text-[10px] text-muted/50">If match level is district/state, value is an approximate average. "pH not available - enter manually" when no dataset match exists.</div>
+          </div>
+        )}
+      </ChartCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {isWidgetVisible('top_fruit_crops') && (

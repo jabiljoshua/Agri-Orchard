@@ -33,6 +33,7 @@ class LocationInput(BaseModel):
     state: str = Field(..., description="State or province")
     district: str = Field(..., description="District name")
     village: Optional[str] = Field(None, description="Village or locality")
+    block: Optional[str] = Field(None, description="Block/taluk")
     latitude: Optional[str] = Field(None, description="Latitude as text (optional)")
     longitude: Optional[str] = Field(None, description="Longitude as text (optional)")
     pincode: Optional[str] = Field(None, description="Pincode")
@@ -69,6 +70,7 @@ class FarmProfile(BaseModel):
     owner_id: Optional[str] = Field(None, description="Owner user ID (legacy format)")
     farm_name: Optional[str] = Field(None, description="Farm name")
     village: Optional[str] = Field(None, description="Village")
+    block: Optional[str] = Field(None, description="Block/taluk")
     district: Optional[str] = Field(None, description="District")
     state: Optional[str] = Field(None, description="State")
     pincode: Optional[str] = Field(None, description="Pincode")
@@ -82,6 +84,14 @@ class FarmProfile(BaseModel):
     area_hectares: Optional[float] = Field(None, ge=0, description="Area in hectares")
     perimeter_meters: Optional[float] = Field(None, ge=0, description="Perimeter in meters")
     soil_type: Optional[str] = Field(None, description="Soil type")
+    soil_ph: Optional[float] = Field(None, ge=0, le=14, description="Soil pH")
+    ph_class: Optional[str] = Field(None, description="Soil pH class label")
+    ph_match_level: Optional[str] = Field(None, description="How pH was matched (village_exact/village_fuzzy/block/district/state/manual)")
+    ph_confidence: Optional[str] = Field(None, description="Confidence of pH match (high/medium/low)")
+    ph_source: Optional[str] = Field(None, description="Source of pH value (manual/dataset/unavailable)")
+    ph_matched_name: Optional[str] = Field(None, description="Matched location name from dataset")
+    ph_sample_count: Optional[int] = Field(None, ge=0, description="Number of samples used for pH")
+    ph_data_year: Optional[int] = Field(None, description="Year of soil data sample")
     irrigation_type: Optional[str] = Field(None, description="Irrigation type")
     water_source: Optional[str] = Field(None, description="Water source")
     previous_crop: Optional[str] = Field(None, description="Previous crop")
@@ -101,6 +111,7 @@ class FarmProfile(BaseModel):
 class FarmProfileCreate(BaseModel):
     farm_name: str = Field(..., min_length=1, max_length=100, description="Farm name (required)")
     village: Optional[str] = Field(None, max_length=100, description="Village")
+    block: Optional[str] = Field(None, max_length=100, description="Block/taluk")
     district: Optional[str] = Field(None, max_length=100, description="District")
     state: Optional[str] = Field(None, max_length=100, description="State")
     pincode: Optional[str] = Field(None, max_length=10, description="Pincode")
@@ -114,6 +125,11 @@ class FarmProfileCreate(BaseModel):
     area_hectares: Optional[float] = Field(None, ge=0, le=1e6, description="Area in hectares")
     perimeter_meters: Optional[float] = Field(None, ge=0, le=1e7, description="Perimeter in meters")
     soil_type: Optional[str] = Field(None, description="Soil type")
+    soil_ph: Optional[float] = Field(None, ge=0, le=14, description="Soil pH (manual override)")
+    ph_class: Optional[str] = Field(None, description="Soil pH class")
+    ph_match_level: Optional[str] = Field(None, description="pH match level")
+    ph_confidence: Optional[str] = Field(None, description="pH confidence")
+    ph_source: Optional[str] = Field(None, description="pH source")
     irrigation_type: Optional[str] = Field(None, description="Irrigation type")
     water_source: Optional[str] = Field(None, description="Water source")
     previous_crop: Optional[str] = Field(None, description="Previous crop")
@@ -161,6 +177,7 @@ class FarmProfileCreate(BaseModel):
 class FarmProfileUpdate(BaseModel):
     farm_name: Optional[str] = Field(None, min_length=1, max_length=100)
     village: Optional[str] = Field(None, max_length=100)
+    block: Optional[str] = Field(None, max_length=100)
     district: Optional[str] = Field(None, max_length=100)
     state: Optional[str] = Field(None, max_length=100)
     pincode: Optional[str] = Field(None, max_length=10)
@@ -174,6 +191,11 @@ class FarmProfileUpdate(BaseModel):
     area_hectares: Optional[float] = Field(None, ge=0, le=1e6)
     perimeter_meters: Optional[float] = Field(None, ge=0, le=1e7)
     soil_type: Optional[str] = None
+    soil_ph: Optional[float] = Field(None, ge=0, le=14)
+    ph_class: Optional[str] = None
+    ph_match_level: Optional[str] = None
+    ph_confidence: Optional[str] = None
+    ph_source: Optional[str] = None
     irrigation_type: Optional[str] = None
     water_source: Optional[str] = None
     previous_crop: Optional[str] = None

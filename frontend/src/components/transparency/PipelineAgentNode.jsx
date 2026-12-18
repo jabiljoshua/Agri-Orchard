@@ -72,12 +72,12 @@ function getStatusBadge(status, t) {
   )
 }
 
-export default function PipelineAgentNode({ 
-  agent, 
-  index, 
-  totalAgents, 
-  isSelected, 
-  onSelect, 
+export default function PipelineAgentNode({
+  agent,
+  index,
+  totalAgents,
+  isSelected,
+  onSelect,
   orientation = 'horizontal',
   t,
   isCurrent = false,
@@ -126,19 +126,17 @@ export default function PipelineAgentNode({
         <button
           type="button"
           onClick={handleClick}
-          className={`w-full p-4 rounded-2xl border transition-all duration-300 flex items-center gap-4 ${
-            isSelected
+          className={`w-full p-4 rounded-2xl border transition-all duration-300 flex items-center gap-4 ${isSelected
               ? `${colors.bg} ${colors.border} shadow-lg`
               : isCurrent
-              ? `${colors.bg} ${colors.border} ring-2 ring-sky-500/50 animate-pulse`
-              : 'bg-white/5 border-white/10 hover:border-white/30'
-          }`}
+                ? `${colors.bg} ${colors.border} ring-2 ring-sky-500/50 animate-pulse`
+                : 'bg-white/5 border-white/10 hover:border-white/30'
+            }`}
           aria-pressed={isSelected}
           aria-expanded={expanded}
         >
-          <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl border-2 flex-shrink-0 ${
-            isSelected ? `${colors.bg} ${colors.border}` : isCurrent ? `${colors.bg} ${colors.border} ring-2 ring-sky-500/50` : 'bg-white/5 border-white/10'
-          }`}>
+          <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl border-2 flex-shrink-0 ${isSelected ? `${colors.bg} ${colors.border}` : isCurrent ? `${colors.bg} ${colors.border} ring-2 ring-sky-500/50` : 'bg-white/5 border-white/10'
+            }`}>
             <span aria-hidden="true" className={isAnimating && isCurrent ? 'animate-bounce' : ''}>{config.icon}</span>
           </div>
           <div className="flex-1 min-w-0 text-left">
@@ -206,13 +204,12 @@ export default function PipelineAgentNode({
       <button
         type="button"
         onClick={handleClick}
-        className={`relative z-10 w-20 h-20 rounded-2xl flex flex-col items-center justify-center transition-all duration-300 border-2 ${
-          isSelected
+        className={`relative z-10 w-20 h-20 rounded-2xl flex flex-col items-center justify-center transition-all duration-300 border-2 ${isSelected
             ? `${colors.bg} ${colors.border} scale-110 shadow-lg ring-2 ${colors.ring}`
             : isCurrent
-            ? `${colors.bg} ${colors.border} scale-110 ring-2 ring-sky-500/50 animate-pulse`
-            : 'bg-white/5 border-white/10 hover:border-white/30'
-        }`}
+              ? `${colors.bg} ${colors.border} scale-110 ring-2 ring-sky-500/50 animate-pulse`
+              : 'bg-white/5 border-white/10 hover:border-white/30'
+          }`}
         aria-pressed={isSelected}
         aria-expanded={expanded}
         aria-label={`Agent ${index + 1}: ${t(config.fullKey) || config.fullKey}`}
@@ -239,7 +236,7 @@ export default function PipelineAgentNode({
         <div className="absolute top-1/2 left-full right-0 -translate-y-1/2 h-0.5 bg-gradient-to-r from-white/10 to-white/20 z-0 w-[calc(100%+1rem)] ml-[0.5rem]" />
       )}
 
-<AnimatePresence>
+      <AnimatePresence>
         {expanded && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -253,10 +250,10 @@ export default function PipelineAgentNode({
             </div>
           </motion.div>
         )}
-        </AnimatePresence>
-      </motion.div>
-    )
-  }
+      </AnimatePresence>
+    </motion.div>
+  )
+}
 
 const AGENT_PURPOSES = {
   location: 'Validates farm coordinates and enriches soil/climate data from weather climatology and dataset priors. Provides the environmental context needed by all downstream agents.',

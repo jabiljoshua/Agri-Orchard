@@ -2,8 +2,11 @@ import axios from 'axios'
 
 const TOKEN_KEY = 'agri_token'
 
+const RAW_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').trim()
+const API_BASE_URL = RAW_API_BASE_URL.replace(/\/+$/, '') || '/api'
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
@@ -137,6 +140,21 @@ export async function saveDashboardSnapshot(snapshot) {
 
 export async function resetDashboard() {
   const { data: res } = await api.delete('/dashboard')
+  return res
+}
+
+export async function fetchSoilPh({ state, district, village, block } = {}) {
+  const { data: res } = await api.get('/soil/ph', { params: { state, district, village, block } })
+  return res
+}
+
+export async function fetchVillages(state, district) {
+  const { data: res } = await api.get('/soil/villages', { params: { state, district } })
+  return res
+}
+
+export async function fetchPhSummary() {
+  const { data: res } = await api.get('/farm-profiles/ph-summary')
   return res
 }
 

@@ -15,6 +15,7 @@ from shared.config.tamil_nadu import (
 from ..database import farm_profiles_collection
 from ..deps import get_current_user
 from ..schemas.farm_profile import FarmProfile, FarmProfileCreate, FarmProfileUpdate, LocationInput, SoilProfile, IrrigationInfo
+from ..services.soil_ph_service import get_soil_ph, ph_class as classify_ph
 
 router = APIRouter()
 
@@ -45,6 +46,37 @@ def _next_id() -> str:
     return f"FARM-{seq + 1:04d}"
 
 
+def _resolve_ph(*, state, district, village=None, block=None, manual_ph=None):
+    """Resolve soil pH metadata, preferring a user-provided manual pH."""
+    if manual_ph is not None:
+        try:
+            ph_val = round(float(manual_ph), 2)
+        except (TypeError, ValueError):
+            ph_val = None
+        if ph_val is not None and 0 <= ph_val <= 14:
+            return {
+                "soil_ph": ph_val,
+                "ph_class": classify_ph(ph_val),
+                "ph_match_level": "manual",
+                "ph_matched_name": village or district or state,
+                "ph_sample_count": None,
+                "ph_data_year": None,
+                "ph_confidence": "high",
+                "ph_source": "manual",
+            }
+    result = get_soil_ph(state=state, district=district, village=village, block=block)
+    return {
+        "soil_ph": result.get("ph"),
+        "ph_class": result.get("ph_class"),
+        "ph_match_level": result.get("match_level"),
+        "ph_matched_name": result.get("matched_name"),
+        "ph_sample_count": result.get("sample_count"),
+        "ph_data_year": result.get("data_year"),
+        "ph_confidence": result.get("confidence"),
+        "ph_source": result.get("ph_source") or "unavailable",
+    }
+
+
 def _migrate_doc(doc: dict) -> dict:
     """Migrate legacy farm document to new flat format."""
     # Handle user_id / owner_id
@@ -52,39 +84,44 @@ def _migrate_doc(doc: dict) -> dict:
         doc["user_id"] = doc["owner_id"]
 
     # Migrate location nested object to flat fields
-    if "location" in doc and isinstance(doc["location"], dict):
+    if isinstance(doc.get("location"), dict):
         loc = doc["location"]
         doc.setdefault("village", loc.get("village"))
+        doc.setdefault("block", loc.get("block"))
         doc.setdefault("district", loc.get("district"))
         doc.setdefault("state", loc.get("state"))
         doc.setdefault("pincode", loc.get("pincode"))
         doc.setdefault("elevation_m", loc.get("elevation_m"))
         doc.setdefault("agro_climatic_zone", loc.get("agro_climatic_zone"))
         # Convert latitude/longitude strings to float
-        if loc.get("latitude"):
+        if loc.get("latitude") is not None and doc.get("latitude") is None:
             try:
-                doc.setdefault("latitude", float(loc["latitude"]))
+                doc["latitude"] = float(loc["latitude"])
             except (ValueError, TypeError):
                 pass
-        if loc.get("longitude"):
+        if loc.get("longitude") is not None and doc.get("longitude") is None:
             try:
-                doc.setdefault("longitude", float(loc["longitude"]))
+                doc["longitude"] = float(loc["longitude"])
             except (ValueError, TypeError):
                 pass
 
     # Migrate soil nested object to flat fields
-    if "soil" in doc and isinstance(doc["soil"], dict):
+    if isinstance(doc.get("soil"), dict):
         soil = doc["soil"]
         doc.setdefault("soil_type", soil.get("soil_type"))
+        if doc.get("soil_ph") is None and soil.get("soil_ph") is not None:
+            doc["soil_ph"] = soil.get("soil_ph")
 
     # Migrate irrigation nested object to flat fields
-    if "irrigation" in doc and isinstance(doc["irrigation"], dict):
+    if isinstance(doc.get("irrigation"), dict):
         irr = doc["irrigation"]
         doc.setdefault("irrigation_type", irr.get("type"))
         doc.setdefault("water_source", irr.get("source"))
+        doc.setdefault("irrigation_availability", irr.get("availability"))
 
     # Set defaults for new fields if missing
     doc.setdefault("farm_name", doc.get("farmer_name"))
+    doc.setdefault("block", None)
     doc.setdefault("area_acres", doc.get("area_acres", 0))
     doc.setdefault("elevation_m", None)
     doc.setdefault("agro_climatic_zone", None)
@@ -97,14 +134,62 @@ def _migrate_doc(doc: dict) -> dict:
     doc.setdefault("notes", doc.get("notes"))
     doc.setdefault("created_at", doc.get("created_at"))
     doc.setdefault("updated_at", doc.get("updated_at"))
+    doc.setdefault("soil_ph", None)
+    doc.setdefault("ph_class", None)
+    doc.setdefault("ph_match_level", None)
+    doc.setdefault("ph_confidence", None)
+    doc.setdefault("ph_source", None)
+    doc.setdefault("ph_matched_name", None)
+    doc.setdefault("ph_sample_count", None)
+    doc.setdefault("ph_data_year", None)
+
+    # Provide nested soil/irrigation for consumers expecting legacy shape.
+    # Only include nested objects when they satisfy required schema fields.
+    soil_doc = doc.get("soil") if isinstance(doc.get("soil"), dict) else None
+    if soil_doc is not None:
+        if soil_doc.get("soil_type") and soil_doc.get("soil_ph") is None and doc.get("soil_ph") is not None:
+            soil_doc = {**soil_doc, "soil_ph": doc.get("soil_ph")}
+        if soil_doc.get("soil_type") and soil_doc.get("soil_ph") is not None:
+            doc["soil"] = soil_doc
+        else:
+            doc.pop("soil", None)
+    if not isinstance(doc.get("soil"), dict) and doc.get("soil_type") and doc.get("soil_ph") is not None:
+        doc["soil"] = {"soil_type": doc.get("soil_type"), "soil_ph": doc.get("soil_ph")}
+
+    irr_doc = doc.get("irrigation") if isinstance(doc.get("irrigation"), dict) else None
+    if irr_doc is not None:
+        if irr_doc.get("type"):
+            doc["irrigation"] = irr_doc
+        else:
+            doc.pop("irrigation", None)
+    if not isinstance(doc.get("irrigation"), dict) and doc.get("irrigation_type"):
+        irr = {"type": doc.get("irrigation_type")}
+        if doc.get("water_source"):
+            irr["source"] = doc.get("water_source")
+        if doc.get("irrigation_availability"):
+            irr["availability"] = doc.get("irrigation_availability")
+        doc["irrigation"] = irr
+
+    loc_doc = doc.get("location") if isinstance(doc.get("location"), dict) else None
+    if loc_doc is not None and not (loc_doc.get("state") and loc_doc.get("district")):
+        doc.pop("location", None)
 
     return doc
 
 
 def _doc_to_farm(doc: dict) -> FarmProfile:
     """Convert document to FarmProfile, handling both old and new formats."""
-    doc = _migrate_doc(doc)
-    return FarmProfile.model_validate(doc)
+    doc = _migrate_doc(dict(doc))
+    try:
+        return FarmProfile.model_validate(doc)
+    except Exception:
+        # Last-resort: drop legacy nested objects that may be malformed so one bad
+        # historical record doesn't break list endpoints.
+        for key in ("location", "soil", "irrigation", "crop_history"):
+            if key in doc:
+                doc = dict(doc)
+                doc.pop(key, None)
+        return FarmProfile.model_validate(doc)
 
 
 def get_farm_doc(farm_id: str) -> Optional[dict]:
@@ -155,11 +240,20 @@ async def create_farm(
     existing_count = col.count_documents({"$or": [{"user_id": user_id}, {"owner_id": user_id}]})
     is_first_farm = existing_count == 0
 
+    ph_meta = _resolve_ph(
+        state=farm_data.state,
+        district=farm_data.district,
+        village=farm_data.village,
+        block=farm_data.block,
+        manual_ph=farm_data.soil_ph,
+    )
+
     farm = FarmProfile(
         farm_id=_next_id(),
         user_id=user_id,
         farm_name=farm_data.farm_name,
         village=farm_data.village,
+        block=farm_data.block,
         district=farm_data.district,
         state=farm_data.state,
         pincode=farm_data.pincode,
@@ -173,6 +267,14 @@ async def create_farm(
         area_hectares=farm_data.area_hectares,
         perimeter_meters=farm_data.perimeter_meters,
         soil_type=farm_data.soil_type,
+        soil_ph=ph_meta["soil_ph"],
+        ph_class=ph_meta["ph_class"],
+        ph_match_level=ph_meta["ph_match_level"],
+        ph_confidence=ph_meta["ph_confidence"],
+        ph_source=ph_meta["ph_source"],
+        ph_matched_name=ph_meta["ph_matched_name"],
+        ph_sample_count=ph_meta["ph_sample_count"],
+        ph_data_year=ph_meta["ph_data_year"],
         irrigation_type=farm_data.irrigation_type,
         water_source=farm_data.water_source,
         previous_crop=farm_data.previous_crop,
@@ -193,7 +295,14 @@ async def list_farms(current_user: dict = Depends(get_current_user)):
     col = farm_profiles_collection()
     query = _get_user_farms_query(current_user)
     docs = col.find(query).sort("created_at", 1)
-    farms: List[FarmProfile] = [_doc_to_farm(d) for d in docs if _is_tamil_nadu_doc(d)]
+    farms: List[FarmProfile] = []
+    for d in docs:
+        if not _is_tamil_nadu_doc(d):
+            continue
+        try:
+            farms.append(_doc_to_farm(d))
+        except Exception as exc:
+            print(f"[WARN] Skipping invalid farm document {d.get('farm_id')}: {exc}")
     return {"count": len(farms), "farms": farms}
 
 
@@ -217,6 +326,19 @@ async def update_farm(
     update_data = update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(existing, field, value)
+
+    location_changed = any(k in update_data for k in ("state", "district", "village", "block"))
+    manual_ph_set = "soil_ph" in update_data and update_data.get("soil_ph") is not None
+    if manual_ph_set or location_changed or not existing.ph_source:
+        ph_meta = _resolve_ph(
+            state=existing.state,
+            district=existing.district,
+            village=existing.village,
+            block=existing.block,
+            manual_ph=existing.soil_ph if manual_ph_set or existing.ph_source == "manual" else None,
+        )
+        for k, v in ph_meta.items():
+            setattr(existing, k, v)
 
     existing.updated_at = _now()
     new_doc = existing.model_dump()

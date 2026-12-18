@@ -1,0 +1,93 @@
+{
+  "timestamp": "2026-12-15T23:31:22",
+  "artifacts": {
+    "crop_model_best": {
+      "path": "E:\\FY PROJECT\\Project\\backend\\ml\\models\\crop_recommender_best.pkl",
+      "exists": true,
+      "bytes": 21539681
+    },
+    "crop_encoders": {
+      "path": "E:\\FY PROJECT\\Project\\backend\\ml\\models\\encoders.pkl",
+      "exists": true,
+      "bytes": 16577
+    },
+    "crop_scaler": {
+      "path": "E:\\FY PROJECT\\Project\\backend\\ml\\models\\scaler.pkl",
+      "exists": true,
+      "bytes": 2479
+    },
+    "crop_label_encoder": {
+      "path": "E:\\FY PROJECT\\Project\\backend\\ml\\models\\label_encoder.pkl",
+      "exists": true,
+      "bytes": 1383
+    },
+    "yield_model": {
+      "path": "E:\\FY PROJECT\\Project\\backend\\ml\\models\\yield_xgboost.joblib",
+      "exists": true,
+      "bytes": 407330
+    },
+    "disease_model": {
+      "path": "E:\\FY PROJECT\\Project\\backend\\ml\\models\\disease_xgboost.joblib",
+      "exists": true,
+      "bytes": 807235
+    },
+    "etl_preprocessor": {
+      "path": "E:\\FY PROJECT\\Project\\backend\\ml\\data\\models\\preprocessor.pkl",
+      "exists": true,
+      "bytes": 17735
+    },
+    "etl_label_encoder": {
+      "path": "E:\\FY PROJECT\\Project\\backend\\ml\\data\\models\\label_encoder.pkl",
+      "exists": true,
+      "bytes": 1383
+    }
+  },
+  "load_checks": {
+    "crop_model_best": {
+      "ok": true,
+      "type": "XGBClassifier",
+      "load_ms": 2917.09
+    },
+    "crop_label_encoder": {
+      "ok": true,
+      "type": "LabelEncoder",
+      "load_ms": 23.53
+    },
+    "yield_model": {
+      "ok": true,
+      "type": "XGBRegressor",
+      "load_ms": 18.97
+    },
+    "disease_model": {
+      "ok": true,
+      "type": "XGBClassifier",
+      "load_ms": 20.01
+    }
+  },
+  "model_service_smoke": {
+    "ok": true,
+    "num_crops_scored": 57,
+    "top5": [
+      [
+        "pineapple",
+        0.11223934590816498
+      ],
+      [
+        "sapota",
+        0.111437126994133
+      ],
+      [
+        "ginger",
+        0.05231937766075134
+      ],
+      [
+        "okra",
+        0.045770395547151566
+      ],
+      [
+        "groundnut",
+        0.03980550542473793
+      ]
+    ]
+  }
+}
