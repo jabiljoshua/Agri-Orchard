@@ -28,10 +28,15 @@ export default function FarmMapSelector({
   const { t } = useLanguage()
   const [isMapOpen, setIsMapOpen] = useState(false)
 
-  // Normalize points for the modal
-  const initialPoints = normalizePoints(polygon_coordinates)
-  const initialCenter =
-    latitude && longitude ? [parseFloat(latitude), parseFloat(longitude)] : null
+  // Normalize points and center for the modal (memoized so parent re-renders don't reset drawn points)
+  const initialPoints = useMemo(() => normalizePoints(polygon_coordinates), [polygon_coordinates])
+  const initialCenter = useMemo(() => {
+    const lat = parseFloat(latitude)
+    const lng = parseFloat(longitude)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null
+    return [lat, lng]
+  }, [latitude, longitude])
   const initialZoom = initialCenter ? 15 : undefined
 
   // Handle confirmation from FullScreenMapModal
@@ -216,8 +221,8 @@ export default function FarmMapSelector({
         </motion.div>
       )}
 
-      {/* Fullscreen Map Modal - Always mounted, visibility controlled by CSS */}
-      <div style={{ display: isMapOpen ? 'block' : 'none' }}>
+      {/* Fullscreen Map Modal */}
+      {isMapOpen && (
         <FullScreenMapModal
           isOpen={isMapOpen}
           onClose={() => setIsMapOpen(false)}
@@ -226,7 +231,7 @@ export default function FarmMapSelector({
           initialCenter={initialCenter}
           initialZoom={initialZoom}
         />
-      </div>
+      )}
     </div>
   )
 }

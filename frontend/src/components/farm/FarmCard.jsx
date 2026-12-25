@@ -1,9 +1,10 @@
 import { useLanguage } from '../../context/LanguageContext'
 import { seasonLabel } from '../../i18n/translations'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { MapContainer, TileLayer, Polygon, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
+import { normalizePoints } from '../../utils/measurementUtils'
 
 // Configure default Leaflet marker assets
 delete L.Icon.Default.prototype._getIconUrl
@@ -15,24 +16,32 @@ L.Icon.Default.mergeOptions({
 
 const EMPTY_VALUE = '—'
 
-function MapFitter({ polygonCoordinates, zoom }) {
+function MapFitter({ positions, zoom }) {
   const map = useMap()
 
   useEffect(() => {
-    if (!polygonCoordinates || polygonCoordinates.length < 3) return undefined
+    if (!positions || positions.length < 3) return undefined
 
-    const frame = requestAnimationFrame(() => {
+    const fit = () => {
       try {
-        map.invalidateSize()
-        const bounds = L.latLngBounds(polygonCoordinates.map((p) => [p[0], p[1]]))
-        map.fitBounds(bounds, { padding: [24, 24], maxZoom: zoom })
+        map.invalidateSize({ animate: false })
+        const bounds = L.latLngBounds(positions)
+        if (bounds.isValid()) {
+          map.fitBounds(bounds, { padding: [24, 24], maxZoom: zoom, animate: false })
+        }
       } catch (e) {
         console.warn('MapPreview fitBounds error:', e)
       }
-    })
+    }
 
-    return () => cancelAnimationFrame(frame)
-  }, [map, polygonCoordinates, zoom])
+    const frame = requestAnimationFrame(fit)
+    const timer = setTimeout(fit, 250)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+    }
+  }, [map, positions, zoom])
 
   return null
 }
@@ -42,7 +51,13 @@ function MapResizeHandler() {
 
   useEffect(() => {
     const container = map.getContainer()
-    const invalidate = () => map.invalidateSize()
+    const invalidate = () => {
+      try {
+        map.invalidateSize({ animate: false })
+      } catch {
+        // ignore
+      }
+    }
     const frame = requestAnimationFrame(invalidate)
     let observer = null
 
@@ -64,12 +79,25 @@ function MapResizeHandler() {
 }
 
 function MapPreview({ polygonCoordinates, center, zoom = 15 }) {
-  if (!polygonCoordinates || polygonCoordinates.length < 3) return null
+  const positions = useMemo(
+    () => normalizePoints(polygonCoordinates).map((p) => [p.lat, p.lng]),
+    [polygonCoordinates]
+  )
+
+  if (positions.length < 3) return null
+
+  const validCenter =
+    Array.isArray(center) &&
+    center.length >= 2 &&
+    Number.isFinite(Number(center[0])) &&
+    Number.isFinite(Number(center[1]))
+      ? [Number(center[0]), Number(center[1])]
+      : positions[0]
 
   return (
-    <div className="farm-card-map mb-3 h-[170px] w-full overflow-hidden rounded-lg border border-white/5">
+    <div className="farm-card-map relative mb-3 h-[170px] w-full overflow-hidden rounded-lg border border-white/5">
       <MapContainer
-        center={center || [polygonCoordinates[0][0], polygonCoordinates[0][1]]}
+        center={validCenter}
         zoom={zoom}
         zoomControl={false}
         scrollWheelZoom={false}
@@ -86,10 +114,10 @@ function MapPreview({ polygonCoordinates, center, zoom = 15 }) {
           attribution='&copy; OpenStreetMap contributors'
           maxZoom={19}
         />
-        <MapFitter polygonCoordinates={polygonCoordinates} zoom={zoom} />
+        <MapFitter positions={positions} zoom={zoom} />
         <MapResizeHandler />
         <Polygon
-          positions={polygonCoordinates.map((p) => [p[0], p[1]])}
+          positions={positions}
           pathOptions={{
             color: '#22c55e',
             weight: 2,

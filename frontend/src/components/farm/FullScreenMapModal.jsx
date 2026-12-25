@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo, useLayoutEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   MapContainer,
@@ -40,14 +41,15 @@ const TILE_LAYERS = {
     maxZoom: 19,
     maxNativeZoom: 19,
     minZoom: 3,
+    tileSize: 256,
     subdomains: 'abc',
   },
   satellite: {
     // Using Esri World Imagery
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attr: '&copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community',
-    maxZoom: 19,
-    maxNativeZoom: 19,
+    maxZoom: 18,
+    maxNativeZoom: 18,
     minZoom: 3,
     tileSize: 256,
     // No subdomains for ArcGIS
@@ -56,8 +58,8 @@ const TILE_LAYERS = {
     // Hybrid: Satellite imagery with labels/roads overlay
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attr: '&copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community',
-    maxZoom: 19,
-    maxNativeZoom: 19,
+    maxZoom: 18,
+    maxNativeZoom: 18,
     minZoom: 3,
     tileSize: 256,
     // Reference overlays for labels and place names/roads where supported
@@ -73,6 +75,7 @@ const TILE_LAYERS = {
     maxZoom: 17,
     maxNativeZoom: 17,
     minZoom: 3,
+    tileSize: 256,
     subdomains: 'abc',
   },
 }
@@ -115,10 +118,12 @@ function createVertexIcon(index, total, isFirst, isLast, isDraggable) {
 }
 
 // Resizes Leaflet map when mounted to prevent blank/black screens
-function MapResizer({ mapRef }) {
+function MapResizer({ mapRef, onMapInstance }) {
   const map = useMap()
   useEffect(() => {
     if (!map) return
+    if (mapRef) mapRef.current = map
+    onMapInstance?.(map)
     // Immediate and delayed invalidations
     const invalidate = () => {
       try {
@@ -131,25 +136,30 @@ function MapResizer({ mapRef }) {
     const t1 = setTimeout(invalidate, 150)
     const t2 = setTimeout(invalidate, 400)
     const t3 = setTimeout(invalidate, 800)
-    
+
+    const container = map.getContainer()
+    let observer = null
+    if (typeof ResizeObserver !== 'undefined' && container) {
+      observer = new ResizeObserver(invalidate)
+      observer.observe(container)
+    }
+
     // Handle window resize and orientation change
     const handleResize = () => {
       invalidate()
     }
     window.addEventListener('resize', handleResize)
     window.addEventListener('orientationchange', handleResize)
-    
+
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
       clearTimeout(t3)
+      if (observer) observer.disconnect()
       window.removeEventListener('resize', handleResize)
       window.removeEventListener('orientationchange', handleResize)
     }
-  }, [map])
-  useEffect(() => {
-    if (mapRef) mapRef.current = map
-  }, [map, mapRef])
+  }, [map, mapRef, onMapInstance])
   return null
 }
 
@@ -216,66 +226,44 @@ function CustomTileLayer({ activeLayer, onTileError }) {
   const [fallbackToOSM, setFallbackToOSM] = useState(false)
   const [baseErrorCount, setBaseErrorCount] = useState(0)
 
-  // Reset fallback when layer changes
   useEffect(() => {
     setFallbackToOSM(false)
     setBaseErrorCount(0)
   }, [activeLayer])
 
-  // If we've fallen back to OSM, render OSM layer
-  if (fallbackToOSM || activeLayer === 'osm') {
-    return (
-      <TileLayer
-        url={TILE_LAYERS.osm.url}
-        attribution={TILE_LAYERS.osm.attr}
-        maxZoom={TILE_LAYERS.osm.maxZoom}
-        maxNativeZoom={TILE_LAYERS.osm.maxNativeZoom || TILE_LAYERS.osm.maxZoom}
-        minZoom={TILE_LAYERS.osm.minZoom || 3}
-        subdomains={TILE_LAYERS.osm.subdomains}
-        keepBuffer={2}
-        updateWhenIdle={false}
-        updateWhenZooming={false}
-        onTileError={(e) => {
-          console.warn('[Map] Tile load error for OSM fallback', e?.target?.currentSrc)
-          onTileError?.(e)
-        }}
-        noWrap={false}
-      />
-    )
-  }
-
-  const maxZoom = layer.maxNativeZoom ?? layer.maxZoom ?? 19
-  const maxNativeZoom = layer.maxNativeZoom ?? layer.maxZoom ?? 19
-  const minZoom = layer.minZoom || 3
+  const osm = TILE_LAYERS.osm
+  const maxNativeZoom = (fallbackToOSM ? osm.maxNativeZoom : layer.maxNativeZoom) ?? (fallbackToOSM ? osm.maxZoom : layer.maxZoom) ?? 19
+  const minZoom = (fallbackToOSM ? osm.minZoom : layer.minZoom) || 3
+  const active = fallbackToOSM ? osm : layer
 
   return (
     <>
       <TileLayer
-        url={layer.url}
-        attribution={layer.attr}
+        key={`base-${fallbackToOSM ? 'osm-fallback' : activeLayer}`}
+        url={active.url}
+        attribution={active.attr}
         maxZoom={maxNativeZoom}
         maxNativeZoom={maxNativeZoom}
         minZoom={minZoom}
-        tileSize={layer.tileSize}
-        subdomains={layer.subdomains}
+        tileSize={active.tileSize || 256}
+        {...(active.subdomains ? { subdomains: active.subdomains } : {})}
         keepBuffer={2}
-        updateWhenIdle={true}
-        updateWhenZooming={true}
+        updateWhenIdle={false}
+        updateWhenZooming={false}
         noWrap={false}
-        onTileError={(e) => {
-          console.warn('[Map] Tile load error for layer', activeLayer, e?.target?.currentSrc)
-          if (activeLayer === 'osm') {
-            setBaseErrorCount((c) => {
-              const newCount = c + 1
-              // On repeated errors, fallback to OSM
-              if (newCount >= 2 && !fallbackToOSM) {
-                console.log('[Map] Falling back to OSM due to tile error')
-                setFallbackToOSM(true)
-                onTileError?.(e)
-              }
-              return newCount
-            })
-          }
+        eventHandlers={{
+          tileerror: () => {
+            if (fallbackToOSM || activeLayer === 'osm') {
+              setBaseErrorCount((c) => {
+                const next = c + 1
+                if (next >= 3) onTileError?.()
+                return next
+              })
+              return
+            }
+            // Missing satellite/hybrid tiles at deep zoom -> fallback to OSM (prevents white/blank map)
+            setFallbackToOSM(true)
+          },
         }}
       />
       {isHybrid && !fallbackToOSM && (
@@ -293,16 +281,13 @@ function CustomTileLayer({ activeLayer, onTileError }) {
               maxZoom={maxNativeZoom}
               maxNativeZoom={maxNativeZoom}
               minZoom={minZoom}
-              tileSize={layer.tileSize}
+              tileSize={layer.tileSize || 256}
               pane="overlayPane"
               keepBuffer={2}
-              updateWhenIdle={true}
-              updateWhenZooming={true}
+              updateWhenIdle={false}
+              updateWhenZooming={false}
               noWrap={false}
-              onTileError={(e) => {
-                console.warn('[Map] Overlay tile load error', e?.target?.currentSrc)
-                // Don't fallback on overlay errors, just log
-              }}
+              eventHandlers={{ tileerror: () => {} }}
             />
           ))}
         </>
@@ -316,7 +301,7 @@ function TileLayerFallback({ onRetry, activeLayer, t }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-olive-950/90 backdrop-blur-sm z-30 p-4">
       <div className="text-center max-w-md">
-        <div className="text-4xl mb-3">🛰️</div>
+        <div className="text-4xl mb-3">⚠️</div>
         <h3 className="text-lg font-bold text-rose-400 mb-2">
           {t('farmMap.tileLoadError') || 'Map layer failed to load'}
         </h3>
@@ -406,6 +391,28 @@ export default function FullScreenMapModal({
   const [showMeasurements, setShowMeasurements] = useState(true)
   const [showCoordinates, setShowCoordinates] = useState(true)
   const [mapLoadError, setMapLoadError] = useState(null)
+  const [mapInstanceKey, setMapInstanceKey] = useState(0)
+  const wasOpenRef = useRef(false)
+
+  const handleMapInstance = useCallback((m) => {
+    if (m) {
+      mapRef.current = m
+      setMap(m)
+      setMapReady(true)
+      setMapLoadError(null)
+    }
+  }, [])
+
+  const safeCenter = useMemo(() => {
+    if (Array.isArray(initialCenter) && initialCenter.length >= 2) {
+      const lat = Number(initialCenter[0])
+      const lng = Number(initialCenter[1])
+      if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        return [lat, lng]
+      }
+    }
+    return DEFAULT_CENTER
+  }, [initialCenter])
 
   // Reset tile error when layer changes
   useEffect(() => {
@@ -461,19 +468,23 @@ export default function FullScreenMapModal({
     }
   }, [map, activeLayer])
 
-  // Sync initial points when opening modal
+  // Sync initial points only when transitioning from closed to open
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !wasOpenRef.current) {
       const sanitized = normalizePoints(initialPoints)
       setPoints(sanitized)
       setIsCompleted(sanitized.length >= 3)
       setMode(sanitized.length >= 3 ? 'edit' : 'draw')
       setValidationError(null)
       setSearchError(null)
+      setMapReady(false)
+      setMapLoadError(null)
+      setTileLayerError(false)
       // Reset panel visibility on mobile
       setShowMeasurements(true)
       setShowCoordinates(true)
     }
+    wasOpenRef.current = isOpen
   }, [isOpen, initialPoints])
 
   // Map load timeout - show error if map doesn't load within 15 seconds
@@ -500,16 +511,17 @@ export default function FullScreenMapModal({
         }
       }
       // Use requestAnimationFrame to wait for modal animation to complete
+      let raf2 = 0
       const raf1 = requestAnimationFrame(() => {
-        const raf2 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
           invalidate()
         })
-        return () => cancelAnimationFrame(raf2)
       })
       const t1 = setTimeout(invalidate, 150)
       const t2 = setTimeout(invalidate, 300)
       return () => {
         cancelAnimationFrame(raf1)
+        if (raf2) cancelAnimationFrame(raf2)
         clearTimeout(t1)
         clearTimeout(t2)
       }
@@ -727,33 +739,24 @@ export default function FullScreenMapModal({
     }
   }, [isOpen])
 
-  // Cleanup map instance on unmount
+  // Clear local ref on unmount (MapContainer handles calling map.remove())
   useEffect(() => {
     return () => {
-      if (mapRef.current) {
-        try {
-          mapRef.current.remove()
-        } catch (e) {
-          console.warn('[Map] Error removing map:', e)
-        }
-        mapRef.current = null
-      }
+      mapRef.current = null
     }
   }, [])
 
-  // When not open, render nothing - the parent keeps this component mounted
-  // but we use a wrapper with display: none in the parent
   if (!isOpen) {
     return null
   }
 
-  return (
+  return createPortal(
     <motion.div
       ref={modalRef}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex flex-col bg-olive-950 text-white select-none"
+      className="fixed inset-0 z-[9999] flex flex-col bg-olive-950 text-white select-none"
       role="dialog"
       aria-modal="true"
       aria-label={t('farmMap.title') || 'Farm boundary map'}
@@ -826,11 +829,11 @@ export default function FullScreenMapModal({
       {/* Main Content Area - Responsive Layout */}
       <div className="flex-1 flex min-h-0 relative">
         {/* Map Container - takes remaining space */}
-<div className="relative w-full lg:w-2/3 flex-1 min-w-0">
+<div className="relative w-full lg:w-2/3 flex-1 min-w-0 min-h-[55vh] lg:min-h-0 flex">
             {mapLoadError && (
               <div className="absolute inset-0 flex items-center justify-center bg-olive-950/90 backdrop-blur-sm z-30 p-4">
                 <div className="text-center max-w-md">
-                  <div className="text-4xl mb-3">⚠️</div>
+                  <div className="text-4xl mb-3">�s��,?</div>
                   <h3 className="text-lg font-bold text-rose-400 mb-2">
                     {t('farmMap.mapLoadError') || 'Failed to load map'}
                   </h3>
@@ -840,6 +843,7 @@ export default function FullScreenMapModal({
                     onClick={() => {
                       setMapLoadError(null)
                       setMapReady(false)
+                      setMapInstanceKey((k) => k + 1)
                     }}
                     className="btn-primary text-sm"
                   >
@@ -855,26 +859,28 @@ export default function FullScreenMapModal({
             )}
 
             <MapContainer
-            center={initialCenter || DEFAULT_CENTER}
-            zoom={Math.min(initialZoom || DEFAULT_ZOOM, (TILE_LAYERS[activeLayer] || TILE_LAYERS.osm).maxNativeZoom || (TILE_LAYERS[activeLayer] || TILE_LAYERS.osm).maxZoom || 19)}
-            minZoom={(TILE_LAYERS[activeLayer] || TILE_LAYERS.osm).minZoom || 3}
-            maxZoom={(TILE_LAYERS[activeLayer] || TILE_LAYERS.osm).maxNativeZoom || (TILE_LAYERS[activeLayer] || TILE_LAYERS.osm).maxZoom || 19}
+            key={`farm-map-${mapInstanceKey}`}
+            center={safeCenter}
+            zoom={Math.min(Number.isFinite(initialZoom) ? initialZoom : DEFAULT_ZOOM, TILE_LAYERS.osm.maxNativeZoom || 19)}
+            minZoom={3}
+            maxZoom={19}
             zoomControl={true}
             scrollWheelZoom={true}
-            doubleClickZoom={(TILE_LAYERS[activeLayer] || TILE_LAYERS.osm).maxNativeZoom <= ((TILE_LAYERS[activeLayer] || TILE_LAYERS.osm).maxZoom || 19) ? true : false}
+            doubleClickZoom={true}
             touchZoom={true}
             dragging={true}
             zoomSnap={1}
             zoomDelta={1}
-            wheelPxPerZoomLevel={40}
-            maxBoundsViscosity={1.0}
-            whenReady={(mapEvent) => {
-              console.log('[Map] MapContainer ready', mapEvent.target.getCenter())
-              setMap(mapEvent.target)
+            wheelPxPerZoomLevel={60}
+            whenReady={() => {
               setMapReady(true)
+              setMapLoadError(null)
+              setTimeout(() => {
+                try { mapRef.current?.invalidateSize({ animate: false }) } catch {}
+              }, 0)
             }}
             className="map-container w-full h-full"
-            style={{ height: '100%', width: '100%', minHeight: '400px' }}
+            style={{ position: 'absolute', inset: 0, height: '100%', width: '100%', minHeight: '400px' }}
             attributionControl={false}
           >
             {!tileLayerError ? (
@@ -901,7 +907,7 @@ export default function FullScreenMapModal({
               />
             )}
 
-            {tileLayerError && activeLayer === 'osm' && (
+            {tileLayerError && (
               <TileLayerFallback
                 onRetry={() => setTileLayerError(false)}
                 activeLayer={activeLayer}
@@ -909,7 +915,7 @@ export default function FullScreenMapModal({
               />
             )}
 
-            <MapResizer mapRef={mapRef} />
+            <MapResizer mapRef={mapRef} onMapInstance={handleMapInstance} />
             <MapCursorHandler mode={mode} />
             <MapEventsHandler mode={mode} onMapClick={handleMapClick} />
 
@@ -1035,6 +1041,7 @@ export default function FullScreenMapModal({
           }
         />
       </div>
-    </motion.div>
+    </motion.div>,
+    document.body
   )
 }

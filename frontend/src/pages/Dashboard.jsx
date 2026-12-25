@@ -5,7 +5,8 @@ import KPICard from '../components/KPICard'
 import CropCard from '../components/CropCard'
 import ChartCard from '../components/ChartCard'
 import CropDetailModal from '../components/CropDetailModal'
-import { getFarmProfile, getRecommendations, getAnalytics, getDashboardState, updateDashboardPreferences, saveDashboardSnapshot } from '../services/api'
+import { getFarmProfile, getRecommendations, getAnalytics, getDashboardState, updateDashboardPreferences, saveDashboardSnapshot, fetchPhSummary } from '../services/api'
+import { phTone, phScalePosition, formatPh } from '../utils/phUtils'
 
 import SeasonSelect from '../components/common/SeasonSelect'
 import PageHeader from '../components/common/PageHeader'
@@ -26,6 +27,7 @@ export default function Dashboard({ farmId, isAuthenticated }) {
   const [partialError, setPartialError] = useState(null)
   const [selectedCrop, setSelectedCrop] = useState(null)
   const [widgets, setWidgets] = useState([])
+  const [phSummary, setPhSummary] = useState({ loading: false, items: [], error: null })
   const requestIdRef = useRef(0)
 
   useEffect(() => {
@@ -55,6 +57,27 @@ export default function Dashboard({ farmId, isAuthenticated }) {
       cancelled = true
     }
   }, [isAuthenticated])
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setPhSummary({ loading: false, items: [], error: null })
+      return
+    }
+    let cancelled = false
+    setPhSummary((prev) => ({ ...prev, loading: true, error: null }))
+    fetchPhSummary()
+      .then((res) => {
+        if (cancelled) return
+        setPhSummary({ loading: false, items: Array.isArray(res?.items) ? res.items : [], error: null })
+      })
+      .catch((e) => {
+        if (cancelled) return
+        setPhSummary({ loading: false, items: [], error: e.message || 'Failed to load soil pH summary' })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAuthenticated, farmId])
 
   const isWidgetVisible = (id) => {
     if (widgets.length === 0) return true
